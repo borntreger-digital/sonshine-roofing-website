@@ -390,23 +390,25 @@ export default function ResourceArchiveClient<Item>({
           renderResults({ result: applied.result, listFilters: applied.payload, listKey, loading })
         )}
       </div>
-      <div className="pointer-events-none fixed bottom-20 left-1/2 z-40 flex -translate-x-1/2 md:hidden">
-        <button
-          type="button"
-          onClick={() => {
-            filtersRef.current?.scrollIntoView({
-              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                ? 'instant'
-                : 'smooth',
-              block: 'start',
-            });
-            searchRef.current?.focus({ preventScroll: true });
-          }}
-          className="pointer-events-auto inline-flex min-h-12 items-center gap-2 rounded-lg bg-(--brand-blue) px-4 py-2 text-sm font-semibold text-white shadow-lg focus:outline-hidden focus:ring-2 focus:ring-(--brand-cyan) focus:ring-offset-2"
-        >
-          To Filters <ArrowUp className="h-4 w-4" aria-hidden="true" />
-        </button>
-      </div>
+      {kind !== 'project' && (
+        <div className="pointer-events-none fixed bottom-20 left-1/2 z-40 flex -translate-x-1/2 md:hidden">
+          <button
+            type="button"
+            onClick={() => {
+              filtersRef.current?.scrollIntoView({
+                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                  ? 'instant'
+                  : 'smooth',
+                block: 'start',
+              });
+              searchRef.current?.focus({ preventScroll: true });
+            }}
+            className="pointer-events-auto inline-flex min-h-12 items-center gap-2 rounded-lg bg-(--brand-blue) px-4 py-2 text-sm font-semibold text-white shadow-lg focus:outline-hidden focus:ring-2 focus:ring-(--brand-cyan) focus:ring-offset-2"
+          >
+            To Filters <ArrowUp className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
