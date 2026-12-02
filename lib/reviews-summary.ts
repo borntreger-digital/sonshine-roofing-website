@@ -4,5 +4,5 @@
  */
 export const GOOGLE_REVIEW_SUMMARY = {
   rating: 4.9,
-  reviewCount: 296,
+  reviewCount: 300,
 } as const;
