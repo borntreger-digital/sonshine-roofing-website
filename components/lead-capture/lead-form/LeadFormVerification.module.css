@@ -1,0 +1,13 @@
+.root {
+  container-type: inline-size;
+}
+.slot {
+  /* Turnstile uses an inline frame; exclude the surrounding text baseline gap. */
+  line-height: 0;
+}
+
+.status {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}

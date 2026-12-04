@@ -65,8 +65,7 @@ export default async function BlogArchivePage() {
     <>
       <Hero
         title="SonShine Roofing Blog"
-        eyelash="Latest Roofing Insights"
-        subtitle="Enjoy these handcrafted articles and step-by-step guides from our team that discuss a wide variety of roofing topics (and a few extras, from our family to yours)."
+        subtitle="Read our team's latest roofing insights, articles, and step-by-step guides on a wide variety of roofing topics (and a few extras, from our family to yours)."
       />
 
       <Section>

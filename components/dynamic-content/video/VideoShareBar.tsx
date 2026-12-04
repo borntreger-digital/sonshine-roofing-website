@@ -57,7 +57,7 @@ export default function VideoShareBar({ collectionUrl }: Props) {
             id="video-share-copy"
             type="button"
             onClick={handleCopy}
-            className="whitespace-nowrap rounded-md border border-blue-300 px-3 py-2 text-sm transition hover:bg-slate-50"
+            className="btn btn-outline btn-md shrink-0"
           >
             Copy link
           </button>

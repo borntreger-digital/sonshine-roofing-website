@@ -1,7 +1,8 @@
-import { existsSync, readFileSync, globSync, statSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseEnv } from 'node:util';
 import { spawn } from 'node:child_process';
+import { buildFreshWorkersOutput, verifyWorkersPrivateInputs } from './lib/workers-build-output.mjs';
 
 const publicKeys = [
   'NEXT_PUBLIC_ENV', 'NEXT_PUBLIC_BASE_URL', 'NEXT_PUBLIC_SITE_URL',
@@ -56,7 +57,7 @@ async function run(args, childEnv) {
 await run([process.env.npm_execpath, 'run', 'prebuild'], env);
 const buildEnv = { ...env };
 for (const key of captureKeys) delete buildEnv[key];
-await run(['node_modules/vite/bin/vite.js', 'build'], buildEnv);
+await buildFreshWorkersOutput(() => run(['node_modules/vite/bin/vite.js', 'build'], buildEnv));
 // Both toolchains write .next/types/routes.d.ts, with different exports. Restore
 // Next's complete declarations so its existing validator remains usable too.
 await run(['node_modules/next/dist/bin/next', 'typegen'], buildEnv);
@@ -67,13 +68,5 @@ await run(['scripts/verify-vinext-artifact.mjs'], buildEnv);
 const privateKeys = ['DIRECTUS_TOKEN', 'YOUTUBE_API_KEY', 'N8N_WEBHOOK_URL', 'N8N_WEBHOOK_SECRET', 'TURNSTILE_SECRET_KEY'];
 const privateValues = privateKeys.flatMap(key => [process.env[key], source[key]])
   .filter(value => typeof value === 'string' && value.length >= 8);
-const output = resolve('.cloudflare/output/v0');
-for (const filename of globSync('**/*', { cwd: output })) {
-  const path = resolve(output, filename);
-  if (!statSync(path).isFile()) continue;
-  const bytes = readFileSync(path);
-  if (privateValues.some(value => bytes.includes(Buffer.from(value)))) {
-    throw new Error('Private build input found in Workers output; do not deploy this artifact.');
-  }
-}
-console.log('Verified private build inputs are absent from the Workers output.');
+const { scannedFiles } = await verifyWorkersPrivateInputs(privateValues);
+console.log(`Verified private build inputs are absent from ${scannedFiles} Workers output files.`);

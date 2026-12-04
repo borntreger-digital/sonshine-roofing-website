@@ -35,7 +35,6 @@ export default async function LandingLayout({ children }: { children: ReactNode 
     licenseNumber: settings?.licenseNumber ?? '',
     licenseUrl: settings?.licenseUrl ?? '',
     heroImage: settings?.heroImage ?? null,
-    heroVideo: settings?.heroVideo ?? null,
   };
 
   return (

@@ -34,7 +34,6 @@ export type SiteSettings = {
   favicon: DirectusAsset;
   defaultOgImage: DirectusAsset;
   heroImage: DirectusAsset;
-  heroVideo: DirectusAsset;
   address: {
     street: string;
     city: string;

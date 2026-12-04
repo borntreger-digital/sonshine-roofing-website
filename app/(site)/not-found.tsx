@@ -1,14 +1,11 @@
 import SmartLink from "@/components/utils/SmartLink";
 import Section from "@/components/layout/Section";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import type { Route } from "next";
 import {
   Home,
   PhoneCall,
   FolderOpen,
   Newspaper,
-  Sparkles,
   ArrowRight,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -49,11 +46,6 @@ export default function NotFound() {
   return (
     <Section>
       <div className="mx-auto flex max-w-3xl flex-col items-center gap-10 text-center">
-        <div className="inline-flex items-center gap-3 rounded-md bg-white/80 px-4 py-2 text-sm font-semibold text-(--brand-blue) shadow-xs ring-1 ring-slate-200">
-          <Sparkles className="h-4 w-4 text-(--brand-blue)" aria-hidden="true" />
-          Page Not Found
-        </div>
-
         <div className="space-y-4">
           <h1 className="text-3xl font-bold text-slate-900 md:text-4xl">
             Sorry, we can’t find that page.
@@ -83,10 +75,7 @@ export default function NotFound() {
                 {description}
               </p>
               <span
-                className={cn(
-                  buttonVariants({ variant: "link" }),
-                  "self-start px-0 text-sm font-semibold text-(--brand-blue) hover:no-underline"
-                )}
+                className="inline-flex h-10 items-center self-start py-2 text-sm font-semibold text-(--brand-blue)"
               >
                 <span className="inline-flex items-center gap-1">
                   Visit {label}

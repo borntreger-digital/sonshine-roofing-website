@@ -11,9 +11,11 @@ const require = createRequire(import.meta.url);
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const modules = new Map();
+const heroImage = { url: 'https://images.test/hero.webp', description: 'Synthetic roof background', width: 1920, height: 1080, type: 'image/webp' };
+const heroSettings = { heroImage, licenseNumber: '', licenseUrl: '' };
 
 // Compile the actual location, card, video facade, FAQ and sanitizer code. Only
-// Next's image/link/font boundary and unchanged settings/lead-form behavior are replaced.
+// Next's image/link boundary and unchanged settings/lead-form behavior are replaced.
 function loadSource(filename) {
   if (modules.has(filename)) return modules.get(filename).exports;
   const loaded = { exports: {} };
@@ -36,11 +38,10 @@ function loadSource(filename) {
       const attributes = { ...props }; delete attributes.prefetch;
       return React.createElement('a', attributes);
     };
-    if (id === '@/lib/ui/allura-font') return { allura: { variable: 'fixture-font' } };
     if (id === '@/components/lead-capture/lead-form/LeadForm') return function FixtureLeadForm() { return null; };
     if (id === '@/components/lead-capture/lead-form/Fallback') return { LeadFormFallback: () => null };
     if (id === '@/lib/lead-capture/contact-lead') return { parseLeadSuccessCookie: () => null };
-    if (id === '@/lib/content/site-settings-context') return { useSiteSettings: () => ({ heroImage: null, heroVideo: null, licenseNumber: '', licenseUrl: '' }) };
+    if (id === '@/lib/content/site-settings-context') return { useSiteSettings: () => heroSettings };
     if (id === 'server-only' || id.includes('directus-site') || id.includes('directus-faqs')) throw new Error(`Unexpected server data import: ${id}`);
     if (id.startsWith('@/') || id.startsWith('.')) {
       const base = id.startsWith('@/') ? resolve(root, id.slice(2)) : resolve(dirname(filename), id);
@@ -97,20 +98,76 @@ check('location hero keeps its CMS title, highlights exact approved case, and sh
   assert.ok([...heading.querySelectorAll('span')].every(node => node.className === 'text-(--brand-cyan)'));
   assert.equal(heading.nextElementSibling.textContent, page.introduction);
   assert.equal([...doc.querySelectorAll('p')].filter(node => node.textContent === page.introduction).length, 1);
+  assert.equal(heading.previousElementSibling, null);
+  assert.doesNotMatch(doc.body.textContent, /Since 1987, we've got you covered/);
+});
+check('homepage keeps its tagline and license above the title; locations keep the same license below the introduction', () => {
+  heroSettings.licenseNumber = 'FIXTURE-LICENSE';
+  heroSettings.licenseUrl = 'https://license.example.test/verify';
+  try {
+    const home = render(Hero, {});
+    const homeTitle = home.querySelector('h1');
+    const intro = homeTitle.previousElementSibling;
+    assert.equal(intro.querySelector('p').textContent, "Since 1987, we've got you covered.");
+    assert.equal(intro.querySelector('p').className, 'font-script text-2xl font-semibold text-(--brand-cyan) sm:text-4xl');
+    const homeLicense = intro.querySelector('a');
+    assert.equal(homeLicense.getAttribute('href'), heroSettings.licenseUrl);
+    assert.match(homeLicense.textContent, /INSURED \| LICENSE #FIXTURE-LICENSE/);
+    assert.equal(homeLicense.className, 'inline-flex items-center group mt-4 font-semibold text-xs md:text-sm tracking-wider text-orange-300');
+    assert.ok(homeTitle.classList.contains('my-8'));
+
+    const location = render(Hub, baseProps());
+    const title = location.querySelector('h1');
+    const license = title.nextElementSibling.nextElementSibling;
+    assert.equal(title.previousElementSibling, null);
+    assert.equal(title.nextElementSibling.textContent, page.introduction);
+    assert.equal(license.outerHTML, homeLicense.outerHTML);
+    assert.equal(location.querySelectorAll('a[href="https://license.example.test/verify"]').length, 1);
+    assert.ok(title.classList.contains('mb-8'));
+
+    for (const missing of ['licenseNumber', 'licenseUrl']) {
+      const saved = heroSettings[missing];
+      heroSettings[missing] = '';
+      for (const variant of ['home', 'location']) {
+        const doc = render(Hero, { variant });
+        assert.doesNotMatch(doc.body.textContent, /INSURED \| LICENSE/);
+      }
+      heroSettings[missing] = saved;
+    }
+  } finally {
+    heroSettings.licenseNumber = '';
+    heroSettings.licenseUrl = '';
+  }
 });
 check('homepage hero defaults and all six shared service cards remain unchanged', () => {
-  const homeHero = render(Hero, { scriptFontClassName: 'fixture-font' });
+  const homeHero = render(Hero, {});
   assert.equal(homeHero.querySelector('h1').textContent, 'The BEST Roofing Company in Sarasota, Manatee, and Charlotte Counties for over 39 years');
   assert.deepEqual([...homeHero.querySelectorAll('h1 span')].map(node => node.textContent), ['BEST', 'over 39 years']);
   assert.equal(homeHero.querySelector('h1').nextElementSibling.tagName, 'DIV');
   const homeServices = render(ServiceNavigation, {});
   const locationServices = render(Hub, baseProps()).querySelector('[aria-labelledby="location-services"]');
   assert.equal(homeServices.querySelector('h2').textContent, 'How Can We Help?');
+  assert.equal(homeServices.querySelector('h2').previousElementSibling, null);
+  assert.equal(homeServices.querySelector('h2').nextElementSibling.textContent, 'Explore our roofing services and homeowner resources to find the right next step.');
+  assert.equal(locationServices.querySelector('h2').previousElementSibling, null);
+  assert.equal(locationServices.querySelector('h2').nextElementSibling.textContent, 'Prefer to learn more first? Start with the page that fits your situation.');
   assert.equal(homeServices.querySelectorAll('a').length, 6);
   assert.deepEqual([...locationServices.querySelectorAll('a')].map(node => node.outerHTML), [...homeServices.querySelectorAll('a')].map(node => node.outerHTML));
   assert.equal(locationServices.querySelector('h2 span').textContent, page.name);
   assert.match(locationServices.textContent, /Licensed and Insured/);
   assert.doesNotMatch(locationServices.textContent, /4\.[89]|25-year|A\+ Rated|Master Elite/);
+});
+check('homepage and location heroes render the selected image without background video', () => {
+  for (const doc of [render(Hero, {}), render(Hub, baseProps())]) {
+    const section = doc.querySelector('h1').closest('section');
+    const background = section.querySelector('img');
+    assert.equal(section.querySelectorAll('img').length, 1);
+    assert.equal(background.getAttribute('src'), heroImage.url);
+    assert.equal(background.getAttribute('alt'), heroImage.description);
+    assert.equal(background.getAttribute('aria-hidden'), 'true');
+    assert.equal(background.getAttribute('sizes'), '100vw');
+    assert.equal(section.querySelectorAll('video, source').length, 0);
+  }
 });
 check('a null neighborhood removes its entire label and wrapper', () => {
   const props = baseProps(); props.projects.local = [project('no-neighborhood')];

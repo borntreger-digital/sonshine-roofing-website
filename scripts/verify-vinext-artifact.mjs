@@ -6,11 +6,12 @@ import { gzipSync } from 'node:zlib';
 import { verifyDeploymentSnapshot } from '../lib/content/deployment-snapshot.mjs';
 import { getOutputPath } from 'vinext/internal/utils/prerender-output-paths';
 import { expectedVideoSchemaPages, verifyVideoSchemaHtml } from './lib/video-schema.mjs';
+import { readWorkersBuildOutput } from './lib/workers-build-output.mjs';
+import { verifyFontHtml } from './verify-fonts.mjs';
 
-export function verifyVinextArtifact(root = process.cwd()) {
+export async function verifyVinextArtifact(root = process.cwd()) {
   const { snapshots } = verifyDeploymentSnapshot(root);
-  const output = resolve(root, '.cloudflare/output/v0/workers/default');
-  const config = JSON.parse(readFileSync(resolve(output, 'worker.config.json'), 'utf8'));
+  const { output, config } = await readWorkersBuildOutput(root);
   assert.ok(existsSync(resolve(output, 'bundle/index.js')), 'Worker entrypoint exists');
   assert.ok(!config.routes?.length, 'The feasibility config must not claim production routes');
   if (config.env.NEXT_PUBLIC_ISOLATED_PREVIEW?.value === '1') {
@@ -52,6 +53,11 @@ export function verifyVinextArtifact(root = process.cwd()) {
   const prerender = JSON.parse(readFileSync(resolve(root, 'dist/server/vinext-prerender.json'), 'utf8'));
   const rendered = prerender.routes.filter(route => route.status === 'rendered');
   const paths = new Set(rendered.map(route => route.path ?? route.route));
+  for (const route of rendered.filter(route => route.router === 'app')) {
+    const path = route.path ?? route.route;
+    const html = readFileSync(resolve(root, 'dist/server/prerendered-routes', getOutputPath(path, prerender.trailingSlash ?? false)), 'utf8');
+    verifyFontHtml(html, path, root);
+  }
   let videoSchemas = 0;
   if (config.env.NEXT_PUBLIC_ENV?.value === 'production') {
     const videoPages = expectedVideoSchemaPages(snapshots['projects.json']);
@@ -96,5 +102,5 @@ export function verifyVinextArtifact(root = process.cwd()) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  console.log('Verified Workers artifact:', verifyVinextArtifact().result);
+  console.log('Verified Workers artifact:', (await verifyVinextArtifact()).result);
 }

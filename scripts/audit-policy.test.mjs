@@ -11,6 +11,7 @@ for (const severity of ['info', 'low', 'moderate', 'high', 'critical']) {
     report.metadata.vulnerabilities[severity] = 1;
     report.metadata.vulnerabilities.total = 1;
     assert.throws(() => validateAudit(report, { now: approvedTime }), /Unaccepted dependency vulnerabilities/);
+    assert.throws(() => validateAudit(report, { now: Date.parse(PICOMATCH_EXCEPTION.expiresAt) }), /Unaccepted dependency vulnerabilities: braces/);
   });
 }
 for (const [name, mutate] of [

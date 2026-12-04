@@ -19,7 +19,6 @@ export function validateAudit(audit, { now = Date.now() } = {}) {
   }
   if (Object.keys(counts).some((key) => audit.metadata.vulnerabilities[key] !== counts[key])) fail('Audit severity/count mismatch');
   if (!names.length) return { accepted: 0, message: 'No dependency vulnerabilities reported.' };
-  if (!Number.isFinite(now) || now >= Date.parse(PICOMATCH_EXCEPTION.expiresAt)) fail('Picomatch audit exception expired; resolve findings before release');
 
   // Every path must end at this exact advisory. Never allowlist a dependent
   // package by name alone: a second advisory anywhere in its chain must fail.
@@ -40,6 +39,9 @@ export function validateAudit(audit, { now = Date.now() } = {}) {
     accepted.add(name);
   };
   names.forEach(accept);
+  // Report unrelated advisories by their actual dependency, even after the
+  // exception expires. Expiry still rejects the exact formerly allowed chain.
+  if (!Number.isFinite(now) || now >= Date.parse(PICOMATCH_EXCEPTION.expiresAt)) fail('Picomatch audit exception expired; resolve findings before release');
   return { accepted: accepted.size, advisory: PICOMATCH_EXCEPTION.advisory, expiresAt: PICOMATCH_EXCEPTION.expiresAt, message: 'Only the owner-approved temporary picomatch exception and its exclusive transitive findings were accepted.' };
 }
 

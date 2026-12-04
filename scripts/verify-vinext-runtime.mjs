@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { verifyVinextArtifact } from './verify-vinext-artifact.mjs';
 
-const { result, output, config, prerender, snapshots } = verifyVinextArtifact();
+const { result, output, config, prerender, snapshots } = await verifyVinextArtifact();
 const preview = config.env.NEXT_PUBLIC_ISOLATED_PREVIEW?.value === '1';
 const integrations = preview && config.env.NEXT_PUBLIC_PREVIEW_INTEGRATIONS?.value === '1';
 const origin = preview ? config.env.SONSHINE_PREVIEW_ORIGIN.value : 'https://sonshineroofing.com';

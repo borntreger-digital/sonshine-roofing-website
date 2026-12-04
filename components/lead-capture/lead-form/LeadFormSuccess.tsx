@@ -3,7 +3,6 @@
 import { ArrowRight, CheckCircle2, Clock4, ExternalLink, ShieldCheck, Star } from 'lucide-react';
 import { useMemo } from 'react';
 import SmartLink from '@/components/utils/SmartLink';
-import { Button } from '@/components/ui/button';
 import type { SuccessMeta } from '@/lib/lead-capture/contact-lead';
 import { getSuccessLinks } from '@/components/lead-capture/lead-form/config';
 import { cn } from '@/lib/utils';
@@ -186,9 +185,9 @@ export default function LeadFormSuccess({
           </div>
         )}
         <div className="mt-10 flex justify-center">
-          <Button type="button" variant="brandBlue" onClick={onReset}>
+          <button type="button" className="btn btn-brand-blue btn-md" onClick={onReset}>
             Start a new request
-          </Button>
+          </button>
         </div>
       </div>
     </div>

@@ -25,7 +25,6 @@ window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventLi
 let pathname = '/fixture-post';
 let intersecting = false;
 const pageRequests = [];
-const cachedPages = [];
 const host = (tag) => ({ children, ...props }) => {
   for (const key of ['initial','animate','exit','transition','layout','layoutId','whileInView','viewport','whileHover','whileTap','fill','priority','proseGuard','prefetch','crop','image','projectTitle','decorative']) delete props[key];
   return React.createElement(tag, props, children);
@@ -42,7 +41,6 @@ function load(filename) {
     if (id === '@/lib/ui/useIntersection') return { useIntersection: () => ({ ref: () => {}, intersecting }) };
     if (id === '@/lib/content/resource-fetch') return {
       fetchPage: (_kind, query, signal) => new Promise(resolve => pageRequests.push({ query, signal, resolve })),
-      setCachedPages: (_kind, query, pages) => cachedPages.push({ query, pages }),
     };
     if (id === '@/components/dynamic-content/blog/BlogArchiveCard' || id === '@/components/dynamic-content/project/ProjectArchiveCard') return {__esModule:true, default: () => null};
     if (id.endsWith('.css')) return {};
@@ -126,10 +124,8 @@ try {
   const changedProps={...listProps,initial:{items:[{name:'New search'}],pageInfo:{hasNextPage:false,endCursor:null},total:1},filters:{q:'second'}};
   await act(async()=>mounted.render(React.createElement(Infinite,changedProps)));
   assert.equal(pageRequests[0].signal.aborted,true,'Changed query cancels old request');
-  const cacheCount=cachedPages.length;
   await act(async()=>pageRequests[0].resolve({items:[{name:'Stale result'}],pageInfo:{hasNextPage:false,endCursor:null}}));
   assert.match(document.body.textContent,/New search/);assert.doesNotMatch(document.body.textContent,/Stale result/);
-  assert.equal(cachedPages.length,cacheCount,'Cancelled response does not repopulate cache');
   await clean(); intersecting=false;
 
   const Gallery = load('components/dynamic-content/project/ProjectGallery.tsx').default;
@@ -298,8 +294,10 @@ try {
   const reviewLink = [...document.querySelectorAll('a')].find(node => node.textContent.includes('Review Us On Google'));
   assert.ok(reviewLink);
   assert.equal(reviewLink.closest('button'), null, 'Review CTA is one link, without an inert outer button');
-  assert.ok(reviewLink.classList.contains('px-6'), 'The link owns the full styled button padding');
+  assert.ok(reviewLink.matches('.btn.btn-ghost.btn-lg'), 'The link owns shared button styling and large-size padding');
   assert.equal(reviewLink.getAttribute('target'), '_blank');
+  await act(async () => reviewLink.focus());
+  assert.equal(document.activeElement, reviewLink, 'The styled review link retains keyboard focus ownership');
   await clean();
   console.log('Analytics gates/queue, React hydration/clock, restored calculator, reduced motion, DOM headings, route-scoped lightbox, desktop menu and review CTA checks passed.');
 } finally { await clean(); dom.window.close(); }

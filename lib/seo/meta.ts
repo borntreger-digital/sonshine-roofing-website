@@ -122,18 +122,6 @@ export function buildArticleMetadata({
   return metadata;
 }
 
-export type CollectionMetadataInput = BasicMetadataInput & {
-  collectionUrl?: string;
-  image?: OgImageInput;
-};
-
-export function buildCollectionMetadata(input: CollectionMetadataInput): Metadata {
-  return buildBasicMetadata({
-    ...input,
-    openGraphType: 'website',
-  });
-}
-
 export type ProfileMetadataInput = BasicMetadataInput & {
   profile?: {
     firstName?: string;

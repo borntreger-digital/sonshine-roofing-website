@@ -1,10 +1,12 @@
 'use client';
 
+import copyStyles from '@/components/marketing/Copy.module.css';
+
 import dynamic from 'next/dynamic';
-import StaticImage from '@/components/media/StaticMediaProvider';
+import { RoofAgeChoices, RoofTypeChoices } from './RoofChoices';
+import { getRoofTypeLabel, type RoofTypeValue } from './roof-type-options';
 import { FormEvent, useState } from 'react';
-import { ArrowRight, Check } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ArrowRight } from 'lucide-react';
 import { deleteCookie } from '@/lib/telemetry/client-cookies';
 import {
   DEFAULT_PREFERRED_CONTACT,
@@ -26,7 +28,6 @@ import {
 } from '@/lib/lead-capture/contact-lead';
 import { cn } from '@/lib/utils';
 import {
-  STANDARD_ROOF_AGE_OPTIONS,
   type JourneyKey,
   getRoofAgeLabelForDisplay,
 } from '@/components/lead-capture/lead-form/config';
@@ -36,13 +37,13 @@ import { useSiteSettings } from '@/lib/content/site-settings-context';
 import { renderHighlight } from '@/components/utils/renderHighlight';
 import LeadFormEnding from '@/components/lead-capture/shared/LeadFormEnding';
 import { useLeadFormErrorFocus } from '@/components/lead-capture/shared/useLeadFormErrorFocus';
+import { VERIFICATION_FAILURE_MESSAGE } from '@/lib/lead-capture/verification';
+import { useVerificationRecovery } from '@/components/lead-capture/shared/useVerificationRecovery';
 
 // STYLES
 const INPUT_BASE_CLASS =
   'mt-2 w-full rounded-lg border border-blue-100 px-4 py-2 text-base shadow-xs focus:border-(--brand-blue) focus:ring-2 focus:ring-(--brand-blue)/30';
 const INPUT_ERROR_CLASS = 'border-red-300 focus:border-red-400 focus:ring-red-200';
-const SECTION_TITLE_BASE_CLASS = 'text-xl sm:text-2xl font-semibold tracking-wide text-slate-700';
-const SECTION_EYELASH = 'text-sm my-1 text-slate-500';
 
 const Turnstile = dynamic(() => import('@/components/lead-capture/Turnstile'), { ssr: false });
 const LeadFormSuccess = dynamic(
@@ -73,42 +74,6 @@ type FormState = {
   smsMarketingConsent: SmsConsentFieldValue;
 };
 
-type RoofTypeValue = 'shingle' | 'metal' | 'tile' | 'flat';
-
-type RoofTypeOption = {
-  value: RoofTypeValue;
-  label: string;
-  imageSrc: string;
-  imageAlt: string;
-};
-
-const ROOF_TYPE_OPTIONS: RoofTypeOption[] = [
-  {
-    value: 'shingle',
-    label: 'Shingle',
-    imageSrc: 'static:dark-shingle-roof-home',
-    imageAlt: 'Close-up of a shingle roof',
-  },
-  {
-    value: 'metal',
-    label: 'Metal',
-    imageSrc: 'static:standing-seam-metal-roof-home',
-    imageAlt: 'Modern home with metal roofing panels',
-  },
-  {
-    value: 'tile',
-    label: 'Tile',
-    imageSrc: 'static:red-tile-roof-home',
-    imageAlt: 'Clay tile roof on a Florida home',
-  },
-  {
-    value: 'flat',
-    label: 'Flat',
-    imageSrc: 'static:light-colored-flat-roof',
-    imageAlt: 'Flat commercial roof with HVAC equipment',
-  },
-];
-
 function buildInitialState(projectType: JourneyKey): FormState {
   return {
     projectType,
@@ -129,13 +94,8 @@ function buildInitialState(projectType: JourneyKey): FormState {
   };
 }
 
-function getRoofTypeLabel(value: RoofTypeValue | ''): string | null {
-  if (!value) return null;
-  const option = ROOF_TYPE_OPTIONS.find((item) => item.value === value);
-  return option?.label ?? null;
-}
-
 type Props = {
+  copyStyle?: boolean;
   projectType: JourneyKey;
   page?: string;
   title?: string;
@@ -150,6 +110,7 @@ const DEFAULT_DESCRIPTION =
   "We respond within 30 minutes during business hours. After hours, we'll contact you in the next business day.";
 
 export default function EvenSimplerLeadForm({
+  copyStyle = false,
   projectType = 'retail',
   page,
   title,
@@ -162,6 +123,7 @@ export default function EvenSimplerLeadForm({
   const [form, setForm] = useState<FormState>(() => buildInitialState(initialProjectType));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [globalError, setGlobalError] = useState<string | null>(null);
+  const onVerificationToken = useVerificationRecovery(setGlobalError, setErrors);
   const { formRef, focusErrors } = useLeadFormErrorFocus();
   const [status, setStatus] = useState<Status>('idle');
   const [successMeta, setSuccessMeta] = useState<SuccessMeta | null>(null);
@@ -221,8 +183,7 @@ export default function EvenSimplerLeadForm({
 
     if (!cfToken) {
       focusErrors();
-      setErrors((prev) => ({ ...prev, cfToken: 'Verification required.' }));
-      setGlobalError('Please complete the verification to continue.');
+      setGlobalError(VERIFICATION_FAILURE_MESSAGE);
       return;
     }
 
@@ -348,12 +309,12 @@ export default function EvenSimplerLeadForm({
         {/* OK, BACK TO THE SHOW */}
         <div className="mx-auto w-full rounded-xl border border-blue-100 bg-white shadow-md">
           <div className="border-b rounded-t-xl border-blue-100 bg-linear-to-r from-sky-50 via-white to-amber-50 p-6">
-            <h2 className="flex items-center text-3xl font-bold gap-2">
+            <h2 className={`flex items-center text-3xl font-bold gap-2 ${copyStyle ? copyStyles.heading : ""}`}>
               <span>
                 {renderHighlight(title ?? DEFAULT_TITLE, titleHighlight ?? DEFAULT_TITLE_HIGHLIGHT)}
               </span>
             </h2>
-            <p className="text-slate-500 mt-1 text-sm md:text-base pb-2">
+            <p className={`text-slate-500 mt-1 text-sm md:text-base pb-2 ${copyStyle ? `${copyStyles.secondary} ${copyStyles.formDescription}` : ""}`}>
               {description ?? DEFAULT_DESCRIPTION}
             </p>
           </div>
@@ -529,84 +490,15 @@ export default function EvenSimplerLeadForm({
                 </section>
               </section>
 
-              <section>
-                <h3 className={SECTION_TITLE_BASE_CLASS}>How old is your roof?</h3>
-                <p className={SECTION_EYELASH}>
-                  Share your roof&apos;s age or click &quot;Not sure.&quot;
-                </p>
-                <div className="mt-3 grid gap-3 grid-cols-3 sm:grid-cols-6">
-                  {STANDARD_ROOF_AGE_OPTIONS.map(({ value, label }) => {
-                    const selected = form.roofAge === value;
-                    return (
-                      <button
-                        key={value}
-                        type="button"
-                        onClick={() => setField('roofAge', value)}
-                        className={cn(
-                          'font-medium text-slate-600 rounded-lg border px-4 py-2 transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2',
-                          selected
-                            ? 'border-(--brand-blue) bg-(--brand-blue) text-white shadow-sm'
-                            : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300',
-                        )}
-                        aria-pressed={selected}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
-                {errors.roofAge && (
-                  <p className="mt-2 text-sm font-medium text-red-600">{errors.roofAge}</p>
-                )}
-              </section>
-
-              <section>
-                <h3 className={SECTION_TITLE_BASE_CLASS}>
-                  What type of roof do you currently have?
-                </h3>
-                <p className={SECTION_EYELASH}>Helps us prep for your project</p>
-                <div className="mt-3 grid gap-3 grid-cols-2 sm:grid-cols-4">
-                  {ROOF_TYPE_OPTIONS.map(({ value, label, imageSrc }) => {
-                    const selected = form.roofType === value;
-                    return (
-                      <button
-                        key={value}
-                        type="button"
-                        onClick={() => setField('roofType', value)}
-                        className={cn(
-                          'group flex flex-col gap-3 rounded-lg border px-4 py-4 text-left transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2',
-                          selected
-                            ? 'border-(--brand-blue) bg-(--brand-blue)/5 shadow-[0_8px_20px_rgba(15,76,129,0.12)]'
-                            : 'border-slate-200 bg-white hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md',
-                        )}
-                        aria-pressed={selected}
-                      >
-                        <div className="relative w-full overflow-hidden rounded-md bg-slate-100 aspect-5/2">
-                          <StaticImage
-                            src={imageSrc}
-                            alt="" decorative crop
-                            fill
-                            sizes="(min-width: 768px) 320px, 100vw"
-                            className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                          />
-                        </div>
-                        <div className="flex items-center justify-between gap-3">
-                          <p className="font-semibold text-slate-900">{label}</p>
-                          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-white shadow-inner">
-                            <Check
-                              className={cn(
-                                'h-4 w-4',
-                                selected ? 'text-(--brand-blue)' : 'text-slate-300',
-                              )}
-                              aria-hidden="true"
-                            />
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
+              <RoofAgeChoices
+                value={form.roofAge}
+                onChange={(value) => setField('roofAge', value)}
+                error={errors.roofAge}
+              />
+              <RoofTypeChoices
+                value={form.roofType}
+                onChange={(value) => setField('roofType', value)}
+              />
 
               <section>
                 <label className="block">
@@ -628,7 +520,7 @@ export default function EvenSimplerLeadForm({
                 className="[--lead-form-gap:2rem]"
                 verification={
                   <section>
-                    <Turnstile action="contact-lead" />
+                    <Turnstile action="contact-lead" onTokenChange={onVerificationToken} />
                     {errors.cfToken && (
                       <p className="mt-2 text-sm font-medium text-red-600">{errors.cfToken}</p>
                     )}
@@ -636,17 +528,15 @@ export default function EvenSimplerLeadForm({
                 }
                 actions={
                   <div className="flex w-full">
-                    <Button
-                      className={cn('w-full', submitLabel !== 'Submit Request' && 'h-auto min-h-12 whitespace-normal px-4')}
+                    <button
+                      className={cn('btn btn-brand-orange btn-lg w-full', submitLabel !== 'Submit Request' && 'px-4')}
                       data-icon-affordance="right"
                       type="submit"
-                      size="xl"
-                      variant="brandOrange"
                       disabled={status === 'submitting'}
                     >
                       {status === 'submitting' ? 'Sending…' : submitLabel}
                       <ArrowRight className="ml-2 h-4 w-4 inline icon-affordance" />
-                    </Button>
+                    </button>
                   </div>
                 }
                 consent={{

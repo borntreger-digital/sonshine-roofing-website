@@ -429,7 +429,7 @@ Vite and Next both write `.next/types/routes.d.ts`; the build wrapper regenerate
 Next's declarations after Vite. Do not run the two builds concurrently in one
 checkout. After `dev:vinext`, stop it and run Next's `typegen` before Next checks.
 
-The deployable artifact is `.cloudflare/output/v0/`, not `dist/client` or a public
+The current deployable artifact is `.cloudflare/output/v1/`, not `dist/client` or a public
 upload of the whole checkout. Keep its server code, source maps and snapshots
 private. Preview locally with:
 
@@ -452,3 +452,14 @@ retirement supersedes that boundary; current recovery uses Cloudflare versions.
 The integration task updated the named preview Worker, created its separate Turnstile widget,
 published the selected sandbox listener, and updated the shared context. It did not change DNS, production routes,
 custom domains, CMS content, production secrets, hosting plans or the live frontend.
+
+
+## December 4 local Build Output v1 migration
+
+The consolidation candidate uses Cloudflare Vite plugin 2.0.0-rc.5 with
+cf 1.0.0-rc.5 and Miniflare 5.20261123.1-beta. The shared output reader uses
+the producer's v1 schema, including optional nested settings and producer
+metadata. Artifact, local runtime, preview, release and live-check scripts use
+the same validated output. Historical retained v0 archives remain unchanged;
+renaming an archive does not migrate its schema. See `DEPLOY.md` for the current
+release boundary. This local migration does not deploy or change production.

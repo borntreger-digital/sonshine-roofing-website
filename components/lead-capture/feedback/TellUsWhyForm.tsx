@@ -19,6 +19,8 @@ import {
 } from '@/lib/lead-capture/contact-lead';
 import { redirectToThankYou } from '@/lib/lead-capture/thank-you';
 import { cn } from '@/lib/utils';
+import { VERIFICATION_FAILURE_MESSAGE } from '@/lib/lead-capture/verification';
+import { useVerificationRecovery } from '@/components/lead-capture/shared/useVerificationRecovery';
 
 const RATING_VALUES = ['1', '2', '3'] as const;
 type RatingString = (typeof RATING_VALUES)[number];
@@ -47,6 +49,7 @@ export default function TellUsWhyForm() {
   const [err, setErr] = useState<string | null>(null);
   const { formRef, focusErrors } = useLeadFormErrorFocus();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const onVerificationToken = useVerificationRecovery(setErr, setFieldErrors);
   const [smsProjectConsent, setSmsProjectConsent] = useState<SmsConsentFieldValue>('');
   const [smsMarketingConsent, setSmsMarketingConsent] = useState<SmsConsentFieldValue>('');
   const [countdown, setCountdown] = useState(3);
@@ -110,15 +113,18 @@ export default function TellUsWhyForm() {
     const smsErrors = validateSmsConsentDraft({ smsProjectConsent, smsMarketingConsent });
     Object.assign(nextErrors, smsErrors);
 
-    if (!cfToken) {
-      nextErrors.cfToken = 'Verification required.';
-    }
-
     if (Object.keys(nextErrors).length) {
       focusErrors();
       setStatus('err');
       setErr('Please complete the highlighted fields.');
       setFieldErrors(nextErrors);
+      return;
+    }
+
+    if (!cfToken) {
+      focusErrors();
+      setStatus('err');
+      setErr(VERIFICATION_FAILURE_MESSAGE);
       return;
     }
 
@@ -290,7 +296,7 @@ export default function TellUsWhyForm() {
           className="[--lead-form-gap:1.25rem]"
           verification={
             <div>
-              <Turnstile />
+              <Turnstile onTokenChange={onVerificationToken} />
               {fieldErrors.cfToken ? <p className="mt-2 text-sm text-red-600">{fieldErrors.cfToken}</p> : null}
             </div>
           }

@@ -85,23 +85,6 @@ export function requireEnv(
   return value;
 }
 
-type HeaderSource = {
-  get(name: string): string | null | undefined;
-};
-
-export function resolveSiteOrigin(headers?: HeaderSource | null): string {
-  if (!headers) return SITE_ORIGIN;
-
-  const host = headers.get("x-forwarded-host") || headers.get("host");
-  if (!host) return SITE_ORIGIN;
-
-  const protocol =
-    headers.get("x-forwarded-proto") ||
-    (host.includes("localhost") || host.startsWith("127.") ? "http" : "https");
-
-  return `${protocol}://${host}`;
-}
-
 export function ensureAbsoluteUrl(input: string, origin = SITE_ORIGIN): string {
   const trimmed = input.trim();
   if (/^https?:\/\//i.test(trimmed)) {

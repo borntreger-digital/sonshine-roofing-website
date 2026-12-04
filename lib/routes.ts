@@ -285,36 +285,6 @@ export const buildPersonHref = (
   return `${base}${serializeQuery(options?.query)}${appendHash(options?.hash)}`;
 };
 
-export const buildFaqHref = (
-  slug: string | null | undefined,
-  options?: { hash?: string; query?: Record<string, QueryValue> }
-): string | null => {
-  const safe = normalizeSlug(slug);
-  if (!safe) return null;
-  const base = buildPath([APP_PATHS.faq], safe);
-  return `${base}${serializeQuery(options?.query)}${appendHash(options?.hash)}`;
-};
-
-export const buildRoofingGlossaryHref = (
-  slug: string | null | undefined,
-  options?: { hash?: string; query?: Record<string, QueryValue> }
-): string | null => {
-  const safe = normalizeSlug(slug);
-  if (!safe) return null;
-  const base = buildPath([APP_PATHS.roofingGlossary], safe);
-  return `${base}${serializeQuery(options?.query)}${appendHash(options?.hash)}`;
-};
-
-export const buildSpecialOfferHref = (
-  slug: string | null | undefined,
-  options?: { hash?: string; query?: Record<string, QueryValue> }
-): string | null => {
-  const safe = normalizeSlug(slug);
-  if (!safe) return null;
-  const base = buildPath([APP_PATHS.specialOffer], safe);
-  return `${base}${serializeQuery(options?.query)}${appendHash(options?.hash)}`;
-};
-
 export const buildTellUsWhyRatingHref = (
   rating: number | string | null | undefined,
   options?: { hash?: string; query?: Record<string, QueryValue> }

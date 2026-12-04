@@ -6,7 +6,6 @@ import { ArrowRight } from 'lucide-react';
 import Turnstile from '@/components/lead-capture/Turnstile';
 import LeadFormEnding from '@/components/lead-capture/shared/LeadFormEnding';
 import { useLeadFormErrorFocus } from '@/components/lead-capture/shared/useLeadFormErrorFocus';
-import { Button } from '@/components/ui/button';
 import {
   buildN8nLeadPayload,
   mapLeadApiFieldErrors,
@@ -22,6 +21,8 @@ import { endOfDay, parseSpecialOfferDate } from '@/lib/lead-capture/specialOffer
 import { cn } from '@/lib/utils';
 import { pushToDataLayer } from '@/lib/telemetry/gtm';
 import isExpired from '@/lib/lead-capture/isExpired';
+import { VERIFICATION_FAILURE_MESSAGE } from '@/lib/lead-capture/verification';
+import { useVerificationRecovery } from '@/components/lead-capture/shared/useVerificationRecovery';
 
 type Props = {
   offerCode: string;
@@ -108,6 +109,7 @@ export default function SpecialOfferForm({
   const [submission, setSubmission] = useState<Submission>('idle');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [globalError, setGlobalError] = useState<string | null>(null);
+  const onVerificationToken = useVerificationRecovery(setGlobalError, setFieldErrors);
   const { formRef, focusErrors } = useLeadFormErrorFocus();
   const viewed = useRef(false);
   const started = useRef(false);
@@ -228,7 +230,7 @@ export default function SpecialOfferForm({
 
     if (!cfToken) {
       reportError('verification');
-      setGlobalError('Please complete the verification.');
+      setGlobalError(VERIFICATION_FAILURE_MESSAGE);
       return;
     }
 
@@ -406,7 +408,7 @@ export default function SpecialOfferForm({
         </label>
 
         <LeadFormEnding
-          verification={<Turnstile />}
+          verification={<Turnstile onTokenChange={onVerificationToken} />}
           feedback={
             globalError && (
               <div
@@ -419,11 +421,9 @@ export default function SpecialOfferForm({
             )
           }
           actions={
-            <Button
+            <button
               type="submit"
-              variant="brandOrange"
-              size="xl"
-              className="w-full justify-center"
+              className="btn btn-brand-orange btn-lg w-full"
               data-icon-affordance="right"
               disabled={submission === 'submitting'}
             >
@@ -431,7 +431,7 @@ export default function SpecialOfferForm({
               {submission !== 'submitting' ? (
                 <ArrowRight className="icon-affordance ml-2 h-4 w-4" aria-hidden="true" />
               ) : null}
-            </Button>
+            </button>
           }
           consent={{
             disclosureMode: 'shared',

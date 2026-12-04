@@ -48,9 +48,14 @@ pins and installs dependencies once before its checks. Docker's historical
 compatibility toolchain must match these pins; `npm ci` enforces the exact
 `devEngines` declarations.
 
-The locked `cf` CLI deploys the verified `.cloudflare/output/v0/` artifact with
+The locked `cf` CLI deploys the verified `.cloudflare/output/v1/` artifact with
 `--prebuilt`. This project uses `cloudflare.config.ts`; do not substitute the
-older `npx wrangler deploy` command. `npm run build` and the Docker validation
+older `npx wrangler deploy` command. The v1 producer and reader use the matched
+Cloudflare plugin/CLI versions in `package.json`. Build and verification share
+`readWorkersBuildOutput`; missing, empty, mixed-version or symlinked output fails
+closed. A normal build clears only its disposable v1 output before invoking Vite,
+so a command that emits nothing cannot reuse an older artifact. Files under
+`.cloudflare/retained/` are never cleared or converted by this process. `npm run build` and the Docker validation
 remain available for the historical Next.js application and compatibility checks.
 
 Configure `DIRECTUS_URL` and `DIRECTUS_CLIENT_SLUG=sonshine-roofing` as build

@@ -104,8 +104,7 @@ export default async function VideoLibraryPage() {
     <>
       <Hero
         title="Video Library"
-        eyelash="See Us in Action"
-        subtitle="Browse our latest short explainers, tutorials in the field, drone footage of completed roofs, and more."
+        subtitle="See our team in action through our latest short explainers, tutorials in the field, drone footage of completed roofs, and more."
       />
 
       <Section>

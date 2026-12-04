@@ -1,3 +1,4 @@
+import { readWorkersBuildOutput } from './lib/workers-build-output.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { cp, mkdir, mkdtemp, rm, symlink, readFile } from 'node:fs/promises';
@@ -59,7 +60,8 @@ try {
   for (const file of ['public/llms.txt', 'public/__sitemaps/static-routes.json']) await cp(join(root, 'rollback', file), join(root, file));
   await run(['scripts/verify-vinext-runtime.mjs'], { VINEXT_FIXTURE_REVISION: 'A' });
   assert.equal(verifyDeploymentSnapshot(root).manifest.digest, firstDigest);
-  assert.ok((await readFile(join(root, '.cloudflare/output/v0/workers/default/bundle/index.js'))).length);
+  const { output } = await readWorkersBuildOutput(root);
+  assert.ok((await readFile(join(output, 'bundle/index.js'))).length);
   console.log('Rollback to retained release A passed; the original candidate was untouched.');
 } finally {
   await rm(root, { recursive: true, force: true });

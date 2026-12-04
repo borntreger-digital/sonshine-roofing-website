@@ -710,9 +710,7 @@ function MobileMenu({ navigation }: { navigation: Item[] }) {
             style={{ transitionDelay: `${Math.min(380, MOBILE_CTA1_DELAY_MS + navigation.length * ITEM_STAGGER_STEP_MS)}ms` }}
           >
             <InstantQuoteCTA
-              size="sm"
-              buttonClassName="w-full mt-4"
-              linkClassName="w-full justify-center gap-x-2"
+              className="mt-4 w-full justify-center gap-x-2"
               iconClassName="w-4 h-4"
               onClick={() => setOpen(false)}
             />

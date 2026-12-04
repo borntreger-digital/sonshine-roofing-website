@@ -39,7 +39,8 @@ await check('explicit projection preserves existing normalized shell and service
   assert.equal(snapshot.settings.siteUrl, 'https://example.com');
   assert.equal(snapshot.settings.phoneHref, 'tel:+15555550100');
   assert.equal(snapshot.settings.heroImage.url, 'https://cms.example.com/assets/hero-image');
-  assert.equal(snapshot.settings.heroVideo.type, 'video/mp4');
+  assert.equal(snapshot.settings.heroImage.type, 'image/webp');
+  assert.equal(Object.hasOwn(snapshot.settings, 'heroVideo'), false);
   assert.equal(snapshot.settings.badges[0].image.description, 'Synthetic badge-image description');
   assert.equal(snapshot.settings.contentSecurityPolicy, "default-src 'self'; img-src 'self' https:;");
   assert.deepEqual(snapshot.services.map(service => service.slug), ['roof-replacement', 'roof-repair']);
@@ -56,9 +57,16 @@ await check('explicit projection preserves existing normalized shell and service
     });
     const fields = url.searchParams.get('fields').split(',');
     assert.ok(fields.includes('client.slug'));
-    assert.ok(!fields.some(field => /\*|header_scripts|body_scripts|footer_scripts|job_id/.test(field)));
+    assert.ok(!fields.some(field => /\*|header_scripts|body_scripts|footer_scripts|job_id|hero_video/.test(field)));
   }
   assert.deepEqual(JSON.parse(calls[0].url.searchParams.get('deep')), { badges: { _limit: -1 } });
+});
+await check('obsolete CMS background video cannot affect the image-only snapshot', async () => {
+  const { snapshot: expected } = await build();
+  const fixture = makeSiteShellFixture();
+  fixture.siteSettings[0].hero_video = { id: 'unused-media', type: 'text/html' };
+  const { snapshot } = await build(fixture);
+  assert.deepEqual(snapshot, expected);
 });
 await check('published services paginate completely and retain editorial order', async () => {
   const fixture = makeSiteShellFixture();
@@ -94,7 +102,7 @@ for (const [name, mutate, expected] of [
   ['missing CSP', fixture => { fixture.siteSettings[0].content_security_policy = null; }, /content_security_policy is required/],
   ['missing hero', fixture => { fixture.siteSettings[0].hero_image = null; }, /hero_image is required/],
   ['undescribed hero', fixture => { fixture.siteSettings[0].hero_image.description = ''; }, /description is required/],
-  ['wrong hero media kind', fixture => { fixture.siteSettings[0].hero_video.type = 'image/webp'; }, /hero_video must reference a video/],
+  ['wrong hero media kind', fixture => { fixture.siteSettings[0].hero_image.type = 'video/mp4'; }, /hero_image must reference an image/],
   ['wrong logo media kind', fixture => { fixture.siteSettings[0].logo.type = 'video/mp4'; }, /logo must reference an image/],
   ['unexpanded logo', fixture => { fixture.siteSettings[0].logo = 'raw-file-id'; }, /must include directus_files.description/],
   ['unexpanded badges', fixture => { delete fixture.siteSettings[0].badges; }, /badges must be an expanded list/],

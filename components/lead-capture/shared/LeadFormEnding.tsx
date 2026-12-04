@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 type Props = {
   verification: ReactNode;
   actions: ReactNode;
-  consent: Omit<ComponentProps<typeof SmsConsentFields>, 'showFooter'>;
+  consent?: Omit<ComponentProps<typeof SmsConsentFields>, 'showFooter'>;
   feedback?: ReactNode;
   className?: string;
 };
@@ -40,7 +40,7 @@ export default function LeadFormEnding({ verification, actions, consent, feedbac
           {actions}
         </div>
       </div>
-      <SmsConsentFields {...consent} showFooter />
+      {consent ? <SmsConsentFields {...consent} showFooter /> : null}
     </div>
   );
 }

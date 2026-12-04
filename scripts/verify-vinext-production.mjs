@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { readWorkersBuildOutput } from './lib/workers-build-output.mjs';
 import sharp from 'sharp';
 
 // Read-only hosted acceptance for the separate production Worker. No valid lead
 // or QuickQuote submission is sent; this temporary hostname blocks lead ingress.
-const config = JSON.parse(readFileSync('.cloudflare/output/v0/workers/default/worker.config.json', 'utf8'));
+const { config } = await readWorkersBuildOutput();
 const origin = 'https://sonshine-roofing-website.borntregerdigital.workers.dev';
 assert.equal(config.name, 'sonshine-roofing-website');
 assert.equal(config.env.NEXT_PUBLIC_ENV?.value, 'production');

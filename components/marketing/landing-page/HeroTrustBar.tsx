@@ -86,7 +86,6 @@ const REVIEW_LINKS = [
   {
     id: 'google',
     href: DEFAULT_GOOGLE_BUSINESS_PROFILE_URL,
-    ariaLabel: `View our ${GOOGLE_REVIEW_SUMMARY.rating}-star Google Business Profile reviews (opens in a new tab)`,
     statValue: String(GOOGLE_REVIEW_SUMMARY.reviewCount),
     statDescriptor: 'Reviews',
     logo: { src: GOOGLE_LOGO_SRC, alt: 'Google logo' },
@@ -101,7 +100,6 @@ const REVIEW_LINKS = [
   {
     id: 'yelp',
     href: YELP_PROFILE_URL,
-    ariaLabel: 'View our 4.2-star Yelp Profile reviews (opens in a new tab)',
     statValue: '22+',
     statDescriptor: 'Reviews',
     logo: { src: YELP_LOGO_SRC, alt: 'Yelp logo' },
@@ -116,7 +114,6 @@ const REVIEW_LINKS = [
   {
     id: 'nextdoor',
     href: NEXTDOOR_PROFILE_URL,
-    ariaLabel: 'View our Nextdoor Profile reviews (opens in a new tab)',
     statValue: '106+',
     statDescriptor: 'Faves',
     logo: { src: NEXTDOOR_LOGO_SRC, alt: 'Nextdoor logo' },
@@ -131,7 +128,6 @@ const REVIEW_LINKS = [
   {
     id: 'angi',
     href: ANGI_PROFILE_URL,
-    ariaLabel: 'View our 4.6-star Angi Profile reviews (opens in a new tab)',
     statValue: '39+',
     statDescriptor: 'Reviews',
     logo: { src: ANGI_LOGO_SRC, alt: 'Angi logo' },
@@ -146,7 +142,6 @@ const REVIEW_LINKS = [
   {
     id: 'facebook',
     href: FACEBOOK_PROFILE_URL,
-    ariaLabel: 'View our 94% Recommended Facebook Profile reviews (opens in a new tab)',
     statValue: '24+',
     statDescriptor: 'Reviews',
     logo: { src: FACEBOOK_LOGO_SRC, alt: 'Facebook logo' },
@@ -164,7 +159,7 @@ const REVIEW_LINKS = [
 const BADGES = [
   {
     id: 'badge-1',
-    label: 'GAF Master Elite Cerified',
+    label: 'GAF Master Elite Certified',
     subtitle: 'Industry-leading warranties and premium roofing materials you can rely on.',
     href: 'https://www.gaf.com/en-us/roofing-contractors/residential/sonshine-roofing-inc-1104247',
     src: 'static:gaf-master-elite-contractor-seal',
@@ -221,10 +216,7 @@ export default async function HeroTrustBar({
         <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 md:p-6 lg:p-8 shadow-xl">
           <div className="flex flex-col gap-4 lg:grid md:grid md:grid-cols-2 lg:grid-cols-3 lg:items-center lg:justify-between">
             <div className="max-w-3xl text-center lg:text-left">
-              <p className="text-xs md:text-base font-semibold uppercase tracking-wider text-slate-500">
-                39+ YEARS OF ROOFING EXCELLENCE
-              </p>
-              <h2 className="mt-4 text-2xl font-semibold text-slate-900 md:text-3xl">
+              <h2 className="text-2xl font-semibold text-slate-900 md:text-3xl">
                 {renderedHeading}
               </h2>
               <p className="my-3 text-slate-600 md:text-lg">
@@ -238,16 +230,15 @@ export default async function HeroTrustBar({
                 href={review.href}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
-                aria-label={review.ariaLabel}
                 className={REVIEW_SMARTLINK_CONTAINER_STYLES}
                 data-icon-affordance="up-right"
                 style={{ backgroundColor: hexToRgba(review.accentHex, 0.1) }}
               >
                 <div className="relative">
-                  <ArrowUpRight className={REVIEW_SMARTLINK_ARROWUPRIGHT_STYLES} />
+                  <ArrowUpRight aria-hidden="true" className={REVIEW_SMARTLINK_ARROWUPRIGHT_STYLES} />
                   <div className={REVIEW_LINK_TITLE_BAR}>
                     <p className={REVIEW_COUNT}>
-                      <span className="text-(--brand-blue)">{review.statValue} </span>
+                      <span className="text-(--brand-blue)">{review.statValue}</span>{' '}
                       {review.statDescriptor}
                     </p>
                     <div className={TITLE_AND_LOGO}>
@@ -260,7 +251,7 @@ export default async function HeroTrustBar({
                       />
                       <h3 className={TITLE_BASE}>
                         {review.title} –{' '}
-                        <span className={review.accentClass}>{review.rating} </span>
+                        <span className={review.accentClass}>{review.rating}</span>{' '}
                         {review.showStar && <span className={TITLE_ACCENT}>★</span>}
                       </h3>
                     </div>

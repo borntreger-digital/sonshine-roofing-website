@@ -146,7 +146,6 @@ export default function ProjectArchiveCard({
         <SmartLink
           href={href}
           className={cardClassName}
-          aria-label={`View project: ${project.title}`}
           data-project-card={variant}
           unstyled
           proseGuard

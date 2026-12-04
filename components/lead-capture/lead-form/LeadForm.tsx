@@ -1,10 +1,9 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { deleteCookie } from '@/lib/telemetry/client-cookies';
 import {
   DEFAULT_PREFERRED_CONTACT,
@@ -29,8 +28,9 @@ import { useLeadFormErrorFocus } from '@/components/lead-capture/shared/useLeadF
 import { renderHighlight } from '@/components/utils/renderHighlight';
 import { cn } from '@/lib/utils';
 import { useSiteSettings } from '@/lib/content/site-settings-context';
+import LeadFormVerification from './LeadFormVerification';
+import { useLeadVerification } from './useLeadVerification';
 
-const Turnstile = dynamic(() => import('@/components/lead-capture/Turnstile'), { ssr: false });
 const LeadFormSuccess = dynamic(
   () => import('@/components/lead-capture/lead-form/LeadFormSuccess'),
   {
@@ -55,10 +55,10 @@ const HERO_SMS_CLASS_NAMES = {
   options: 'mt-4 flex flex-wrap gap-3',
   optionLabel:
     'inline-flex items-center gap-2 rounded-lg border border-white/12 bg-white/4 px-4 py-2.5 text-slate-300 focus-within:ring-2 focus-within:ring-(--brand-orange)',
-  optionLabelSelected: 'border-slate-200 bg-(--brand-orange) text-slate-200',
+  optionLabelSelected: 'border-slate-200 bg-(--brand-orange) text-(--brand-orange-foreground) hover:bg-(--brand-orange-hover)',
   radio: 'sr-only',
   optionText: 'text-sm font-semibold leading-none',
-  optionTextSelected: 'text-slate-900',
+  optionTextSelected: 'text-inherit',
   sharedDisclosure: 'text-xs leading-5 text-slate-400',
   error: 'mt-2 text-sm font-medium text-red-200',
   footer: 'border-none pt-0 text-sm text-blue-100/70',
@@ -96,6 +96,22 @@ const INITIAL_STATE: FormState = {
   smsProjectConsent: '',
   smsMarketingConsent: '',
 };
+
+function readFormDraft(element: HTMLFormElement): FormState {
+  const data = new FormData(element);
+  const consent = (name: string): SmsConsentFieldValue => {
+    const value = data.get(name);
+    return value === 'yes' || value === 'no' ? value : '';
+  };
+  return {
+    firstName: String(data.get('firstName') || ''),
+    lastName: String(data.get('lastName') || ''),
+    email: String(data.get('email') || ''),
+    phone: sanitizePhoneInput(String(data.get('phone') || '')),
+    smsProjectConsent: consent('smsProjectConsent'),
+    smsMarketingConsent: consent('smsMarketingConsent'),
+  };
+}
 
 type LeadFormAlertProps = {
   tone: LeadFormTone;
@@ -212,72 +228,47 @@ function LeadFormContactFields({ tone, form, errors, onFieldChange }: LeadFormCo
   return isHero ? <div className="mt-6">{content}</div> : content;
 }
 
-type LeadFormTurnstileSectionProps = {
-  tone: LeadFormTone;
-  errors: FormErrors;
-};
-
-function LeadFormTurnstileSection({ tone, errors }: LeadFormTurnstileSectionProps) {
-  return (
-    <div>
-      <Turnstile action="contact-lead" />
-      {errors.cfToken ? (
-        <p
-          className={
-            tone === 'hero'
-              ? 'mt-2 text-sm font-medium text-red-200'
-              : 'mt-2 text-sm font-medium text-red-600'
-          }
-        >
-          {errors.cfToken}
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
 type LeadFormSubmitSectionProps = {
   tone: LeadFormTone;
   status: Status;
+  waiting: boolean;
 };
 
-function LeadFormSubmitSection({ tone, status }: LeadFormSubmitSectionProps) {
+function LeadFormSubmitSection({ tone, status, waiting }: LeadFormSubmitSectionProps) {
   const isSubmitting = status === 'submitting';
+  const busy = isSubmitting || waiting;
 
   if (tone === 'hero') {
     return (
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Button
+        <button
           type="submit"
-          size="xl"
-          variant="brandOrange"
-          disabled={isSubmitting}
-          className="w-full justify-center"
+          disabled={busy}
+          className="btn btn-brand-orange btn-lg w-full"
           data-icon-affordance="right"
         >
-          {isSubmitting ? 'Sending…' : 'Submit'}
-          {!isSubmitting ? (
+          {waiting ? 'Verifying…' : isSubmitting ? 'Sending…' : 'Submit'}
+          {!busy ? (
             <ArrowRight className="ml-2 h-4 w-4 icon-affordance" aria-hidden="true" />
           ) : null}
-        </Button>
+        </button>
       </div>
     );
   }
 
   return (
     <div className="flex justify-end">
-      <Button
+      <button
         data-icon-affordance="right"
         type="submit"
-        size="xl"
-        variant="brandOrange"
-        disabled={isSubmitting}
+        disabled={busy}
+        className="btn btn-brand-orange btn-lg"
       >
-        {isSubmitting ? 'Sending…' : 'Submit my free estimate request'}
-        {!isSubmitting ? (
+        {waiting ? 'Verifying…' : isSubmitting ? 'Sending…' : 'Submit my free estimate request'}
+        {!busy ? (
           <ArrowRight className="ml-2 h-4 w-4 icon-affordance" aria-hidden="true" />
         ) : null}
-      </Button>
+      </button>
     </div>
   );
 }
@@ -292,6 +283,9 @@ export default function LeadForm({ restoredSuccess, variant = 'default' }: LeadF
   const { formRef, focusErrors } = useLeadFormErrorFocus();
   const [status, setStatus] = useState<Status>('idle');
   const [successMeta, setSuccessMeta] = useState(() => restoredSuccess?.meta ?? null);
+  const verification = useLeadVerification();
+  const requestInFlight = useRef(false);
+  const retryIdentity = useRef<{ draft: string; leadId: string } | null>(null);
 
   const isHeroEmbedded = variant === 'heroEmbedded';
   const formSpacingClassName = variant === 'heroOverlap' ? 'px-4' : 'px-4 py-16';
@@ -299,6 +293,7 @@ export default function LeadForm({ restoredSuccess, variant = 'default' }: LeadF
   const renderedFormHeading = renderHighlight(formHeading, 'FREE', 'text-(--brand-cyan)');
 
   const setField: SetFormField = (field, value) => {
+    verification.cancel();
     setForm((prev) => ({ ...prev, [field]: value }));
     if (errors[field as string]) {
       setErrors((prev) => {
@@ -316,49 +311,18 @@ export default function LeadForm({ restoredSuccess, variant = 'default' }: LeadF
     setGlobalError(null);
     setErrors({});
     setForm(INITIAL_STATE);
+    retryIdentity.current = null;
+    verification.reset();
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (status === 'submitting') return;
-    setErrors({});
-
-    const identityErrors = validateContactIdentityDraft(
-      {
-        firstName: form.firstName,
-        lastName: form.lastName,
-        email: form.email,
-        phone: form.phone,
-      },
-      { emailRequired: true, phoneRequired: true },
-    );
-    const smsErrors = validateSmsConsentDraft({
-      smsProjectConsent: form.smsProjectConsent,
-      smsMarketingConsent: form.smsMarketingConsent,
-    });
-    const validation = { ...identityErrors, ...smsErrors };
-
-    if (Object.keys(validation).length) {
-      focusErrors();
-      setErrors(validation);
-      setGlobalError('Please complete the highlighted fields so we can follow up.');
-      return;
-    }
-
-    const formData = new FormData(event.currentTarget);
-    const cfToken = String(formData.get('cfToken') || '');
-    const honeypot = String(formData.get('company') || '');
-
-    if (!cfToken) {
-      focusErrors();
-      setErrors((prev) => ({ ...prev, cfToken: 'Verification required.' }));
-      setGlobalError('Please complete the verification to continue.');
-      return;
-    }
-
+  const submitVerified = async (draft: FormState, honeypot: string, cfToken: string) => {
+    if (requestInFlight.current) return;
+    requestInFlight.current = true;
+    const draftKey = JSON.stringify({ draft, honeypot, pathname });
     setStatus('submitting');
     setGlobalError(null);
     const payload = buildContactLeadForwardPayload({
+      sri_lead_id: retryIdentity.current?.draft === draftKey ? retryIdentity.current.leadId : undefined,
       submittedAt: new Date().toISOString(),
       source: {
         page: pathname,
@@ -367,14 +331,14 @@ export default function LeadForm({ restoredSuccess, variant = 'default' }: LeadF
         utm_campaign: utm.campaign || undefined,
       },
       contact: {
-        firstName: form.firstName,
-        lastName: form.lastName,
-        email: form.email,
-        phone: form.phone,
+        firstName: draft.firstName,
+        lastName: draft.lastName,
+        email: draft.email,
+        phone: draft.phone,
       },
       smsConsent: {
-        smsProjectConsent: form.smsProjectConsent,
-        smsMarketingConsent: form.smsMarketingConsent,
+        smsProjectConsent: draft.smsProjectConsent,
+        smsMarketingConsent: draft.smsMarketingConsent,
       },
       preferredContact: DEFAULT_PREFERRED_CONTACT,
       formVariant: isHeroEmbedded ? 'heroEmbedded' : undefined,
@@ -383,6 +347,8 @@ export default function LeadForm({ restoredSuccess, variant = 'default' }: LeadF
         hp_field: honeypot || undefined,
       },
     });
+
+    retryIdentity.current = { draft: draftKey, leadId: payload.sri_lead_id };
 
     const result = await submitLead(payload, {
       gtmEvent: {
@@ -395,10 +361,9 @@ export default function LeadForm({ restoredSuccess, variant = 'default' }: LeadF
     });
 
     if (!result.ok) {
+      requestInFlight.current = false;
+      verification.reset();
       focusErrors();
-      if (process.env.NODE_ENV !== 'production') {
-        console.error('Lead submission failed', result);
-      }
       setStatus('error');
       setGlobalError(result.error || `We could not send your request. Please call us at ${phone}.`);
       if (result.fieldErrors) {
@@ -414,6 +379,58 @@ export default function LeadForm({ restoredSuccess, variant = 'default' }: LeadF
     redirectToThankYou(payload);
   };
 
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    verification.activate();
+    if (requestInFlight.current || verification.waiting) return;
+    setErrors({});
+    setGlobalError(null);
+
+    // Autofill and restored browser values may arrive without a React change event.
+    const data = new FormData(event.currentTarget);
+    const draft = readFormDraft(event.currentTarget);
+    setForm(draft);
+    const validation = {
+      ...validateContactIdentityDraft(draft, { emailRequired: true, phoneRequired: true }),
+      ...validateSmsConsentDraft(draft),
+    };
+    if (Object.keys(validation).length) {
+      focusErrors();
+      setErrors(validation);
+      setGlobalError('Please complete the highlighted fields so we can follow up.');
+      return;
+    }
+    const honeypot = String(data.get('company') || '');
+    verification.runWhenVerified((token) => { void submitVerified(draft, honeypot, token); });
+  };
+
+  const handleInteraction = () => {
+    // Preserve silent browser autofill before activation causes a controlled-input render.
+    if (formRef.current) setForm(readFormDraft(formRef.current));
+    verification.activate();
+  };
+
+  const handleDraftInput = (event: FormEvent<HTMLFormElement>) => {
+    handleInteraction();
+    // Turnstile's own controls/hidden fields must not cancel a queued submission.
+    if (event.target instanceof HTMLInputElement &&
+        Object.hasOwn(INITIAL_STATE, event.target.name)) verification.cancel();
+  };
+
+  const activateFocusedForm = useEffectEvent(() => {
+    // Preserve a visitor's focus/autofill when interaction preceded hydration.
+    if (formRef.current?.contains(document.activeElement)) handleInteraction();
+  });
+  useEffect(() => { activateFocusedForm(); }, []);
+
+  const interactionProps = {
+    onFocusCapture: handleInteraction,
+    onPointerDownCapture: handleInteraction,
+    onClickCapture: handleInteraction,
+    onInputCapture: handleDraftInput,
+    onChangeCapture: handleDraftInput,
+  };
+
   if (status === 'success' && successMeta) {
     return (
       <LeadFormSuccess
@@ -427,7 +444,7 @@ export default function LeadForm({ restoredSuccess, variant = 'default' }: LeadF
 
   if (isHeroEmbedded) {
     return (
-      <form ref={formRef} onSubmit={handleSubmit} noValidate>
+      <form ref={formRef} onSubmit={handleSubmit} {...interactionProps} noValidate>
         <input type="text" name="company" className="hidden" tabIndex={-1} autoComplete="off" />
 
         <div className={HERO_PANEL_CLASS}>
@@ -458,8 +475,8 @@ export default function LeadForm({ restoredSuccess, variant = 'default' }: LeadF
           <LeadFormContactFields tone="hero" form={form} errors={errors} onFieldChange={setField} />
           <LeadFormEnding
             className="mt-6"
-            verification={<LeadFormTurnstileSection tone="hero" errors={errors} />}
-            actions={<LeadFormSubmitSection tone="hero" status={status} />}
+            verification={<LeadFormVerification tone="hero" verification={verification} />}
+            actions={<LeadFormSubmitSection tone="hero" status={status} waiting={verification.waiting} />}
             consent={{
               classNames: HERO_SMS_CLASS_NAMES,
               disclosureMode: 'shared',
@@ -479,7 +496,7 @@ export default function LeadForm({ restoredSuccess, variant = 'default' }: LeadF
 
   return (
     <div className={formSpacingClassName}>
-      <form ref={formRef} onSubmit={handleSubmit} noValidate>
+      <form ref={formRef} onSubmit={handleSubmit} {...interactionProps} noValidate>
         <input type="text" name="company" className="hidden" tabIndex={-1} autoComplete="off" />
 
         <LeadFormStepShell
@@ -510,8 +527,8 @@ export default function LeadForm({ restoredSuccess, variant = 'default' }: LeadF
           />
           <LeadFormEnding
             className="mt-6"
-            verification={<LeadFormTurnstileSection tone="default" errors={errors} />}
-            actions={<LeadFormSubmitSection tone="default" status={status} />}
+            verification={<LeadFormVerification tone="default" verification={verification} />}
+            actions={<LeadFormSubmitSection tone="default" status={status} waiting={verification.waiting} />}
             consent={{
               smsProjectConsent: form.smsProjectConsent,
               smsMarketingConsent: form.smsMarketingConsent,

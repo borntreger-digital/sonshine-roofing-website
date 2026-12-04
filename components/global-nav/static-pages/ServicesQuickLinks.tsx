@@ -31,7 +31,7 @@ export type ServicesQuickLinksProps = {
 type ServiceQuickLinkDefinition = {
   serviceKey: ServiceRouteKey;
   description: string;
-  aria: string;
+  fallbackLabel: string;
   Icon: QuickLinkItem["Icon"];
 };
 
@@ -39,25 +39,25 @@ const LINK_DEFINITIONS: ServiceQuickLinkDefinition[] = [
   {
     serviceKey: "roofReplacement",
     description: "Guided replacements tailored to Gulf Coast weather and HOA rules.",
-    aria: "Roof Replacement",
+    fallbackLabel: "Roof Replacement",
     Icon: Hammer,
   },
   {
     serviceKey: "roofRepair",
     description: "Fast fixes for leaks, missing shingles, and storm-battered spots.",
-    aria: "Roof Repair",
+    fallbackLabel: "Roof Repair",
     Icon: Wrench,
   },
   {
     serviceKey: "roofInspection",
     description: "Detailed assessments that surface issues before they become costly.",
-    aria: "Roof Inspection",
+    fallbackLabel: "Roof Inspection",
     Icon: Search,
   },
   {
     serviceKey: "roofMaintenance",
     description: "Seasonal upkeep plans that extend your roof's lifespan with care.",
-    aria: "Roof Maintenance",
+    fallbackLabel: "Roof Maintenance",
     Icon: ShieldCheck,
   },
 ];
@@ -69,7 +69,7 @@ export default function ServicesQuickLinks({
   services = [],
 }: ServicesQuickLinksProps) {
   // Flip preferLocationScopedLinks to true once /locations/[slug]/service routes are live.
-  const links: QuickLinkItem[] = LINK_DEFINITIONS.map(({ serviceKey, description, aria, Icon }) => {
+  const links: QuickLinkItem[] = LINK_DEFINITIONS.map(({ serviceKey, description, fallbackLabel, Icon }) => {
     const route = getServiceRouteDefinition(serviceKey);
     const directusService = services.find(
       (service) => service.href === route?.baseHref,
@@ -79,9 +79,8 @@ export default function ServicesQuickLinks({
         locationSlug,
         preferLocation: preferLocationScopedLinks,
       }),
-      label: directusService?.navLabel ?? route?.label ?? aria,
+      label: directusService?.navLabel ?? route?.label ?? fallbackLabel,
       description,
-      aria,
       Icon,
     };
   });

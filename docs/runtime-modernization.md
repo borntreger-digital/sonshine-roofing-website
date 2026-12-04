@@ -210,3 +210,89 @@ References: [Tailwind upgrade guide](https://tailwindcss.com/docs/upgrade-guide)
 [TypeScript coexistence](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/),
 [selector parser changelog](https://github.com/postcss/postcss-selector-parser/blob/main/CHANGELOG.md),
 [Next security update](https://nextjs.org/blog/nextjs-security-update-october-14-2026).
+
+
+## December 4 consolidation dependency review
+
+The local consolidation candidate combines the two reviewed dependency branches
+with cf 1.0.0-rc.5, Cloudflare Vite plugin 2.0.0-rc.5 and direct Miniflare
+5.20261123.1-beta. The CLI and plugin share config/build-output-utils
+1.0.0-rc.4 and the same Miniflare runtime. The direct fixture dependency tests
+the same workerd generation as the plugin. Node 24.22.1 and npm 12.2.1 remain
+pinned. `@vinext/cloudflare` 1.5.0 remains paired with its exact vinext 1.4.7
+peer; Vite is 8.4.0. The output helper declares its exact
+`@cloudflare/build-output-utils` dependency instead of depending on hoisting.
+
+The old 1.20261104.1 and new 1.20261123.1 workerd registry tarballs both matched
+their lockfile SHA-512 integrity. Their installer contents differ only in the
+expected binary date and exact package version. It retains platform binary
+lookup, linking and version validation, with the existing exact npm-package
+and direct-registry fallback if the optional binary is absent. The new exact
+allowScripts entry permits that reviewed installer; strict enforcement and
+the existing fsevents/unrs-resolver denials remain. The regenerated graph has
+no other unreviewed install scripts.
+
+The December 4 audit also required four bounded security updates. The existing
+minimatch override now selects 11.0.8. Vulnerable-range overrides select
+cross-spawn 7.1.1, terser 5.51.3 and ws 8.23.1, retaining the reviewed Cloudflare
+versions and their output/config contracts. The full and production-only npm
+audits report no vulnerabilities in that dependency graph. They do not inspect
+separately bundled implementations. The expired Picomatch exception has not been
+extended; unrelated advisories now report their actual dependency before that
+exception's expiry is considered.
+
+Inspection of every JavaScript bundle in the registry-verified cf rc.5 package
+found three WebSocket implementations. The command bundle contains the upstream
+pending-pong fix, including both default limits, threshold termination and the
+completion decrement. The container SSH and startup-profiler bundles still
+contain the old implementation. Both unpatched copies were already present in
+main's cf 1.0.0-beta.28; inspected rc.6 and latest published rc.7 also retain them.
+The ws override cannot replace those embedded bytes.
+
+Container SSH obtains its WebSocket URL and bearer token from the authenticated
+Cloudflare SSH-access API. The default API endpoint is Cloudflare's; an operator
+can override it with `CLOUDFLARE_API_BASE_URL`. Startup profiling creates its own
+Miniflare inspector on an ephemeral local port, connects to `/core:user:profiler`,
+and has a ten-second abort and final disposal. This profiler is also invoked
+automatically when deployment or version upload reports startup-limit error
+10021. These are CLI paths, not the site's Worker request handlers. Inspection of
+all 1,764 emitted artifact files found no bundled WebSocket implementation markers.
+
+These two inherited CLI copies remain unpatched. Before any future deployment,
+recheck published cf packages for a complete fix and revisit this tooling risk.
+The local consolidation does not approve deployment or claim that these copies
+have been remediated. Final local-commit approval and browser acceptance remain
+separate review gates.
+
+The plugin changes Build Output from v0 to v1. Current build and verification
+commands use the upstream schema reader and reject missing, empty, mixed-version
+or symlinked output. The build clears only its disposable v1 directory before
+Vite runs; a successful command that emits nothing cannot pass using stale
+output. The private-input scan covers the complete fresh validated tree.
+Synthetic regression fixtures exercise these failures and retained-archive
+preservation. No old archive is renamed, converted or removed.
+
+The clean local npm installation passed with the final strict script policy.
+Synthetic build/runtime checks use isolated content and provider fixtures;
+they do not certify a credentialed production capture. The separate credentialed
+local build passed 454 prerendered routes and 120 video schemas. Its real private
+inputs were absent from all 1,764 emitted files, and the upgraded Workers runtime
+passed the artifact's route, asset, RSC, image and synthetic lead checks. All 43
+quality-workflow command groups passed on the final dependency graph. Browser
+acceptance is a separate recorded consolidation gate. This work does not deploy
+production.
+
+Sources: [Cloudflare plugin v1 change](https://github.com/cloudflare/workers-sdk/releases/tag/@cloudflare%2Fvite-plugin@2.0.0-rc.0),
+[matched cf release](https://github.com/cloudflare/cf/releases/tag/cf@1.0.0-rc.5),
+and [npm strict install-script policy](https://docs.npmjs.com/cli/v12/commands/npm-install/#strict-allow-scripts).
+Security evidence: [cross-spawn advisory](https://github.com/advisories/GHSA-w3gc-668g-rf8f),
+[minimatch advisory](https://github.com/advisories/GHSA-c859-jr93-m5j4),
+[terser advisory](https://github.com/advisories/GHSA-6jpm-p5cq-9q44),
+[ws advisory](https://github.com/advisories/GHSA-37g9-w4hg-h9qr), and
+[upstream pending-pong fix](https://github.com/websockets/ws/commit/ace7248f).
+The all-copy inspection used the published package bytes for
+[cf beta.28](https://registry.npmjs.org/cf/1.0.0-beta.28),
+[cf rc.5](https://registry.npmjs.org/cf/1.0.0-rc.5),
+[cf rc.6](https://registry.npmjs.org/cf/1.0.0-rc.6) and
+[cf rc.7](https://registry.npmjs.org/cf/1.0.0-rc.7), verified against their registry
+SHA-512 integrity values on December 4.

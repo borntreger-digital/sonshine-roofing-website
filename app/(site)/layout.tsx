@@ -234,15 +234,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           type: settings.heroImage.type,
         }
       : null,
-    heroVideo: settings
-      ? {
-          url: settings.heroVideo.url,
-          description: settings.heroVideo.description,
-          width: settings.heroVideo.width,
-          height: settings.heroVideo.height,
-          type: settings.heroVideo.type,
-        }
-      : null,
   };
 
   return (

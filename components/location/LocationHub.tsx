@@ -10,7 +10,6 @@ import LocationSectionHeading from '@/components/location/LocationSectionHeading
 import { FEATURE_LIST_CLASS, FEATURE_PILL_CLASS } from '@/components/location/sectionStyles';
 import LocationReviewsCarousel from '@/components/reviews-widget/LocationReviewsCarousel';
 import { cn } from '@/lib/utils';
-import { allura } from '@/lib/ui/allura-font';
 import { JsonLd } from '@/lib/seo/json-ld';
 import { faqSchema } from '@/lib/seo/schema';
 import { sanitizeFaqHtml } from '@/lib/content/directus-faq-html';
@@ -89,10 +88,11 @@ export default function LocationHub({
   const customerReviews = [...reviews.local, ...reviews.nearby];
   return (
     <>
-      <LandingHero scriptFontClassName={allura.variable} title={page.title}
+      <LandingHero variant="location" title={page.title}
         highlightText={['BEST', 'Over 39 Years']} description={page.introduction} />
       <div data-location-hub className="mx-auto flex max-w-7xl flex-col gap-20 px-4 py-14 md:gap-24 md:py-20">
         <InitialNavigation heading={`Roofing Services in ${page.name}`} headingId="location-services"
+          description="Prefer to learn more first? Start with the page that fits your situation."
           highlightText={page.name} embedded trustPills={(
             <div className={cn(FEATURE_LIST_CLASS, 'mt-6 pb-0')}>
               <span className={`${FEATURE_PILL_CLASS} inline-flex items-center gap-2`}>

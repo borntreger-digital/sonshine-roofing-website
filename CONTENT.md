@@ -131,11 +131,10 @@ runtime and two-release acceptance gates.
   `og_description`, and `og_image_override`. Keep explicit Directus values;
   frontend derivation exists only as a fallback.
 - Every Directus image must have a `directus_files.description`.
-- `site_settings.hero_image` and `site_settings.hero_video` are the exclusive
-  hero-media sources for the homepage and location landing pages. Both files
-  require a description; the image must use an image MIME type and the video
-  must use a video MIME type. These fields are build-only and require a new
-  site build before changes become public.
+- `site_settings.hero_image` is the sole background source for the homepage
+  and location landing pages. It is required, must have a description, and must
+  use an image MIME type. This field is build-only and requires a new site build
+  before changes become public.
 - Footer badges are image-only records in `site_settings.badges`; each image needs a description. Embedded badge HTML is not rendered.
 - Populated social fields must contain absolute HTTP(S) URLs. Invalid values fail production builds.
 - `site_settings.content_security_policy` is required and production builds fail when it is empty or unavailable.

@@ -65,8 +65,7 @@ export default async function ProjectArchivePage() {
     <>
       <Hero
         title="Roofing Project Gallery"
-        eyelash="See Our Past Work"
-        subtitle="Explore our latest major roof replacements in Sarasota, Bradenton, Venice, North Port, and more. Filter by location, material (shingle, metal, tile), and roof color — or search by phrase to find a specific project."
+        subtitle="Explore our latest completed roof replacements in Sarasota, Bradenton, Venice, North Port, and more. Filter by location, material (shingle, metal, tile), and roof color — or search by phrase to find a specific project."
         imageSrc="https://directus.borntregerdigital.com/assets/6c766aeb-e715-5d95-b35f-5eed21000766"
         
       />

@@ -4,6 +4,7 @@ import { trackMetaPixel, type MetaStandardEvent } from '@/lib/telemetry/meta';
 import { normalizePhoneForSubmit, isUsPhoneComplete, stripToPhoneDigits } from '@/lib/lead-capture/phone';
 import { getLeadAttributionForSubmit } from '@/lib/lead-capture/attribution';
 import { generateSriLeadId } from '@/lib/lead-capture/lead-id';
+import { VERIFICATION_FAILURE_MESSAGE } from '@/lib/lead-capture/verification';
 
 export {
   stripToPhoneDigits as sanitizePhoneInput,
@@ -199,6 +200,7 @@ type BuildN8nLeadPayloadInput = {
 export type ContactLeadFormVariant = 'heroEmbedded';
 
 type BuildContactLeadForwardPayloadInput = {
+  sri_lead_id?: string;
   submittedAt?: string;
   source: BuildN8nLeadPayloadInput['source'];
   contact: BuildN8nLeadPayloadInput['contact'];
@@ -391,6 +393,7 @@ export function buildContactLeadForwardPayload(input: BuildContactLeadForwardPay
   const details = compactRecord(input.details || {});
 
   return buildN8nLeadPayload({
+    sri_lead_id: input.sri_lead_id,
     formType: 'contact-lead',
     submittedAt: input.submittedAt,
     source: input.source,
@@ -575,6 +578,7 @@ export function parseLeadSuccessCookie(rawCookie?: string | null): LeadSuccessCo
 
 export type LeadApiResponse = {
   ok?: boolean;
+  code?: string;
   error?: string;
   fieldErrors?: Record<string, string[]>;
 };
@@ -620,7 +624,7 @@ export function mapLeadApiFieldErrors(fieldErrors?: Record<string, string[]>): R
 
     const mappedKey = LEAD_API_FIELD_ERROR_KEY_MAP[key] || key;
     if (!(mappedKey in acc)) {
-      acc[mappedKey] = String(messages[0]);
+      acc[mappedKey] = mappedKey === 'cfToken' ? VERIFICATION_FAILURE_MESSAGE : String(messages[0]);
     }
     return acc;
   }, {});
@@ -680,7 +684,9 @@ export async function submitLead<T extends Record<string, unknown>>(
     return {
       ok: false,
       status: response.status,
-      error: errorMessage,
+      error: json?.code === 'verification_failed' || /\bturnstile\b/i.test(errorMessage) || json?.fieldErrors?.['antiSpam.cfToken']
+        ? VERIFICATION_FAILURE_MESSAGE
+        : errorMessage,
       fieldErrors: json?.fieldErrors,
     };
   } catch (error: unknown) {

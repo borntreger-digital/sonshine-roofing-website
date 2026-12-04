@@ -53,6 +53,8 @@ import {
 import { redirectToThankYou } from '@/lib/lead-capture/thank-you';
 import { formatPhoneForDisplay } from '@/lib/lead-capture/phone';
 import SitePhoneLink from '@/components/utils/SitePhoneLink';
+import { VERIFICATION_FAILURE_MESSAGE } from '@/lib/lead-capture/verification';
+import { useVerificationRecovery } from '@/components/lead-capture/shared/useVerificationRecovery';
 
 const COOKIE_NAME = 'ss_financing_calc';
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
@@ -421,6 +423,7 @@ export default function MonthlyEstimator({ defaultAmount = 15000 }: { defaultAmo
   const [submission, setSubmission] = useState<SubmissionState>('idle');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [globalError, setGlobalError] = useState<string | null>(null);
+  const onVerificationToken = useVerificationRecovery(setGlobalError, setErrors);
   const { formRef, focusErrors } = useLeadFormErrorFocus();
   const [unlocked, setUnlocked] = useState(false);
   const [calculatorAmount, setCalculatorAmount] = useState(defaultAmount);
@@ -528,6 +531,7 @@ export default function MonthlyEstimator({ defaultAmount = 15000 }: { defaultAmo
   const effectiveLastStepIndex = allowContactSteps ? thirdFormStepIndex : summaryStepIndex;
 
   const stepContentRef = useRef<HTMLDivElement | null>(null);
+  const hasFlowInteraction = useRef(false);
   const scoreAnimationFrameRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -547,6 +551,8 @@ export default function MonthlyEstimator({ defaultAmount = 15000 }: { defaultAmo
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    // Do not steal initial focus or start verification before a visitor uses the flow.
+    if (!hasFlowInteraction.current) return;
     const raf = window.requestAnimationFrame(() => {
       const container = stepContentRef.current;
       if (!container) return;
@@ -800,7 +806,7 @@ export default function MonthlyEstimator({ defaultAmount = 15000 }: { defaultAmo
     if (!cfToken) {
       focusErrors();
       setErrors({});
-      setGlobalError('Please complete the verification.');
+      setGlobalError(VERIFICATION_FAILURE_MESSAGE);
       return;
     }
 
@@ -964,7 +970,7 @@ export default function MonthlyEstimator({ defaultAmount = 15000 }: { defaultAmo
       return (
         <div className={stepCardClass} aria-live="polite">
           <p className="text-base font-semibold text-slate-900">
-            Your answers
+            Your Answers
             <ArrowDown className="h-4 w-4 inline ml-2" />
           </p>
           <ul className="mt-3 space-y-2 text-sm text-slate-700">
@@ -1289,7 +1295,13 @@ export default function MonthlyEstimator({ defaultAmount = 15000 }: { defaultAmo
   if (!unlocked || !showCalculator) {
     return (
       <div id="estimator" className={gradientShell}>
-        <form ref={formRef} onSubmit={handleSubmit} noValidate className={innerPanelLocked}>
+        <form ref={formRef} onSubmit={handleSubmit} noValidate className={innerPanelLocked}
+          onPointerDownCapture={() => { hasFlowInteraction.current = true; }}
+          onClickCapture={() => { hasFlowInteraction.current = true; }}
+          onKeyDownCapture={() => { hasFlowInteraction.current = true; }}
+          onInputCapture={() => { hasFlowInteraction.current = true; }}
+          onChangeCapture={() => { hasFlowInteraction.current = true; }}
+        >
           <span className="sr-only" aria-live="polite">
             {liveStatus}
           </span>
@@ -1302,8 +1314,8 @@ export default function MonthlyEstimator({ defaultAmount = 15000 }: { defaultAmo
             className="hidden"
           />
           <header className="flex flex-wrap items-center justify-between gap-3 rounded-t-xl bg-blue-50 px-6 py-4">
-            <div className="flex items-center gap-2 text-slate-900">
-              <SearchCheck className="h-5 w-5 text-(--brand-blue)" aria-hidden="true" />
+            <div className="flex items-center gap-2 text-lg md:text-xl text-slate-900">
+              <SearchCheck className="heading-icon text-(--brand-blue)" aria-hidden="true" />
               <h3 className="text-lg font-semibold md:text-xl">Find the Right Financing Plan</h3>
             </div>
           </header>
@@ -1373,19 +1385,18 @@ export default function MonthlyEstimator({ defaultAmount = 15000 }: { defaultAmo
                   </AnimatePresence>
                 </LayoutGroup>
 
-                {step === thirdFormStepIndex ? (
                   <LeadFormEnding
                     verification={
                       <div>
-                        <p className="text-xs italic text-slate-500">
+                        {step === thirdFormStepIndex ? <p className="text-xs italic text-slate-500">
                           Quick verification keeps spam away. It never impacts your credit.
-                        </p>
-                        <Turnstile className="pt-3" />
+                        </p> : null}
+                        <Turnstile className={step === thirdFormStepIndex ? 'pt-3' : undefined} onTokenChange={onVerificationToken} />
                       </div>
                     }
                     feedback={errorFeedback}
                     actions={stepControls}
-                    consent={{
+                    consent={step === thirdFormStepIndex ? {
                       smsProjectConsent: formValues.smsProjectConsent,
                       smsMarketingConsent: formValues.smsMarketingConsent,
                       onChange: (field, value) => {
@@ -1403,14 +1414,8 @@ export default function MonthlyEstimator({ defaultAmount = 15000 }: { defaultAmo
                         smsProjectConsent: errors.smsProjectConsent,
                         smsMarketingConsent: errors.smsMarketingConsent,
                       },
-                    }}
+                    } : undefined}
                   />
-                ) : (
-                  <>
-                    {errorFeedback}
-                    {stepControls}
-                  </>
-                )}
 
                 <div className="lg:hidden">
                   <ProjectTestimonial
@@ -1446,8 +1451,8 @@ export default function MonthlyEstimator({ defaultAmount = 15000 }: { defaultAmo
     <div id="estimator" className={gradientShell}>
       <section className={innerPanelUnlocked}>
         <header className="flex items-center justify-between gap-3 rounded-t-xl bg-blue-50 px-6 py-4">
-          <div className="flex items-center gap-2 text-slate-900">
-            <SearchCheck className="h-5 w-5 text-(--brand-blue)" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-lg md:text-xl text-slate-900">
+            <SearchCheck className="heading-icon text-(--brand-blue)" aria-hidden="true" />
             <h3 className="text-lg font-semibold md:text-xl">Find the Right Financing Plan</h3>
           </div>
           <span className={successPillClass}>
@@ -1480,7 +1485,7 @@ export default function MonthlyEstimator({ defaultAmount = 15000 }: { defaultAmo
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-6 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
               <h3 className="text-xl md:text-2xl font-semibold text-emerald-700">
-                <ChartBar className="h-5 w-5 md:h-6 md:w-6 inline text-emerald-700 mr-3" />
+                <ChartBar className="heading-icon inline text-emerald-700 mr-3" aria-hidden="true" />
                 Program Fit Snapshot
               </h3>
               {displayScores ? (
@@ -1601,10 +1606,10 @@ export default function MonthlyEstimator({ defaultAmount = 15000 }: { defaultAmo
                   !FINANCING_PRESETS.includes(value);
                 const className = selected
                   ? isCustom
-                    ? 'border-(--brand-orange) bg-(--brand-orange)/20 text-(--brand-orange) shadow-[0_0_0_2px_rgba(249,115,22,0.35)]'
+                    ? 'btn-brand-orange border-(--brand-orange) shadow-[0_0_0_2px_rgba(249,115,22,0.35)]'
                     : 'border-(--brand-blue) bg-(--brand-blue) text-white'
                   : isCustom
-                    ? 'border-(--brand-orange)/60 bg-(--brand-orange)/10 text-(--brand-orange) hover:bg-(--brand-orange)/15'
+                    ? 'border-(--brand-orange)/60 bg-(--brand-orange)/10 text-(--brand-orange-foreground) hover:bg-(--brand-orange-hover)'
                     : 'border-blue-100 bg-white hover:bg-blue-50/60';
                 return (
                   <button

@@ -1,11 +1,12 @@
+import copyStyles from '@/components/marketing/Copy.module.css';
 import { ArrowRight, HandCoins } from "lucide-react"
 import SmartLink from "../utils/SmartLink"
 
 export default function FinancingBand() {
     return (
-        <div id="financing-band" className="my-6 rounded-xl bg-[#00e3fe]/10 border border-[#00e3fe]/60 p-4 not-prose">
+        <div id="financing-band" className={`${copyStyles.note} not-prose`}>
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <p className="m-0 text-slate-800">
+                <p className={`${copyStyles.secondary} m-0`}>
                     <strong>Prefer monthly payments?</strong> Explore our flexible financing options.
                 </p>
                 <SmartLink 

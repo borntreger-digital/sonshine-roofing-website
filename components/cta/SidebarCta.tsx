@@ -42,7 +42,6 @@ export default async function SidebarCta({ embedded = false }: { embedded?: bool
         <SmartLink
           href={phoneHref}
           className={`${buttonStyles} btn-outline phone-affordance`}
-          aria-label="Call SonShine Roofing"
           proseGuard
         >
           <Smartphone className={`${semanticIconStyles} phone-affordance-icon`} />

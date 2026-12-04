@@ -113,8 +113,7 @@ export default async function Page() {
         {/* Roofing reviews do not describe this personal truck sale. Other heroes keep them. */}
         <Hero
           title="Performance Truck for Sale"
-          subtitle="Real-world 800-wheel-horsepower GMC Sierra Denali that can be driven every day—comfort, 4WD traction, and a professionally built ProCharged 6.2L."
-          eyelash="The 'Frankenstein Truck'"
+          subtitle="Meet the 'Frankenstein Truck': a real-world 800-wheel-horsepower GMC Sierra Denali that can be driven every day—comfort, 4WD traction, and a professionally built ProCharged 6.2L."
           imageSrc="static:black-gmc-denali-front-quarter-view"
           justifyStart
           showReviewSummary={false}

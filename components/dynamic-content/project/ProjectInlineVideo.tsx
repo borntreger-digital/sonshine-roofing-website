@@ -70,7 +70,7 @@ export default function ProjectInlineVideo({ title, videoId, posterUrl, posterAl
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-11 shrink-0 items-center gap-1 text-xs font-medium text-(--brand-blue) hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--brand-blue)"
-            aria-label={`Watch ${title} on YouTube (opens in a new tab)`}
+            aria-label={`Watch on YouTube: ${title} (opens in a new tab)`}
           >
             Watch on YouTube
             <ArrowUpRight className="size-3.5" aria-hidden="true" />

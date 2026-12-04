@@ -1,3 +1,4 @@
+import copyStyles from '@/components/marketing/Copy.module.css';
 import SmartLink from "@/components/utils/SmartLink";
 import { ListChecks, ListOrdered, HelpCircle, Smartphone, Percent, CheckCircle, ArrowLeftRight, ChevronRight, DollarSign, ArrowRight } from "lucide-react";
 import ProgramCard from '@/components/marketing/financing/ProgramCard';
@@ -14,6 +15,7 @@ import { breadcrumbSchema, serviceSchema, webPageSchema } from "@/lib/seo/schema
 import { getServicePageConfig } from "@/lib/seo/service-pages";
 import { SITE_ORIGIN } from "@/lib/seo/site";
 import Hero from "@/components/ui/Hero";
+import { toTitleCase } from "@/lib/ui/title-case";
 
 const SERVICE_PATH = "/financing";
 const SERVICE_CONFIG = getServicePageConfig(SERVICE_PATH);
@@ -37,15 +39,15 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-const h2 = 'mb-16 mt-24 text-3xl md:text-4xl text-center font-semibold text-slate-900';
-const h2Icon = "inline mr-4 h-7 w-7 md:h-10 md:w-10 text-(--brand-blue)";
-const h3 = 'text-xl md:text-2xl font-semibold text-slate-900 flex items-center';
+const h2 = `${copyStyles.heading} ${copyStyles.sectionHeading} text-center`;
+const h2Icon = "heading-icon inline mr-4 text-(--brand-blue)";
+const h3 = `${copyStyles.subheading} flex items-center`;
 
 const checkList = "flex items-start gap-2";
 const checkIconYgrene = 'mt-0.5 h-4 w-4 text-(--brand-orange) flex-none';
 const checkIconServiceFinance = 'mt-0.5 h-4 w-4 text-(--brand-cyan) flex-none';
 // Icon style for section headings (fits me / expect / questions)
-const sectionIcon = 'inline mr-2 h-5 w-5 text-(--brand-blue)';
+const sectionIcon = 'heading-icon inline mr-2 text-(--brand-blue)';
 const ctaSecondary = 'btn w-full btn-brand-blue btn-lg phone-affordance';
 
 export default async function FinancingPage() {
@@ -115,6 +117,7 @@ export default async function FinancingPage() {
   return (
     <>
       <Hero
+        typography="marketing"
         title="Roof Financing Made Simple"
         subtitle="Explore roof financing options for your needs and budget. Compare property-based PACE financing with credit-based installment programs, each subject to provider approval. Our roofing specialists can explain the next steps after learning about your project."
         badges={[
@@ -127,12 +130,12 @@ export default async function FinancingPage() {
         <div className="flex justify-center gap-6 flex-wrap mx-auto max-w-3xl">
           <div>
             <p className="italic text-sm text-slate-300">Advertised promotional example</p>
-            <p className="text-blue-400 mt-2 text-4xl">0%</p>
+            <p className={`${copyStyles.heroAccent} mt-2 text-4xl`}>0%</p>
             <p className="mt-1 text-slate-200">for {serviceFinance.promotionMonths} months, if available</p>
           </div>
           <div>
             <p className="italic text-sm text-slate-300">Illustrative fixed-rate payment</p>
-            <p className="text-blue-400 mt-2 text-4xl">{per10kService}<span className="text-2xl">/mo</span></p>
+            <p className={`${copyStyles.heroAccent} mt-2 text-4xl`}>{per10kService}<span className="text-2xl">/mo</span></p>
             <p className="mt-1 text-slate-200">per $10,000 at {ratePercent(serviceFinance.annualInterestRate)}% interest for 15 years</p>
           </div>
         </div>
@@ -145,10 +148,10 @@ export default async function FinancingPage() {
 
       <section className="mx-auto max-w-8xl">
         <div className="container-edge py-10 md:py-16">
-          <h2 id="get-started" className='mb-4 mt-6 text-3xl md:text-4xl text-center font-semibold text-slate-900'>
+          <h2 id="get-started" className={`${copyStyles.heading} mb-4 md:mb-5 text-center`}>
             Free <span className="text-(--brand-blue)">Roof Financing</span> Monthly Payment Estimator
           </h2>
-          <p className="text-center mx-auto max-w-3xl text-slate-600 mb-8 text-sm md:text-base">Get flexible roof financing with clear, no-nonsense numbers. After taking a short quiz, use our free roof financing monthly payment calculator to estimate costs, compare options, and finance your roof replacement or roof repair with confidence.</p>
+          <p className={`${copyStyles.body} ${copyStyles.beforeWidget} text-center mx-auto max-w-3xl`}>Get flexible roof financing with clear, no-nonsense numbers. After taking a short quiz, use our free roof financing monthly payment calculator to estimate costs, compare options, and finance your roof replacement or roof repair with confidence.</p>
           <Suspense
             fallback={
               <div className="rounded-xl border border-blue-100 bg-white/90 p-6 text-center text-sm text-slate-600 shadow-xs">
@@ -161,14 +164,14 @@ export default async function FinancingPage() {
 
           {/* Two programs (plan cards) */}
           <h2 className={h2} id="pick-a-plan">
-            <ArrowLeftRight className={h2Icon} />
+            <ArrowLeftRight className={h2Icon} aria-hidden="true" />
             Choose a Roof Financing Plan
           </h2>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <ProgramCard
               id="ygrene-program-card"
               theme="orange"
-              title="YGrene PACE Financing (Equity‑based)"
+              title="YGrene PACE Financing (Equity‑Based)"
               subtitle="House‑secured. Payments typically included in your property‑tax bill."
               logoUrl="static:ygrene-logo"
               chips={["Soft credit inquiry", "Tax‑bill payments", "Equity and income reviewed"]}
@@ -183,13 +186,13 @@ export default async function FinancingPage() {
               eligibility={[...ygrene.eligibility]}
               finePrint={`${ygrene.disclosure} Payment examples use 180 monthly payments and exclude fees and interest accrued before payments begin. PACE repayment is collected with property taxes; this monthly equivalent is not a billing schedule or approval guarantee.`}
               eyelash="Takes you to Ygrene.com"
-              cta={{ href: "https://prequalification.ygrene.com/ContractorApply/XYFMHC", label: "Get pre-approved", title: "Ask about YGrene", className: "btn-brand-blue" }}
+              cta={{ href: "https://prequalification.ygrene.com/ContractorApply/XYFMHC", label: "Get pre-approved", title: "Ask about YGrene" }}
             />
 
             <ProgramCard
               id="service-finance-program-card"
               theme="cyan"
-              title="Service Finance (Credit‑based)"
+              title="Service Finance (Credit‑Based)"
               subtitle="Installment financing for a fixed amount and term, subject to a separate application and lender approval."
               logoUrl="static:service-finance-logo"
               chips={["Installment loan", "Fixed term", "Credit application"]}
@@ -209,13 +212,13 @@ export default async function FinancingPage() {
 
           {/* Comparison / how it works (custom panels with icons) */}
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {/* Which option fits me? */}
+            {/* Which Option Fits Me? */}
             <section className="rounded-xl shadow-xs border border-blue-300 bg-white p-4">
               <h3 className={h3}>
                 <ListChecks className={sectionIcon} aria-hidden="true" />
-                Which option fits me?
+                Which Option Fits Me?
               </h3>
-              <ul className="mt-3 list-disc pl-5 space-y-2 text-slate-700">
+              <ul className={`${copyStyles.secondary} mt-3 md:mt-4 list-disc pl-5 space-y-2`}>
                 <li>
                   <strong>Considering property-based financing?</strong> Ygrene reviews home equity,
                   income and payment history. Its soft credit inquiry does not affect your credit score.
@@ -235,9 +238,9 @@ export default async function FinancingPage() {
             <section id="whats-next" className="rounded-xl border shadow-xs border-blue-300 bg-white p-4">
               <h3 className={h3}>
                 <ListOrdered className={sectionIcon} aria-hidden="true" />
-                What&rsquo;s next?
+                What&rsquo;s Next?
               </h3>
-              <ol className="mt-3 list-decimal pl-5 space-y-2 text-slate-700">
+              <ol className={`${copyStyles.secondary} mt-3 md:mt-4 list-decimal pl-5 space-y-2`}>
                 <li>
                   <SmartLink
                     href="#get-started"
@@ -270,7 +273,7 @@ export default async function FinancingPage() {
                 <HelpCircle className={sectionIcon} aria-hidden="true" />
                 Questions?
               </h3>
-              <p className="mt-3 text-slate-700 flex-1">
+              <p className={`${copyStyles.secondary} mt-3 md:mt-4 flex-1`}>
                 Our team has helped Sarasota homeowners finance roofs for decades. We’ll walk you
                 through monthly payments, timelines, and total costs — candidly and clearly. Just give us a call and we&rsquo;ll sort it out.
               </p>
@@ -292,7 +295,7 @@ export default async function FinancingPage() {
 
           {/* Documents checklist (non-interactive) */}
           <h2 className={h2} id="docs">
-            <ListChecks className={h2Icon} />
+            <ListChecks className={h2Icon} aria-hidden="true" />
             Documents You&rsquo;ll Need
           </h2>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -302,7 +305,7 @@ export default async function FinancingPage() {
               <div className="flex justify-between">
                 <h3
                   id="ygrene-docs"
-                  className="text-xl font-semibold text-slate-900">YGrene PACE Financing (Equity‑based)
+                  className={copyStyles.subheading}>YGrene PACE Financing (Equity‑Based)
                 </h3>
                 <StaticImage
                   src="static:ygrene-logo"
@@ -313,7 +316,7 @@ export default async function FinancingPage() {
                   height={48}
                 />
               </div>
-              <ul className="mt-3 space-y-2 text-slate-700">
+              <ul className={`${copyStyles.secondary} mt-3 md:mt-4 space-y-2`}>
                 <li className={checkList}>
                   <CheckCircle className={checkIconYgrene} aria-hidden="true" />
                   <span>Driver’s license (all property owners)</span>
@@ -347,9 +350,9 @@ export default async function FinancingPage() {
               <div className="flex justify-between">
                 <h3
                   id="service-docs"
-                  className="text-xl font-semibold text-slate-900"
+                  className={copyStyles.subheading}
                 >
-                  Service Finance (Credit‑based)
+                  Service Finance (Credit‑Based)
                 </h3>
                 <StaticImage
                   src="static:service-finance-logo"
@@ -360,7 +363,7 @@ export default async function FinancingPage() {
                   height={64}
                 />
               </div>
-              <ul className="mt-3 space-y-2 text-slate-700">
+              <ul className={`${copyStyles.secondary} mt-3 md:mt-4 space-y-2`}>
                 <li className={checkList}>
                   <CheckCircle className={checkIconServiceFinance} aria-hidden="true" />
                   <span>Driver’s license</span>
@@ -398,7 +401,7 @@ export default async function FinancingPage() {
             heading="Financing FAQs"
             pagePath="/financing"
             limit={8}
-            initialItems={faqs}
+            initialItems={faqs.map((faq) => ({ ...faq, title: toTitleCase(faq.title) }))}
             seeMoreHref="/faq"
           />
 

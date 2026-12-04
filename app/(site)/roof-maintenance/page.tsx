@@ -1,3 +1,4 @@
+import copyStyles from '@/components/marketing/Copy.module.css';
 import Section from '@/components/layout/Section';
 import StaticImage from '@/components/media/StaticImage';
 import { listRelatedPosts } from '@/lib/content/blog';
@@ -71,16 +72,16 @@ export default async function Page() {
   return (
     <>
       <Hero
+        typography="marketing"
         title="Roof Maintenance"
-        subtitle="For over 39 years, we've prioritized maintaining your current roof over upselling you on a replacement you don't need. We understand that committment, loyalty, and trust contribute more to our success than making a quick buck. To get the full lifespan out of your roof, we genuinely recommend that you join our 'Roof Care Club.' For less than $200 per year, your roof is guaranteed to live its full life, potentially saving you thousands in costly repairs or premature replacement. The choice is yours. Call us today to discuss a plan that works for you."
-        eyelash="Residential Roof Maintenance in Sarasota, FL and Surrounding Areas"
+        subtitle="For over 39 years, we've helped homeowners in Sarasota, Florida, and surrounding areas maintain their roofs instead of upselling them on replacements they don't need. We understand that committment, loyalty, and trust contribute more to our success than making a quick buck. To get the full lifespan out of your roof, we genuinely recommend that you join our 'Roof Care Club.' For less than $200 per year, your roof is guaranteed to live its full life, potentially saving you thousands in costly repairs or premature replacement. The choice is yours. Call us today to discuss a plan that works for you."
         badges={[]}
         justifyStart
       >
         <div className="flex gap-6 flex-wrap max-w-3xl">
           <div>
             <p className="italic text-sm text-slate-300">Starting at just</p>
-            <p className="text-blue-400 mt-2 text-4xl">
+            <p className={`${copyStyles.heroAccent} mt-2 text-4xl`}>
               <span className="line-through text-slate-400 items-start text-lg mr-1">$189 </span>
               $169<span className="text-slate-200 ml-1 text-lg">/ per year</span>
             </p>
@@ -89,15 +90,15 @@ export default async function Page() {
       </Hero>
       <Section>
         <div className="grid px-2 gap-4 lg:grid-cols-[minmax(0,1fr)_320px] overflow-visible items-start">
-          <div id="article-root" className="prose min-w-0 max-lg:max-w-none">
+          <div id="article-root" className={`${copyStyles.flow} prose min-w-0 max-lg:max-w-none`}>
             {/* JSON-LD: WebPage + BreadcrumbList */}
             <JsonLd data={webPageLd} />
             <JsonLd data={breadcrumbsLd} />
 
             <RoofCareClub origin={origin} />
 
-            <h2 className="text-3xl">
-              Undoubtedly, lack of maintenance is among the top reasons why roofs fail.
+            <h2 className={copyStyles.heading}>
+              Undoubtedly, <span className={copyStyles.highlight}>lack of maintenance</span> is among the top reasons why roofs fail.
             </h2>
             <p>
               Whether it’s a large hole or a small leak, water that seeps below the top layer of a
@@ -126,8 +127,8 @@ export default async function Page() {
               its lifespan and lead to major expenses down the road. Roofing materials are built to
               last, but only when they’re properly maintained. That’s why SonShine Roofing strongly
               recommends following a roof maintenance schedule and sticking with it year after year.
-              <br></br>
-              <br></br>
+            </p>
+            <p>
               Routine roof inspections are critical to catching these hidden problems early—before
               they escalate into major roof repairs, structural rot, or indoor health hazards that
               threaten your home and well-being.

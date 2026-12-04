@@ -86,7 +86,9 @@ export async function verifyLeadRuntime(root = process.cwd()) {
         assert.equal(received.at(-1).payload.sri_lead_id, payload.sri_lead_id, 'Retry preserves downstream idempotency identity');
       } else {
         assert.equal(received.length, before);
-        if (mode === 'spent') assert.match((await response.json()).error, /timeout-or-duplicate/);
+        const rejection = await response.json();
+        assert.equal(rejection.code, 'verification_failed');
+        assert.equal(rejection.error, 'This form is not working right now. Reload the page or call (941) 866-4320.');
       }
       await stop();
     }

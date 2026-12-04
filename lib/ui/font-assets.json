@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "sources": {
+    "candara-regular": "aa1071de02395fff1a29d44a5b7c59642093149fc34fc88bf14c348947649387",
+    "candara-bold": "cbdf2cd339d38de857291bb2ca44adf92856d0d23a6989edf903d3c1295d830f"
+  },
+  "assets": {
+    "inter": {
+      "url": "/fonts/inter-v20-latin-variable.c940764593d0.woff2",
+      "bytes": 48432,
+      "sha256": "c940764593d0fe5d596be327ca7558855e018039fb78509aa21921fd3644c3e4"
+    },
+    "interItalic": {
+      "url": "/fonts/inter-v20-latin-italic.woff2",
+      "bytes": 25040,
+      "sha256": "7ea9d2f1274cebee837f0c6eebb426c18fbb2333a6b6da4d02ec5cf47db7fb8e"
+    },
+    "allura": {
+      "url": "/fonts/allura-v23-latin-regular.woff2",
+      "bytes": 26488,
+      "sha256": "203583457d9c8cc90309f580dbf27a5fa9ed2893f06b8404ebb4c05e909c18e5"
+    },
+    "candaraRegularLatin": {
+      "url": "/fonts/candara-regular-latin.c4401c99deba.woff2",
+      "bytes": 45376,
+      "sha256": "c4401c99debacf3ea1d03cf93ae1f74a613046afeceafe32f7ee243fa4809a42",
+      "unicodeRange": "U+20-7E, U+A0-17F, U+192, U+1A0-1A1, U+1AF-1B0, U+1FA-1FF, U+218-21B, U+300-304, U+306-30C, U+312, U+315, U+323, U+326-328, U+344, U+1E80-1E85, U+1EA0-1EF9, U+2010, U+2013-2015, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+203D, U+2044, U+20AB-20AC, U+2113, U+2116-2117, U+2122, U+2126, U+212E, U+2212, U+2215"
+    },
+    "candaraRegularExtended": {
+      "url": "/fonts/candara-regular-extended.537fe44763ef.woff2",
+      "bytes": 32796,
+      "sha256": "537fe44763efeff1b10233bf107b0c136f9a5140d2ad85cec09e38606c273837",
+      "unicodeRange": "U+0, U+D, U+2C6-2C7, U+2C9, U+2D8-2DD, U+300-304, U+306-30C, U+312, U+315, U+323, U+326-328, U+344, U+374-375, U+37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE, U+3DE-3E1, U+400-45F, U+462-463, U+472-475, U+490-491, U+2070, U+2074-208E, U+2202, U+2206, U+220F, U+2211, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2460-2473, U+24EA-24F4, U+24FF, U+25CA-25CB, U+2776-277F, U+FB00-FB04"
+    },
+    "candaraBoldLatin": {
+      "url": "/fonts/candara-bold-latin.f5db8b753e19.woff2",
+      "bytes": 45236,
+      "sha256": "f5db8b753e19c622a96d9e1a202d2f73cceead61c077a935a5f8c3c77eed53c3",
+      "unicodeRange": "U+20-7E, U+A0-17F, U+192, U+1A0-1A1, U+1AF-1B0, U+1FA-1FF, U+218-21B, U+300-304, U+306-30C, U+312, U+315, U+323, U+326-328, U+344, U+1E80-1E85, U+1EA0-1EF9, U+2010, U+2013-2015, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+203D, U+2044, U+20AB-20AC, U+2113, U+2116-2117, U+2122, U+2126, U+212E, U+2212, U+2215"
+    },
+    "candaraBoldExtended": {
+      "url": "/fonts/candara-bold-extended.3688b10c2e01.woff2",
+      "bytes": 34020,
+      "sha256": "3688b10c2e014db8981745e607ef7d93c9d01377682bf59a9b20a2e1b3b05161",
+      "unicodeRange": "U+0, U+D, U+2C6-2C7, U+2C9, U+2D8-2DD, U+300-304, U+306-30C, U+312, U+315, U+323, U+326-328, U+344, U+374-375, U+37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE, U+3DE-3E1, U+400-45F, U+462-463, U+472-475, U+490-491, U+2070, U+2074-208E, U+2202, U+2206, U+220F, U+2211, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2460-2473, U+24EA-24F4, U+24FF, U+25CA-25CB, U+2776-277F, U+FB00-FB04"
+    }
+  },
+  "fallbackSources": {
+    "regular": "525979822591a3447cfc49d943d6f7683508e25543407871c0ed8fed05fd2bd9",
+    "bold": "d72db21f9242aedd6b917d8549ad5921766b24d5f8d0becfda2ff4c620b3c2e0",
+    "italic": "ce1d2f1ab89db45f9796100eee960f5702a40e84c225c2b48c3ec3e81d153f98"
+  },
+  "fallbacks": [
+    {
+      "family": "Inter Fallback",
+      "weight": 400,
+      "style": "normal",
+      "local": [
+        "Arial",
+        "ArialMT"
+      ],
+      "metrics": {
+        "size-adjust": "107.8862%",
+        "ascent-override": "89.7937%",
+        "descent-override": "22.3579%",
+        "line-gap-override": "0.0000%"
+      }
+    },
+    {
+      "family": "Inter Fallback",
+      "weight": 500,
+      "style": "normal",
+      "local": [
+        "Arial",
+        "ArialMT"
+      ],
+      "metrics": {
+        "size-adjust": "109.0534%",
+        "ascent-override": "88.8327%",
+        "descent-override": "22.1186%",
+        "line-gap-override": "0.0000%"
+      }
+    },
+    {
+      "family": "Inter Fallback",
+      "weight": 600,
+      "style": "normal",
+      "local": [
+        "Arial Bold",
+        "Arial-BoldMT"
+      ],
+      "metrics": {
+        "size-adjust": "101.8608%",
+        "ascent-override": "95.1052%",
+        "descent-override": "23.6804%",
+        "line-gap-override": "0.0000%"
+      }
+    },
+    {
+      "family": "Inter Fallback",
+      "weight": 700,
+      "style": "normal",
+      "local": [
+        "Arial Bold",
+        "Arial-BoldMT"
+      ],
+      "metrics": {
+        "size-adjust": "102.9304%",
+        "ascent-override": "94.1170%",
+        "descent-override": "23.4344%",
+        "line-gap-override": "0.0000%"
+      }
+    },
+    {
+      "family": "Inter Fallback",
+      "weight": 400,
+      "style": "italic",
+      "local": [
+        "Arial Italic",
+        "Arial-ItalicMT"
+      ],
+      "metrics": {
+        "size-adjust": "108.5930%",
+        "ascent-override": "89.2093%",
+        "descent-override": "22.2124%",
+        "line-gap-override": "0.0000%"
+      }
+    },
+    {
+      "family": "Candara Fallback",
+      "weight": 400,
+      "style": "normal",
+      "local": [
+        "Arial",
+        "ArialMT"
+      ],
+      "metrics": {
+        "size-adjust": "95.6923%",
+        "ascent-override": "75.7228%",
+        "descent-override": "28.7788%",
+        "line-gap-override": "23.0638%"
+      }
+    },
+    {
+      "family": "Candara Fallback",
+      "weight": 700,
+      "style": "normal",
+      "local": [
+        "Arial Bold",
+        "Arial-BoldMT"
+      ],
+      "metrics": {
+        "size-adjust": "90.0012%",
+        "ascent-override": "80.5111%",
+        "descent-override": "30.5986%",
+        "line-gap-override": "24.5223%"
+      }
+    },
+    {
+      "family": "Allura Fallback",
+      "weight": 400,
+      "style": "normal",
+      "local": [
+        "Arial Italic",
+        "Arial-ItalicMT"
+      ],
+      "metrics": {
+        "size-adjust": "74.1651%",
+        "ascent-override": "107.8675%",
+        "descent-override": "60.6755%",
+        "line-gap-override": "0.0000%"
+      }
+    }
+  ]
+}

@@ -14,16 +14,6 @@ export type PostCard = {
   contentPlain?: string;
 };
 
-export type PostLite = {
-  slug: string;
-  title: string;
-  date: string | null;
-  featuredImage?: ContentImage | null;
-  categories: TermLite[];
-  excerpt?: string | null;
-  contentPlain?: string | null;
-};
-
 export type Post = {
   slug: string;
   title: string;

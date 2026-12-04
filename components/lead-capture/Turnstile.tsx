@@ -1,196 +1,130 @@
-"use client";
-import React, { useEffect, useRef, useState } from "react";
+'use client';
 
-type TurnstileCallback = (token: string) => void;
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { loadTurnstile, type TurnstileAPI } from './loadTurnstile';
+import { VERIFICATION_FAILURE_MESSAGE } from '@/lib/lead-capture/verification';
 
-type TurnstileRenderOptions = {
-  sitekey: string;
-  theme?: "auto" | "light" | "dark";
-  size?: "normal" | "compact";
-  action?: string;
-  cData?: string;
-  callback?: TurnstileCallback;
-  "expired-callback"?: () => void;
-  "error-callback"?: () => void;
-};
-
-type TurnstileId = string | number | null | undefined;
-
-interface TurnstileAPI {
-  render?: (container: HTMLElement, options: TurnstileRenderOptions) => string | number;
-  reset?: (id?: TurnstileId) => void;
-  remove?: (id?: TurnstileId) => void;
-  execute?: (id?: TurnstileId) => void;
-}
-
-type TurnstileWindow = Window & {
-  turnstile?: TurnstileAPI;
-  __turnstileScriptLoaded?: boolean;
-} & Record<string, TurnstileCallback>;
-
-const asTurnstileWindow = (): TurnstileWindow => window as unknown as TurnstileWindow;
-
-/**
- * Cloudflare Turnstile wrapper (TS-safe with existing global types)
- * - Avoids redeclaring window.turnstile (conflicts with other components)
- * - Uses guarded access to render/reset/remove to satisfy varying typings
- */
+export type TurnstileState = 'loading' | 'verifying' | 'interactive' | 'ready' | 'expired' | 'error';
 
 type TurnstileProps = {
-  siteKey?: string; // defaults to NEXT_PUBLIC_TURNSTILE_SITE_KEY
-  theme?: "auto" | "light" | "dark";
-  size?: "normal" | "compact";
+  siteKey?: string;
+  theme?: 'auto' | 'light' | 'dark';
+  size?: 'normal' | 'compact';
   action?: string;
   cdata?: string;
-  hiddenInputName?: string; // defaults to cfToken
+  hiddenInputName?: string;
   className?: string;
-  autoRetryOnError?: boolean; // default true
-  autoRefreshOnExpire?: boolean; // default true
+  autoRetryOnError?: boolean;
+  autoRefreshOnExpire?: boolean;
+  onTokenChange?: (token: string) => void;
+  onStateChange?: (state: TurnstileState) => void;
+  /** A parent that already waits for interaction can activate the widget directly. */
+  active?: boolean;
 };
 
-const PUBLIC_SITE_KEY = (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "").trim();
+const PUBLIC_SITE_KEY = (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '').trim();
 
 export default function Turnstile({
   siteKey = PUBLIC_SITE_KEY,
-  theme = "auto",
-  size = "normal",
+  theme = 'auto',
+  size = 'normal',
   action,
   cdata,
-  hiddenInputName = "cfToken",
+  hiddenInputName = 'cfToken',
   className,
   autoRetryOnError = true,
   autoRefreshOnExpire = true,
+  onTokenChange,
+  onStateChange,
+  active: controlledActive,
 }: TurnstileProps) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const widgetIdRef = useRef<string | number | null>(null);
-  const [token, setToken] = useState("");
-  const [scriptReady, setScriptReady] = useState<boolean>(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [interacted, setInteracted] = useState(false);
+  const active = controlledActive ?? interacted;
+  const [token, setToken] = useState('');
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  // Parent callback changes must not recreate a live challenge on every keystroke.
+  const notifyToken = useEffectEvent((value: string) => {
+    setToken(value);
+    onTokenChange?.(value);
+  });
+  const notifyState = useEffectEvent((state: TurnstileState) => onStateChange?.(state));
 
-  // Inject Turnstile script once
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (controlledActive !== undefined) return;
+    const form = rootRef.current?.closest('form');
+    if (!form) return;
+    const activate = () => setInteracted(true);
+    const events = ['focusin', 'pointerdown', 'click', 'keydown', 'input', 'change', 'submit'] as const;
+    events.forEach((event) => form.addEventListener(event, activate, true));
+    // Focus may precede hydration or this dynamically loaded component's effect.
+    if (document.activeElement && form.contains(document.activeElement)) activate();
+    return () => events.forEach((event) => form.removeEventListener(event, activate, true));
+  }, [controlledActive]);
 
-    const markReady = () => {
-      const win = asTurnstileWindow();
-      win.__turnstileScriptLoaded = true;
-      setScriptReady(true);
-    };
-
-    // If API already present, we're good
-    if (asTurnstileWindow().turnstile) {
-      markReady();
-      return;
-    }
-
-    // If a script tag already exists, wait for it to load instead of assuming readiness
-    const existing = document.querySelector<HTMLScriptElement>(
-      'script[src^="https://challenges.cloudflare.com/turnstile/v0/api.js"]'
-    );
-    if (existing) {
-      existing.addEventListener("load", markReady, { once: true });
-      return () => existing.removeEventListener("load", markReady);
-    }
-
-    // Otherwise, inject our own script
-    const s = document.createElement("script");
-    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-    s.async = true;
-    s.defer = true;
-    s.addEventListener("load", markReady, { once: true });
-    document.head.appendChild(s);
-
-    return () => {
-      s.removeEventListener("load", markReady);
-    };
-  }, []);
-
-  // Render widget when ready
   useEffect(() => {
-    if (!scriptReady) return;
-    if (!containerRef.current) return;
-    if (!siteKey) {
-      console.warn("Turnstile: missing NEXT_PUBLIC_TURNSTILE_SITE_KEY or siteKey prop");
-      return;
-    }
-
-    const win = asTurnstileWindow();
-    const ts = win.turnstile;
-    if (!ts) return; // still not ready
-
-    // Clear previous instance if any
-    if (widgetIdRef.current != null) {
-      try { ts.remove?.(widgetIdRef.current); } catch {}
-      widgetIdRef.current = null;
-    }
-
-    const containerEl = containerRef.current;
-    if (!containerEl) return;
-
-    if (typeof ts.render === "function") {
-      // Explicit render path
-      widgetIdRef.current = ts.render(containerEl, {
-        sitekey: siteKey,
-        theme,
-        size,
-        action,
-        cData: cdata,
-        callback: (tok: string) => {
-          setToken(tok);
-        },
-        "expired-callback": () => {
-          setToken("");
-          if (autoRefreshOnExpire) {
-            try { ts.reset?.(widgetIdRef.current ?? undefined); } catch {}
-          }
-        },
-        "error-callback": () => {
-          setToken("");
-          if (autoRetryOnError) {
-            setTimeout(() => {
-              try { ts.reset?.(widgetIdRef.current ?? undefined); } catch {}
-            }, 600);
-          }
-        },
+    if (!active) return;
+    let disposed = false;
+    let api: TurnstileAPI | undefined;
+    let widgetId: string | number | undefined;
+    let hasToken = false;
+    const report = (state: TurnstileState, value = '') => {
+      if (disposed) return;
+      hasToken = Boolean(value);
+      setLoadFailed(state === 'error');
+      notifyState(state);
+      notifyToken(value);
+    };
+    const fail = () => {
+      if (disposed) return;
+      setLoadFailed(true);
+      report('error');
+    };
+    report('loading');
+    const ready = siteKey ? loadTurnstile() : Promise.reject(new Error('Missing verification configuration'));
+    void ready.then((ready) => {
+      if (disposed || !containerRef.current) return;
+      setLoadFailed(false);
+      api = ready;
+      report('verifying');
+      widgetId = api.render(containerRef.current, {
+        sitekey: siteKey, theme, size, action, cData: cdata,
+        // The wrapper owns the existing cfToken field, with no duplicate hidden field.
+        'response-field': false,
+        retry: autoRetryOnError ? 'auto' : 'never',
+        'refresh-expired': autoRefreshOnExpire ? 'auto' : 'never',
+        callback: (value) => report('ready', value),
+        'expired-callback': () => report('expired'),
+        'error-callback': () => report('error'),
+        'timeout-callback': () => report('expired'),
+        'unsupported-callback': () => report('error'),
+        'before-interactive-callback': () => report('interactive'),
+        'after-interactive-callback': () => { if (!hasToken) report('verifying'); },
       });
-
-      return () => {
-        try { ts.remove?.(widgetIdRef.current ?? undefined); } catch {}
-        widgetIdRef.current = null;
-      };
-    } else {
-      // Auto-mode fallback: create the cf-turnstile element
-      const el = document.createElement("div");
-      el.className = "cf-turnstile";
-      el.setAttribute("data-sitekey", siteKey);
-      if (theme) el.setAttribute("data-theme", theme);
-      if (size) el.setAttribute("data-size", size);
-      if (action) el.setAttribute("data-action", action);
-      if (cdata) el.setAttribute("data-cdata", cdata);
-
-      // Temporary global callback to capture token
-      const cbName = `ts_cb_${Math.random().toString(36).slice(2)}`;
-      win[cbName] = (tok: string) => setToken(tok);
-      el.setAttribute("data-callback", cbName);
-
-      containerEl.innerHTML = "";
-      containerEl.appendChild(el);
-
-      // Some builds expose execute() to trigger auto render
-      try { ts.execute?.(); } catch {}
-
-      return () => {
-        try { delete win[cbName]; } catch {}
-        containerEl.innerHTML = "";
-      };
-    }
-  }, [scriptReady, siteKey, theme, size, action, cdata, autoRefreshOnExpire, autoRetryOnError]);
+    }).catch(fail);
+    return () => {
+      disposed = true;
+      notifyToken('');
+      if (api && widgetId !== undefined) {
+        try { api.remove(widgetId); } catch { /* Already removed during navigation. */ }
+      }
+    };
+  }, [active, siteKey, theme, size, action, cdata, autoRetryOnError, autoRefreshOnExpire, attempt]);
 
   return (
-    <div className={className}>
-      {/* Hidden input so normal form posts include the token */}
+    <div ref={rootRef} className={active ? className : undefined}>
       <input type="hidden" name={hiddenInputName} value={token} readOnly />
-      {/* The visible widget */}
       <div ref={containerRef} />
+      {loadFailed && !onStateChange ? (
+        <p role="alert">
+          {VERIFICATION_FAILURE_MESSAGE}{' '}
+          <button type="button" className="underline" onClick={() => setAttempt((value) => value + 1)}>
+            Retry verification
+          </button>
+        </p>
+      ) : null}
     </div>
   );
 }

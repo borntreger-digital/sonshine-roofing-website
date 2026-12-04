@@ -36,7 +36,7 @@ const original = host.getSourceFile.bind(host);
 host.getSourceFile = (file, ...args) => file === filename ? ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX) : original(file, ...args);
 const diagnostics = ts.getPreEmitDiagnostics(ts.createProgram([filename], options, host));
 for (const code of [17001, 2304, 2322]) assert.ok(diagnostics.some(diagnostic => diagnostic.code === code), `TypeScript diagnostic ${code} must remain active`);
-for (const filename of ['scripts/prebuild.mjs', 'scripts/codex-fetch-proxy.cjs', 'components/ui/button.tsx']) {
+for (const filename of ['scripts/prebuild.mjs', 'scripts/codex-fetch-proxy.cjs', 'components/ui/ModalCloseButton.tsx']) {
   const config = await eslint.calculateConfigForFile(filename);
   assert.ok(config.rules['@next/next/no-html-link-for-pages'], `${filename}: Next rules missing`);
   if (filename.endsWith('.cjs')) assert.equal(config.languageOptions.sourceType, 'commonjs');
