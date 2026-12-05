@@ -48,6 +48,7 @@ function load(filename) {
     if (id === 'next/navigation') return { useSearchParams: () => new URLSearchParams(), usePathname: () => pathname };
     if (id === 'next/image') return { __esModule: true, default: host('img') };
     if (id === '@/components/media/StaticImage') return { __esModule: true, default: host('img') };
+    if (id === '@/components/media/StaticMediaProvider') return { __esModule: true, default: host('img') };
     if (id === 'next/link' || id === '@/components/utils/SmartLink' || id === '@/components/utils/SitePhoneLink') return { __esModule: true, default: host('a') };
     if (id === '@/components/dynamic-content/project/ProjectTestimonial') return { __esModule: true, default: () => null };
     if (id === '@/components/lead-capture/Turnstile') return { __esModule: true, default: () => React.createElement('input', { type: 'hidden', name: 'cfToken', value: 'synthetic', readOnly: true }) };

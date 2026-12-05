@@ -114,7 +114,7 @@ const ITEM_STAGGER_STEP_MS = 50; // per-item additional delay
 const LEVEL_BONUS_MS = 20;       // extra delay per nested level (deeper = later)
 // Mobile-only: top-level staggering and CTA offsets
 const MOBILE_TOP_STAGGER_BASE_MS = 70;
-const MOBILE_CTA1_DELAY_MS = 70;  // "60-sec Quote"
+const MOBILE_CTA1_DELAY_MS = 70;  // "QuickQuote"
 
 /* ===== Desktop (fixed) ===== */
 function DesktopMenu({
@@ -711,7 +711,6 @@ function MobileMenu({ navigation }: { navigation: Item[] }) {
           >
             <InstantQuoteCTA
               className="mt-4 w-full justify-center gap-x-2"
-              iconClassName="w-4 h-4"
               onClick={() => setOpen(false)}
             />
           </li>

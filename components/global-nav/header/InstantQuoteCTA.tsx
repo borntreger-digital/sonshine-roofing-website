@@ -2,24 +2,21 @@
 
 import SmartLink from "@/components/utils/SmartLink";
 import { cn } from "@/lib/utils";
-import { Zap } from "lucide-react";
+import ClientStaticImage from "@/components/media/StaticMediaProvider";
 
 export const INSTANT_QUOTE_CTA = {
   href: "/instant-quote",
-  label: "60-sec Quote",
-  className: "btn btn-inverse btn-lg gap-2 bg-neutral-900/60 font-display backdrop-blur-sm hover:bg-neutral-900/90",
-  iconClassName: "h-4 w-4 text-(--brand-orange)",
+  label: "QuickQuote",
+  className: "btn btn-quickquote btn-lg gap-2 font-display",
 } as const;
 
 type InstantQuoteCTAProps = {
   className?: string;
-  iconClassName?: string;
   onClick?: () => void;
 };
 
 export function InstantQuoteCTA({
   className,
-  iconClassName,
   onClick,
 }: InstantQuoteCTAProps) {
   return (
@@ -28,7 +25,16 @@ export function InstantQuoteCTA({
       className={cn(INSTANT_QUOTE_CTA.className, className)}
       onClick={onClick}
     >
-      <Zap className={cn(INSTANT_QUOTE_CTA.iconClassName, iconClassName)} aria-hidden="true" />
+      <span className="shrink-0 overflow-hidden rounded-md bg-white" aria-hidden="true">
+        <ClientStaticImage
+          src="static:quickquote-brand-mark"
+          decorative
+          width={28}
+          height={28}
+          sizes="28px"
+          className="h-7 w-7 object-contain"
+        />
+      </span>
       {INSTANT_QUOTE_CTA.label}
     </SmartLink>
   );

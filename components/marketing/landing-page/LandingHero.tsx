@@ -93,10 +93,10 @@ export default function Hero({
               <SmartLink
                 className="btn btn-brand-blue btn-lg sm:btn-xl gap-2 tracking-wide phone-affordance focus-visible:outline-white"
                 href="/contact-us"
-                title="Get started with SonShine Roofing"
+                title="Get an estimate from SonShine Roofing"
                 data-icon-affordance="right"
               >
-                Get Started
+                Get an Estimate
                 <ArrowRight aria-hidden="true" className="h-4 w-4 sm:h-6 sm:w-6 inline ml-1 icon-affordance" />
               </SmartLink>
             </div>

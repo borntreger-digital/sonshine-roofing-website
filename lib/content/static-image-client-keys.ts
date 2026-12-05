@@ -5,6 +5,7 @@ export const SITE_CLIENT_IMAGE_KEYS = [
   "financing-options-couple-wide",
   "gray-roof-home-aerial",
   "light-colored-flat-roof",
+  "quickquote-brand-mark",
   "red-tile-roof-home",
   "shingle-tile-metal-roof-collage",
   "skylight-shingle-repair",
