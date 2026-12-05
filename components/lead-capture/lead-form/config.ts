@@ -84,7 +84,7 @@ export const PROJECT_OPTIONS: ProjectOption[] = [
   {
     value: 'repair',
     label: 'Roof Repair',
-    description: 'GET A FREE ESTIMATE | Fast, Friendly, & Professional.',
+    description: 'Schedule an estimate',
     icon: Droplets,
     accent: 'border-rose-200 bg-rose-50 text-rose-600',
     action: 'advance',
@@ -94,7 +94,7 @@ export const PROJECT_OPTIONS: ProjectOption[] = [
   {
     value: 'retail',
     label: 'Roof Replacement',
-    description: 'GET A FREE QUOTE | Shingle, Metal, Tile, & Flat,',
+    description: 'Schedule an estimate',
     icon: Hammer,
     accent: 'border-amber-200 bg-amber-50 text-amber-600',
     action: 'advance',
@@ -104,7 +104,7 @@ export const PROJECT_OPTIONS: ProjectOption[] = [
   {
     value: 'maintenance',
     label: 'Roof Inspection',
-    description: 'Schedule a TIP TOP ROOF CHECK-UP | 18-point Inspection.',
+    description: 'Tip-Top Roof Check-up',
     icon: Wrench,
     accent: 'border-emerald-200 bg-emerald-50 text-emerald-600',
     action: 'link',
@@ -114,7 +114,7 @@ export const PROJECT_OPTIONS: ProjectOption[] = [
   },
   {
     value: 'financing-link',
-    label: 'Browse Financing',
+    label: 'Financing Program',
     description: 'Take a short quiz to discover your ideal financing plan. No credit check.',
     icon: HandCoins,
     accent: 'border-sky-200 bg-sky-50 text-sky-600',
@@ -125,8 +125,8 @@ export const PROJECT_OPTIONS: ProjectOption[] = [
   },
   {
     value: 'project-gallery',
-    label: 'See Our Past Work',
-    description: 'See our Roofing Project Gallery | Shingle, Metal, & Tile',
+    label: 'Project Gallery',
+    description: 'See our Roofing Project Gallery',
     icon: Star,
     accent: 'border-purple-200 bg-purple-50 text-purple-600',
     action: 'link',
@@ -136,8 +136,8 @@ export const PROJECT_OPTIONS: ProjectOption[] = [
   },
   {
     value: 'something-else',
-    label: 'Something Else / Not Sure',
-    description: "Warranties, Skylights, Roof Care Club membership",
+    label: 'Something Else',
+    description: "Warranties, Skylights, Financing",
     icon: MessageCircle,
     accent: 'border-violet-200 bg-violet-50 text-violet-600',
     action: 'advance',
@@ -165,7 +165,7 @@ export const LEAD_NAVIGATION_CARDS: LeadNavigationCard[] = [
   },
   {
     href: '/roof-inspection',
-    label: '18-Point Roof Inspection',
+    label: 'Roof Inspection',
     eyebrow: 'Tip Top Roof Check-up',
     description: 'Licensed residential inspections to catch hidden leaks and storm damage early.',
     imageSrc: 'static:two-workers-on-tile-roof',
@@ -173,7 +173,7 @@ export const LEAD_NAVIGATION_CARDS: LeadNavigationCard[] = [
   },
   {
     href: '/roof-maintenance',
-    label: 'Roof Maintenance Plans',
+    label: 'Roof Maintenance',
     eyebrow: 'Roof Care Club',
     description: 'Prevent leaks, catch issues early, and extend roof life with scheduled upkeep.',
     imageSrc: 'static:skylight-shingle-repair',
@@ -181,7 +181,7 @@ export const LEAD_NAVIGATION_CARDS: LeadNavigationCard[] = [
   },
   {
     href: '/financing',
-    label: 'Explore Financing',
+    label: 'Financing Program',
     eyebrow: 'Flexible payments',
     description: 'Explore credit-based and equity-based roof financing with clear monthly options.',
     imageSrc: 'static:financing-options-couple-wide',
@@ -189,7 +189,7 @@ export const LEAD_NAVIGATION_CARDS: LeadNavigationCard[] = [
   },
   {
     href: '/homeowner-referral-program',
-    label: 'Refer and Get Paid',
+    label: 'Referral Program',
     eyebrow: '$250 referral reward',
     description: 'Refer a full roof replacement and learn how qualified homeowner referrals work.',
     imageSrc: 'static:smiling-man-holding-cash-banner',
@@ -198,11 +198,11 @@ export const LEAD_NAVIGATION_CARDS: LeadNavigationCard[] = [
 ];
 
 export const STANDARD_ROOF_AGE_OPTIONS: RoofAgeOption[] = [
-  { value: '0-5-years', label: '0-5 years' },
-  { value: '5-10-years', label: '5-10 years' },
-  { value: '10-15-years', label: '10-15 years' },
-  { value: '15-20-years', label: '15-20 years' },
-  { value: '20-plus-years', label: '20+ years' },
+  { value: '0-5-years', label: '0-5 yrs' },
+  { value: '5-10-years', label: '5-10 yrs' },
+  { value: '10-15-years', label: '10-15 yrs' },
+  { value: '15-20-years', label: '15-20 yrs' },
+  { value: '20-plus-years', label: '20+ yrs' },
   { value: 'not-sure', label: 'Not sure' },
 ];
 

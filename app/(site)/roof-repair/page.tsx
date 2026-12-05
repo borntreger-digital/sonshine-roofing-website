@@ -8,21 +8,7 @@ import { listFaqs } from '@/lib/content/directus-faqs';
 import FaqInlineList from '@/components/dynamic-content/faq/FaqInlineList';
 import YouMayAlsoLike from '@/components/engagement/YouMayAlsoLike';
 import { Accordion } from '@/components/ui/Accordion';
-import {
-  Layers,
-  Droplets,
-  Bug,
-  Hammer,
-  PanelRight,
-  CircleCheckBig,
-  Rabbit,
-  HandCoins,
-  Ban,
-  HardHat,
-  Zap,
-  ArrowDown,
-  Smartphone,
-} from 'lucide-react';
+import { Layers, Droplets, Bug, Hammer, PanelRight, CircleCheckBig, ArrowDown, Smartphone } from 'lucide-react';
 import RepairVsReplace from '@/components/marketing/service-pages/RepairVsReplace';
 import type { Metadata } from 'next';
 import FinancingBand from '@/components/cta/FinancingBand';
@@ -102,12 +88,6 @@ export default async function Page() {
         title="Roof Repair"
         subtitle="We provide residential roof repair in Sarasota, Florida, and surrounding areas, with a focus on extending the lifespan of your current roof. We perform fast, lasting repairs for leaks, flashing, fascia and storm/wind damage."
         justifyStart
-        badges={[
-          { icon: Rabbit, label: 'Fast Response' },
-          { icon: HandCoins, label: 'Affordable Pricing' },
-          { icon: HardHat, label: 'Expert Opinion' },
-          { icon: Ban, label: 'No BS' },
-        ]}
         imageSrc="static:skylight-shingle-repair"
       >
         <div className="flex flex-wrap gap-3">
@@ -117,8 +97,7 @@ export default async function Page() {
             data-icon-affordance="down"
             proseGuard
           >
-            <Zap className="h-4 w-4 mr-2 inline" aria-hidden="true" />
-            Free Estimate
+            Book Estimate
             <ArrowDown className="ml-2 inline h-4 w-4 icon-affordance" />
           </SmartLink>
           <SmartLink

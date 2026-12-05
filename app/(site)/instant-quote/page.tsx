@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Calculator, Home, ShieldCheck, Zap } from "lucide-react";
 import FaqInlineList from "@/components/dynamic-content/faq/FaqInlineList";
 import ResourcesAside from "@/components/global-nav/static-pages/ResourcesAside";
 import Section from "@/components/layout/Section";
@@ -60,12 +59,6 @@ export default async function InstantQuotePage() {
         title="QuickQuote"
         subtitle="Use our QuickQuote tool to get a quick ballpark roof replacement estimate without the wait."
         justifyStart={true}
-        badges={[
-          { icon: Zap, label: "Fast & Free" },
-          { icon: Calculator, label: "Satellite Measurements" },
-          { icon: Home, label: "Residential Roofing" },
-          { icon: ShieldCheck, label: "Quick Follow-up" },
-        ]}
       imageSrc={HERO_BG_IMAGE_URL}
       />
 

@@ -1,7 +1,7 @@
 import Section from '@/components/layout/Section';
 import Hero from '@/components/ui/Hero';
 import StaticImage from '@/components/media/StaticImage';
-import { ArrowUpRight, ChartSpline, Map, Truck, Zap } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import SmartLink from '@/components/utils/SmartLink';
 import { VideoWithSchema } from '@/components/utils/VideoWithSchema';
 import ProjectGallery from '@/components/dynamic-content/project/ProjectGallery';
@@ -117,12 +117,6 @@ export default async function Page() {
           imageSrc="static:black-gmc-denali-front-quarter-view"
           justifyStart
           showReviewSummary={false}
-          badges={[
-            { icon: Map, label: '53,334 chassis miles' },
-            { icon: Truck, label: '4WD' },
-            { icon: ChartSpline, label: '~1,025 - 1,070 hp (est.)' },
-            { icon: Zap, label: '~800 whp (real)' },
-          ]}
         >
           <div className="flex gap-6 flex-wrap max-w-3xl">
             <div>

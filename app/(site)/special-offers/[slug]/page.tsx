@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { ArrowDown, BadgePercent, CalendarClock, Smartphone } from 'lucide-react';
+import { ArrowDown, BadgePercent, Smartphone } from 'lucide-react';
 
 import Section from '@/components/layout/Section';
 import SpecialOfferForm from '@/components/lead-capture/special-offer/SpecialOfferForm';
@@ -99,7 +99,7 @@ export default async function SpecialOfferPage({ params }: { params: Promise<{ s
   const expired = isExpired(offer.expirationDate);
   const expirationLabel = formatSpecialOfferExpiration(offer.expirationDate);
   const description = collapseText(offer.description);
-  const expirationBadge = expirationLabel
+  const expirationText = expirationLabel
     ? `${expired ? 'Expired on' : 'Valid through'} ${expirationLabel}`
     : null;
 
@@ -145,8 +145,10 @@ export default async function SpecialOfferPage({ params }: { params: Promise<{ s
           ) : null
         }
         imageSrc={offer.featuredImage?.url || undefined}
-        badges={[...(expirationBadge ? [{ icon: CalendarClock, label: expirationBadge }] : [])]}
       >
+        {expirationText ? (
+          <p className="mb-4 text-sm text-slate-200">{expirationText}</p>
+        ) : null}
         <div className="flex justify-center flex-wrap gap-3">
           {!expired && offer.offerCode ? (
             <SmartLink

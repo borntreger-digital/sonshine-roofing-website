@@ -60,8 +60,8 @@ export default function QuickLinksPanel({
         {links.map(({ href, label, description, Icon }) => {
           const active = isActivePath(activePath, href);
           const commonClasses = unboxed
-            ? "group flex items-center gap-3 border-b border-slate-200 py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"
-            : "group flex items-center gap-3 rounded-lg border bg-white px-3 py-2 text-sm font-medium transition hover:shadow-xs focus:outline-hidden focus-visible:ring-2 motion-reduce:transition-none";
+            ? "group flex items-center gap-3 border-b border-slate-200 py-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"
+            : "group flex items-center gap-3 rounded-lg border bg-white px-3 py-2 text-sm transition hover:shadow-xs focus:outline-hidden focus-visible:ring-2 motion-reduce:transition-none";
           const stateClasses = active
             ? cn(palette.activeBorderClass, "text-slate-900")
             : "border-blue-200 text-slate-800";
@@ -93,7 +93,7 @@ export default function QuickLinksPanel({
                 </span>}
 
                 <div className="min-w-0 flex-1 text-left">
-                  <h3 className="not-prose font-normal font-display leading-none truncate text-[1rem]">{label}</h3>
+                  <h3 className="not-prose font-display uppercase text-slate-600 leading-none truncate text-sm">{label}</h3>
                   <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">{description}</p>
                 </div>
 

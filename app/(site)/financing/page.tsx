@@ -1,6 +1,6 @@
 import copyStyles from '@/components/marketing/Copy.module.css';
 import SmartLink from "@/components/utils/SmartLink";
-import { ListChecks, ListOrdered, HelpCircle, Smartphone, Percent, CheckCircle, ArrowLeftRight, ChevronRight, DollarSign, ArrowRight } from "lucide-react";
+import { ListChecks, ListOrdered, HelpCircle, Smartphone, CheckCircle, ArrowLeftRight, ChevronRight, ArrowRight } from 'lucide-react';
 import ProgramCard from '@/components/marketing/financing/ProgramCard';
 import { FINANCING_TERMS, monthlyPayment } from '@/components/marketing/financing/financing-programs';
 import MonthlyEstimator from '@/components/lead-capture/financing/MonthlyEstimator';
@@ -120,11 +120,6 @@ export default async function FinancingPage() {
         typography="marketing"
         title="Roof Financing Made Simple"
         subtitle="Explore roof financing options for your needs and budget. Compare property-based PACE financing with credit-based installment programs, each subject to provider approval. Our roofing specialists can explain the next steps after learning about your project."
-        badges={[
-          { icon: CheckCircle, label: "Free Roof Estimate" },
-          { icon: Percent, label: "Equity-based Options" },
-          { icon: DollarSign, label: "Credit-based Options" },
-        ]}
         imageSrc="static:financing-options-couple-wide"
       >
         <div className="flex justify-center gap-6 flex-wrap mx-auto max-w-3xl">

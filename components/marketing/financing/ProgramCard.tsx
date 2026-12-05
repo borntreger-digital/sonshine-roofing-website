@@ -74,7 +74,7 @@ export default function ProgramCard({
   return (
     <div
       className={cn(
-        "rounded-xl h-fit",
+        "rounded-xl h-full",
         wrapperClass,
         isBluePrimary && "shadow-lg"
       )}

@@ -1,11 +1,9 @@
 import copyStyles from '@/components/marketing/Copy.module.css';
 import { staticImage } from '@/lib/content/static-media';
 import { imageBackground } from '@/lib/content/public-image';
-import type { ComponentType, ReactNode, SVGProps } from "react";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import ReviewSummary from '@/components/reviews-widget/ReviewSummary';
-
-type HeroBadge = { label: string; icon?: ComponentType<SVGProps<SVGSVGElement>> };
 
 type HeroProps = {
   typography?: "default" | "marketing";
@@ -16,7 +14,6 @@ type HeroProps = {
   imagePosition?: string;
   justifyStart?: boolean
   showReviewSummary?: boolean;
-  badges?: HeroBadge[];
   className?: string;
   children?: ReactNode;
 };
@@ -26,7 +23,7 @@ const FALLBACK_IMAGE = "static:red-tile-roof-aerial-wide";
 /**
  * Base hero for service/resource/blog/project pages.
  * Example:
- * <Hero title="Project Spotlight" subtitle="Roofing done right" badges={[{ icon: ShieldCheck, label: "Licensed & insured" }]} />
+ * <Hero title="Project Spotlight" subtitle="Roofing done right" />
  */
 export default function Hero({
   title,
@@ -37,17 +34,12 @@ export default function Hero({
   imagePosition,
   justifyStart = false,
   showReviewSummary = true,
-  badges,
   className,
   children,
 }: HeroProps) {
     const TEXT_CONTAINER = justifyStart
     ? "text-left items-start mx-auto max-w-6xl space-y-6"
     : "text-center items-center mx-auto max-w-5xl space-y-6";
-    const BADGE_CONTAINER = justifyStart
-    ? "flex flex-wrap items-center justify-start gap-2 pt-2"
-    : "flex flex-wrap items-center justify-center gap-2 pt-2";
-
 
   return (
     <>
@@ -92,20 +84,6 @@ export default function Hero({
 
             {showReviewSummary ? (
               <ReviewSummary tone="inverse" className={justifyStart ? 'justify-start' : 'justify-center'} />
-            ) : null}
-
-            {badges?.length ? (
-              <div className={BADGE_CONTAINER}>
-                {badges.map(({ label, icon: Icon }, index) => (
-                  <span
-                    key={`${label}-${index}`}
-                    className="inline-flex items-center gap-2 rounded-md border border-white/25 bg-white/15 px-3 py-1.5 text-sm font-semibold text-white backdrop-blur-sm"
-                  >
-                    {Icon ? <Icon className="h-4 w-4 text-(--brand-cyan)" aria-hidden="true" /> : null}
-                    <span className="leading-tight">{label}</span>
-                  </span>
-                ))}
-              </div>
             ) : null}
 
             {children ? <div className="pt-4">{children}</div> : null}

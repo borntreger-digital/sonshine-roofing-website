@@ -15,16 +15,7 @@ import { breadcrumbSchema, webPageSchema } from '@/lib/seo/schema';
 import { getServicePageConfig } from '@/lib/seo/service-pages';
 import { SITE_ORIGIN } from '@/lib/seo/site';
 import Hero from '@/components/ui/Hero';
-import {
-  HandCoins,
-  HardHat,
-  HelpCircle,
-  MapPin,
-  Smartphone,
-  Zap,
-  ArrowDown,
-  ArrowUp,
-} from 'lucide-react';
+import { HandCoins, HelpCircle, Smartphone, ArrowDown, ArrowUp } from 'lucide-react';
 import { Suspense } from 'react';
 import EvenSimplerLeadForm from '@/components/lead-capture/lead-form/EvenSimplerLeadForm';
 import { getPersonProfileImage } from '@/lib/content/persons';
@@ -92,12 +83,6 @@ export default async function Page() {
         typography="marketing"
         title="Roof Inspection"
         subtitle="Our 18-point Tip Top Roof Check-up serves homeowners in Sarasota, Florida, and surrounding areas. It goes beyond a typical roof inspection. We understand the challenges homeowners face when dealing with insurance claims, hurricane season, and that dreaded AC bill. Whether you need to find hidden damage, gather documentation for real estate / insurance purposes, or just want some peace of mind next hurricane season, give us a call and we'll get you on the schedule."
-        badges={[
-          { icon: MapPin, label: 'Local & Trusted' },
-          { icon: HandCoins, label: 'Affordable' },
-          { icon: HardHat, label: 'Expert Opinion' },
-          { icon: Zap, label: 'Hurricane Preparation' },
-        ]}
         imageSrc="static:workers-on-tile-roof"
       >
         <div className="bg-slate-600 h-px my-8" />

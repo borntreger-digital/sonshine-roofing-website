@@ -1,9 +1,13 @@
 'use client';
 
-import { Check } from 'lucide-react';
 import StaticImage from '@/components/media/StaticMediaProvider';
 import { cn } from '@/lib/utils';
 import { STANDARD_ROOF_AGE_OPTIONS } from './config';
+import {
+  PROJECT_OPTION_CARD_BASE_CLASS,
+  PROJECT_OPTION_CARD_SELECTED_CLASS,
+  PROJECT_OPTION_CARD_UNSELECTED_CLASS,
+} from './ProjectOptionCard';
 import { ROOF_TYPE_OPTIONS, type RoofTypeValue } from './roof-type-options';
 
 const SECTION_TITLE_BASE_CLASS = 'text-xl sm:text-2xl font-semibold tracking-wide text-slate-700';
@@ -20,7 +24,7 @@ export function RoofAgeChoices({ value: selectedValue, onChange, error }: {
       <p className={SECTION_EYELASH}>
         Share your roof&apos;s age or click &quot;Not sure.&quot;
       </p>
-      <div className="mt-3 grid gap-3 grid-cols-3 sm:grid-cols-6">
+      <div className="mt-3 grid grid-cols-3 gap-4 sm:grid-cols-6">
         {STANDARD_ROOF_AGE_OPTIONS.map(({ value, label }) => {
           const selected = selectedValue === value;
           return (
@@ -29,14 +33,16 @@ export function RoofAgeChoices({ value: selectedValue, onChange, error }: {
               type="button"
               onClick={() => onChange(value)}
               className={cn(
-                'font-medium text-slate-600 rounded-lg border px-4 py-2 transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2',
+                PROJECT_OPTION_CARD_BASE_CLASS,
                 selected
-                  ? 'border-(--brand-blue) bg-(--brand-blue) text-white shadow-sm'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300',
+                  ? PROJECT_OPTION_CARD_SELECTED_CLASS
+                  : PROJECT_OPTION_CARD_UNSELECTED_CLASS,
               )}
               aria-pressed={selected}
             >
-              {label}
+              <span className="w-full px-3 py-3 text-center text-sm font-semibold font-sans uppercase text-slate-800">
+                {label}
+              </span>
             </button>
           );
         })}
@@ -58,7 +64,7 @@ export function RoofTypeChoices({ value: selectedValue, onChange }: {
         What type of roof do you currently have?
       </h3>
       <p className={SECTION_EYELASH}>Helps us prep for your project</p>
-      <div className="mt-3 grid gap-3 grid-cols-2 sm:grid-cols-4">
+      <div className="mt-3 grid grid-cols-2 gap-4 md:grid-cols-4">
         {ROOF_TYPE_OPTIONS.map(({ value, label, imageSrc }) => {
           const selected = selectedValue === value;
           return (
@@ -67,32 +73,25 @@ export function RoofTypeChoices({ value: selectedValue, onChange }: {
               type="button"
               onClick={() => onChange(value)}
               className={cn(
-                'group flex flex-col gap-3 rounded-lg border px-4 py-4 text-left transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2',
+                PROJECT_OPTION_CARD_BASE_CLASS,
                 selected
-                  ? 'border-(--brand-blue) bg-(--brand-blue)/5 shadow-[0_8px_20px_rgba(15,76,129,0.12)]'
-                  : 'border-slate-200 bg-white hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md',
+                  ? PROJECT_OPTION_CARD_SELECTED_CLASS
+                  : PROJECT_OPTION_CARD_UNSELECTED_CLASS,
               )}
               aria-pressed={selected}
             >
-              <div className="relative w-full overflow-hidden rounded-md bg-slate-100 aspect-5/2">
-                <StaticImage
-                  src={imageSrc}
-                  alt="" decorative crop
-                  fill
-                  sizes="(min-width: 768px) 320px, 100vw"
-                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                />
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <p className="font-semibold text-slate-900">{label}</p>
-                <div className="flex h-7 w-7 items-center justify-center rounded-md bg-white shadow-inner">
-                  <Check
-                    className={cn(
-                      'h-4 w-4',
-                      selected ? 'text-(--brand-blue)' : 'text-slate-300',
-                    )}
-                    aria-hidden="true"
+              <div className="flex w-full flex-col gap-2">
+                <div className="relative aspect-7/3 w-full overflow-hidden rounded-t-xl bg-slate-100">
+                  <StaticImage
+                    src={imageSrc}
+                    alt="" decorative crop
+                    fill
+                    sizes="(min-width: 1024px) 320px, 100vw"
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                   />
+                </div>
+                <div className="px-2 pb-2">
+                  <p className="mb-1 font-semibold font-display uppercase leading-none text-slate-800">{label}</p>
                 </div>
               </div>
             </button>

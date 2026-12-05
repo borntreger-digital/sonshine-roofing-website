@@ -559,19 +559,20 @@ export default function SimpleLeadForm({
                 </div>
               </section>
 
-              <RoofAgeChoices
-                value={form.roofAge}
-                onChange={(value) => setField('roofAge', value)}
-                error={errors.roofAge}
-              />
               <RoofTypeChoices
                 value={form.roofType}
                 onChange={(value) => setField('roofType', value)}
               />
 
+              <RoofAgeChoices
+                value={form.roofAge}
+                onChange={(value) => setField('roofAge', value)}
+                error={errors.roofAge}
+              />
+
               <section>
                 <label className="block ">
-                  <h3 className="text-lg sm:text-xl font-semibold text-slate-600">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-slate-700">
                     Anything else you’d like us to know? (optional){' '}
                   </h3>
                   <textarea

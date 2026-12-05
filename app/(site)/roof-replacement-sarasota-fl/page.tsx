@@ -8,21 +8,7 @@ import { listFaqs } from '@/lib/content/directus-faqs';
 import FaqInlineList from '@/components/dynamic-content/faq/FaqInlineList';
 import YouMayAlsoLike from '@/components/engagement/YouMayAlsoLike';
 import { Accordion } from '@/components/ui/Accordion';
-import {
-  ShieldCheck,
-  Layers,
-  BadgeCheck,
-  Wrench,
-  ListChecks,
-  Lightbulb,
-  CircleCheckBig,
-  HandCoins,
-  CheckCircle,
-  Ban,
-  Smartphone,
-  Zap,
-  ArrowDown,
-} from 'lucide-react';
+import { ShieldCheck, Layers, BadgeCheck, Wrench, ListChecks, Lightbulb, CircleCheckBig, Smartphone, ArrowDown, ArrowUpRight } from 'lucide-react';
 import RepairVsReplace from '@/components/marketing/service-pages/RepairVsReplace';
 import type { Metadata } from 'next';
 import FinancingBand from '@/components/cta/FinancingBand';
@@ -35,6 +21,7 @@ import Hero from '@/components/ui/Hero';
 import EvenSimplerLeadForm from '@/components/lead-capture/lead-form/EvenSimplerLeadForm';
 import { Suspense } from 'react';
 import { getPersonProfileImage } from '@/lib/content/persons';
+import copy from '@/components/marketing/Copy.module.css';
 
 const figureStyles = `${copyStyles.media} not-prose`;
 const liStyles = 'relative pl-4';
@@ -123,12 +110,6 @@ export default async function Page() {
         typography="marketing"
         title="Roof Replacement"
         subtitle="For over 39 years, we've provided residential roof replacement in Sarasota, Florida, and surrounding areas, with long‑lasting shingle, tile, flat and metal roofs, robust workmanship warranties, flexible financing, and a team you can trust. Schedule an appointment with a Roofing Specialist today to learn more."
-        badges={[
-          { icon: CheckCircle, label: 'GAF Master Elite Contractor' },
-          { icon: Ban, label: 'No Subcontractors' },
-          { icon: ShieldCheck, label: '25-year Warranty' },
-          { icon: HandCoins, label: 'Flexible Financing' },
-        ]}
         justifyStart
         imageSrc="static:red-tile-roof-white-home"
       >
@@ -139,8 +120,7 @@ export default async function Page() {
             data-icon-affordance="down"
             proseGuard
           >
-            <Zap className="h-4 w-4 mr-2 inline" aria-hidden="true" />
-            Free Estimate
+            Book Estimate
             <ArrowDown className="ml-2 inline h-4 w-4 icon-affordance" />
           </SmartLink>
           <SmartLink
@@ -171,6 +151,14 @@ export default async function Page() {
               coverage ranging from 6 to 25 years, depending on the materials you choose when
               building your new roof.
             </p>
+
+            <aside className={copy.note}>
+              <p>Replacing your roof and want a ballpark estimate without the wait?</p>
+              <SmartLink href="/instant-quote" className="text-(--brand-blue) semibold text-lg">
+                Try QuickQuote Instead
+                <ArrowUpRight className="h-5 w-5 inline ml-1" />
+              </SmartLink>
+            </aside>
 
             <Suspense fallback={null}>
               <EvenSimplerLeadForm

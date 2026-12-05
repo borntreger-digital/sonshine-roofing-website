@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import Section from '@/components/layout/Section';
 import SimpleLeadForm from '@/components/lead-capture/lead-form/SimpleLeadForm';
 import SmartLink from '@/components/utils/SmartLink';
-import { Smartphone, ShieldCheck, BadgeCheck, HandCoins } from 'lucide-react';
+import { ArrowUpRight, Smartphone } from 'lucide-react';
 import StaticImage from '@/components/media/StaticImage';
 import type { Metadata } from 'next';
 import LiteMap from '@/components/utils/LiteMap';
@@ -16,7 +16,6 @@ import { SITE_ORIGIN } from '@/lib/seo/site';
 import Hero from '@/components/ui/Hero';
 import CopyButton from '@/components/utils/CopyButton';
 import { getPersonProfileImage } from '@/lib/content/persons';
-import { InstantQuoteCTA } from '@/components/global-nav/header/InstantQuoteCTA';
 import copy from '@/components/marketing/Copy.module.css';
 
 const SERVICE_PATH = '/contact-us';
@@ -82,11 +81,6 @@ export default async function Page() {
         title="Contact Us"
         imageSrc="static:gray-roof-home-aerial"
         subtitle="Whether you want to schedule an appointment with one our expert Roofing Specialists or if you just have a few questions, we’re here to help! Give us a call or complete the form below to contact our office."
-        badges={[
-          { icon: ShieldCheck, label: 'Licensed & Insured' },
-          { icon: HandCoins, label: 'Flexible Financing' },
-          { icon: BadgeCheck, label: '25-year Warranty' },
-        ]}
       ></Hero>
       <Section>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] overflow-visible items-start">
@@ -141,8 +135,10 @@ export default async function Page() {
 
             <aside className={copy.note}>
               <p>Replacing your roof and want a ballpark estimate without the wait?</p>
-              <p className="text-(--brand-blue)"><strong>Use our QuickQuote tool.</strong></p>
-              <InstantQuoteCTA className="mt-4 w-full sm:w-auto" />
+              <SmartLink href="/instant-quote" className="text-(--brand-blue) semibold text-lg">
+                Try QuickQuote Instead
+                <ArrowUpRight className="h-5 w-5 inline ml-1" />
+              </SmartLink>
             </aside>
 
             <Suspense

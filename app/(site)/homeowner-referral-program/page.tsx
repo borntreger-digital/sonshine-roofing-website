@@ -12,7 +12,7 @@ import { breadcrumbSchema, webPageSchema } from '@/lib/seo/schema';
 import { getServicePageConfig } from '@/lib/seo/service-pages';
 import { SITE_ORIGIN } from '@/lib/seo/site';
 import type { Metadata } from 'next';
-import { ArrowDown, ArrowLeftRight, ArrowUpRight, CheckCircle2, Contact, Home, Smartphone, XCircle } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, CheckCircle2, Smartphone, XCircle } from 'lucide-react';
 import FaqInlineList from '@/components/dynamic-content/faq/FaqInlineList';
 
 const SERVICE_PATH = '/homeowner-referral-program';
@@ -121,12 +121,6 @@ export default async function HomeownerReferralProgramPage() {
         typography="marketing"
         title="Homeowner Referral Program"
         subtitle="Are you a current or former SonShine customer or Roof Care Club member who knows a homeowner who needs a full roof replacement? Submit their details to SonShine Roofing and earn $250 for each qualified referral."
-        badges={[
-          { icon: Contact, label: '$250 per qualified referral' },
-          { icon: CheckCircle2, label: 'Referrer submits the referral' },
-          { icon: Home, label: 'Full roof replacement jobs only' },
-          { icon: ArrowLeftRight, label: 'Paid via check in the mail' },
-        ]}
         justifyStart
         imageSrc="static:smiling-man-holding-cash"
       >

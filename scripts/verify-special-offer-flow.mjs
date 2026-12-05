@@ -178,6 +178,25 @@ for (const [change, label] of [
   assert.doesNotMatch(html, /Coupon form fixture|Redeem Offer/);
 }
 
+// Offer dates remain visible as plain hero text, including expired offers.
+for (const [expirationDate, expectedPrefix] of [
+  ['2099-01-01', 'Valid through'],
+  ['2000-01-01', 'Expired on'],
+  [null, null],
+]) {
+  currentOffer = { ...normalized, expirationDate };
+  const doc = new JSDOM(renderToStaticMarkup(await route.default(pageInput))).window.document;
+  const hero = doc.querySelector('section');
+  const expiration = [...hero.querySelectorAll('p')].filter((p) =>
+    /^(Valid through|Expired on) /.test(p.textContent),
+  );
+  assert.equal(expiration.length, expectedPrefix ? 1 : 0);
+  if (expectedPrefix) {
+    assert.ok(expiration[0].textContent.startsWith(`${expectedPrefix} `));
+    assert.doesNotMatch(expiration[0].className, /rounded|border|bg-/);
+  }
+}
+
 // The actual form/payload/validation/analytics run with a synthetic transport only.
 const events = [];
 const requests = [];

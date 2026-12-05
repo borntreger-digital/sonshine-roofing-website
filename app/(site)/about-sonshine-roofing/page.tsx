@@ -4,14 +4,7 @@ import { AboutVideo } from '@/components/marketing/about-page/AboutVideo';
 import { listTeamPersons } from '@/lib/content/persons';
 import PersonGrid from '@/components/dynamic-content/person/PersonGrid';
 import { HoursAndInformation } from '@/components/marketing/about-page/HoursAndInformation';
-import {
-  ExternalLink,
-  ShieldCheck,
-  MapPin,
-  HardHat,
-  Heart,
-  Users,
-} from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import type { Metadata } from 'next';
 import ResourcesAside from '@/components/global-nav/static-pages/ResourcesAside';
 import { getSiteSettings, getWebsitePageMetadata } from '@/lib/content/directus-site';
@@ -80,13 +73,6 @@ export default async function Page() {
         subtitle="Family-owned roofing company based in Sarasota, Florida, serving Sarasota, Manatee, and Charlotte County residents with 39+ years of experience."
         justifyStart
         imageSrc="static:sonshine-roofing-team-and-work-trucks"
-        badges={[
-          { icon: ShieldCheck, label: 'Licensed & Insured' },
-          { icon: MapPin, label: 'Local & Family-owned' },
-          { icon: HardHat, label: '39+ Years of Experience' },
-          { icon: Heart, label: 'Faith-based Values' },
-          { icon: Users, label: 'Community Sponsor' },
-        ]}
       >
         <div className="not-prose mt-2 mb-4 flex flex-wrap items-center gap-2">
           {settings?.licenseNumber && settings.licenseUrl ? (

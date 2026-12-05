@@ -75,7 +75,6 @@ export default async function Page() {
         typography="marketing"
         title="Roof Maintenance"
         subtitle="For over 39 years, we've helped homeowners in Sarasota, Florida, and surrounding areas maintain their roofs instead of upselling them on replacements they don't need. We understand that committment, loyalty, and trust contribute more to our success than making a quick buck. To get the full lifespan out of your roof, we genuinely recommend that you join our 'Roof Care Club.' For less than $200 per year, your roof is guaranteed to live its full life, potentially saving you thousands in costly repairs or premature replacement. The choice is yours. Call us today to discuss a plan that works for you."
-        badges={[]}
         justifyStart
       >
         <div className="flex gap-6 flex-wrap max-w-3xl">

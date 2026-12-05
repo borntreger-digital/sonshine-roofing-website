@@ -24,7 +24,7 @@ export default function InitialNavigation({
 }: Props = {}) {
   return (
     <section aria-labelledby={headingId} className={embedded ? 'w-full' : 'w-full bg-linear-to-b from-[#eefbff] via-[#dff6ff] to-[#cef3ff] py-12'}>
-      <div className={embedded ? 'mx-auto max-w-[1280px]' : 'mx-auto max-w-[1280px] px-4'}>
+      <div className={embedded ? 'mx-auto max-w-7xl' : 'mx-auto max-w-7xl px-4'}>
         <div className="mx-auto max-w-3xl text-center">
           <h2 id={headingId} className="text-3xl font-semibold text-slate-900 md:text-5xl">
             {renderHighlight(heading, highlightText)}
