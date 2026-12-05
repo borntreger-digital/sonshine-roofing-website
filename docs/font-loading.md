@@ -1,10 +1,11 @@
 # Font loading
 
-The application owns `@font-face` CSS and resource hints. The installed vinext
-1.4.6 local-font shim ignores `preload: false` and collects preloads in a shared
-server registry. Importing a font only inside a route does not reliably scope
-its preload. Do not reintroduce `next/font/local` without verifying those
-behaviors in the emitted Workers HTML.
+The application owns `@font-face` CSS and resource hints. This approach was
+introduced while vinext 1.4.6 ignored `preload: false` and collected preloads in
+a shared server registry. The installed 1.4.7 shim honors `preload: false` and
+supports owner-scoped font entries. Keep the current application-owned delivery;
+before reintroducing `next/font/local`, verify route-specific preloads in the
+emitted Workers HTML and during client-side prefetching.
 
 ## Delivery
 
@@ -16,7 +17,7 @@ behaviors in the emitted Workers HTML.
 - Allura has no preload. Even a route-rendered React preload link is processed
   when vinext decodes a prefetched route, which caused contact-page visits to
   fetch Allura from a prefetched homepage. Its CSS face is requested only when
-  the script tagline is actually rendered on the homepage or location hubs.
+  the script tagline is actually rendered on the homepage.
 - Italic Inter and Candara's extended characters also have no preload. The browser
   requests them when matching text uses them, including text below the fold.
 - Font CSS and links share the generated asset manifest. Newly generated files

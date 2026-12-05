@@ -41,8 +41,8 @@ transformation; CMS-authored titles are outside this local copy convention.
 Use brand blue to emphasize a short heading phrase on a light background and
 cyan on a dark hero. Avoid adding bold throughout paragraphs. About deliberately
 retains one bold promise: “we will NEVER sell you something you don't need.”
-Its narrative and sidebar are unboxed; the eight information disclosures and
-team cards remain intact.
+Its narrative is unboxed; the shared sidebar keeps its boxed presentation.
+The eight information disclosures and team cards remain intact.
 
 When changing this treatment, check computed sizes and actual gaps at desktop,
 tablet, and narrow mobile widths. Check disclosure keyboard operation and any
