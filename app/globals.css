@@ -258,6 +258,10 @@
   @apply bg-(--brand-orange) text-(--brand-orange-foreground) hover:bg-(--brand-orange-hover) focus-visible:ring-(--brand-orange);
 }
 
+@utility btn-quickquote {
+  @apply bg-(--brand-quickquote) text-white hover:bg-(--brand-quickquote-hover) focus-visible:outline-(--brand-quickquote);
+}
+
 @utility btn-secondary {
   @apply bg-white text-slate-700 border border-slate-100 hover:bg-slate-50;
 }
@@ -333,6 +337,8 @@
     --brand-orange: #fb9216; /* accent/CTA */
     --brand-orange-foreground: #071b2b; /* footer blue */
     --brand-orange-hover: #ffb45f;
+    --brand-quickquote: #0c729e;
+    --brand-quickquote-hover: #0056ae;
     --link-hover: #01024a; /* prose link hover */
 
     /* Neutrals */

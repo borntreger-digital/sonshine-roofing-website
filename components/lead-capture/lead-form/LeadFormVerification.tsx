@@ -16,7 +16,7 @@ type Props = {
 export default function LeadFormVerification({ verification, tone }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<'normal' | 'compact' | null>(null);
-  const { active, state, waiting, slow, timedOut, generation, onStateChange, onTokenChange, reset, cancel } = verification;
+  const { active, state, waiting, timedOut, generation, onStateChange, onTokenChange, reset, cancel } = verification;
 
   useEffect(() => {
     const element = container.current;
@@ -35,13 +35,11 @@ export default function LeadFormVerification({ verification, tone }: Props) {
     }
   }, [waiting, state]);
 
-  const failed = state === 'error' || timedOut;
-  const message = failed ? VERIFICATION_FAILURE_MESSAGE
-    : state === 'interactive' ? 'Please complete the verification above.'
-    : waiting ? (slow ? 'Verification is taking longer than usual. Please wait.' : 'Verifying… Please wait.')
-    : state === 'ready' ? 'Verification complete.'
-    : state === 'expired' ? 'Verification expired. Refreshing…'
-    : 'Loading verification…';
+  const expiredWhileWaiting = state === 'expired' && waiting;
+  const failed = state === 'error' || timedOut || expiredWhileWaiting;
+  const message = expiredWhileWaiting
+    ? 'Verification expired. Retry verification to continue.'
+    : VERIFICATION_FAILURE_MESSAGE;
 
   return (
     <div ref={container} className={styles.root} tabIndex={active ? -1 : undefined} aria-label={active ? 'Security verification' : undefined}>
@@ -51,15 +49,15 @@ export default function LeadFormVerification({ verification, tone }: Props) {
             <Turnstile active key={generation} size={size} action="contact-lead" onTokenChange={onTokenChange} onStateChange={onStateChange} />
           ) : null}
         </div>
-        <div className={`${styles.status} ${tone === 'hero' ? 'text-slate-300' : 'text-slate-600'}`}>
-          <p role="status" aria-live="polite" aria-atomic="true">{message}</p>
+        {failed || waiting ? <div className={`${styles.status} ${tone === 'hero' ? 'text-slate-300' : 'text-slate-600'}`}>
+          {failed ? <p role="alert" aria-atomic="true">{message}</p> : null}
           {waiting ? <button type="button" className="underline" onClick={cancel}>Cancel waiting</button> : null}
           {failed ? (
             <p>
               <button type="button" className="underline" onClick={reset}>Retry verification</button>
             </p>
           ) : null}
-        </div>
+        </div> : null}
       </> : null}
     </div>
   );

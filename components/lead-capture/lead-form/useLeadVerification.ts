@@ -10,7 +10,6 @@ export function useLeadVerification() {
   const [active, setActive] = useState(false);
   const [state, setState] = useState<TurnstileState>('loading');
   const [waiting, setWaiting] = useState(false);
-  const [slow, setSlow] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
   const [generation, setGeneration] = useState(0);
   const tokenRef = useRef({ value: '', expiresAt: 0 });
@@ -33,7 +32,6 @@ export function useLeadVerification() {
   const cancel = useCallback(() => {
     clearWait();
     setWaiting(false);
-    setSlow(false);
   }, [clearWait]);
 
   const reset = useCallback(() => {
@@ -77,10 +75,8 @@ export function useLeadVerification() {
     if (token.value || state === 'error' || timedOut) reset();
     pendingRef.current = submit;
     setWaiting(true);
-    setSlow(false);
     setTimedOut(false);
     timers.current = [
-      setTimeout(() => setSlow(true), 10_000),
       setTimeout(() => {
         cancel();
         setTimedOut(true);
@@ -88,5 +84,5 @@ export function useLeadVerification() {
     ];
   }, [activate, state, timedOut, reset, cancel]);
 
-  return { active, state, waiting, slow, timedOut, generation, activate, cancel, reset, onStateChange, onTokenChange, runWhenVerified };
+  return { active, state, waiting, timedOut, generation, activate, cancel, reset, onStateChange, onTokenChange, runWhenVerified };
 }

@@ -149,6 +149,17 @@ try {
   }
   passed('All layouts defer until interaction and share a single load');
 
+  await setup(); await fire(form(), 'pointerdown');
+  const verificationStatus = () => document.querySelector('[aria-label="Security verification"] :is([role="status"], [role="alert"])');
+  assert.equal(verificationStatus(), null, 'Loading verification does not add a status paragraph');
+  await readyScript();
+  await act(async () => current().options['before-interactive-callback']());
+  assert.equal(verificationStatus(), null, 'The provider challenge needs no duplicate status paragraph');
+  await complete();
+  assert.equal(verificationStatus(), null, 'Successful verification stays quiet');
+  assert.equal(requests.length, 0);
+  passed('Loading, interactive, and successful verification add no routine status text');
+
   await setup();
   await act(async () => document.querySelector('[name="smsProjectConsent"][value="no"]').click());
   assert.ok(script());
@@ -195,19 +206,21 @@ try {
   passed('Editing a queued draft cancels it');
 
   await setup({ ready: true }); autofill(); await fire(form(), 'submit');
-  await tick(10_000); assert.match(document.body.textContent, /longer than usual/);
+  await tick(10_000); assert.equal(verificationStatus(), null);
+  assert.match(document.body.textContent, /Cancel waiting/);
   await tick(50_000); assert.match(document.body.textContent, /This form is not working right now\. Reload the page or call \(941\) 866-4320\./);
+  assert.equal(verificationStatus().getAttribute('role'), 'alert', 'Failures retain an announced error role');
   assert.equal(requests.length, 0);
   await clickText('Retry verification'); await fire(form(), 'submit'); await complete('synthetic-after-timeout');
   assert.equal(requests.length, 1);
-  passed('Slow challenge feedback, bounded waiting, and explicit retry recover');
+  passed('Waiting stays quiet, preserves cancellation, and recovers from timeout with explicit retry');
 
   await setup({ ready: true }); autofill(); await fire(form(), 'submit');
   await tick(60_000); assert.match(document.body.textContent, /This form is not working right now\. Reload the page or call \(941\) 866-4320\./);
   await complete('synthetic-late-success');
   assert.equal(requests.length, 0, 'A late token cannot restore the timed-out submission');
   assert.equal(redirects.length, 0); assert.equal(events.length, 0);
-  assert.match(document.body.textContent, /Verification complete\./);
+  assert.equal(verificationStatus(), null, 'Late success clears the failure without adding success copy');
   assert.doesNotMatch(document.body.textContent, /This form is not working right now|Retry verification/);
   await fire(form(), 'submit');
   assert.equal(requests.length, 1, 'A fresh explicit Submit may use the late token exactly once');
@@ -229,7 +242,9 @@ try {
   await setup({ ready: true }); autofill(); await fire(form(), 'pointerdown');
   await complete('synthetic-expiring');
   await act(async () => current().options['expired-callback']());
+  assert.equal(verificationStatus(), null, 'Background token renewal stays quiet before Submit');
   await fire(form(), 'submit'); assert.equal(requests.length, 0);
+  assert.match(verificationStatus().textContent, /Verification expired\. Retry verification to continue\./);
   await complete('synthetic-renewed'); assert.equal(requests[0].antiSpam.cfToken, 'synthetic-renewed');
   passed('Expired tokens wait for renewal instead of being sent');
 

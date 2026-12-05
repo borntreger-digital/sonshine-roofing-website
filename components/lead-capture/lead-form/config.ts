@@ -352,7 +352,7 @@ const JOURNEY_RESOURCES: Partial<Record<JourneyKey, ResourceLink[]>> = {
       icon: Hammer,
     },
     {
-      label: '60-sec Quote',
+      label: 'QuickQuote',
       description: 'Satellite measurements, select materials',
       href: '/instant-quote',
       icon: ClipboardList,

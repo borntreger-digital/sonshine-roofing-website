@@ -16,6 +16,8 @@ import { SITE_ORIGIN } from '@/lib/seo/site';
 import Hero from '@/components/ui/Hero';
 import CopyButton from '@/components/utils/CopyButton';
 import { getPersonProfileImage } from '@/lib/content/persons';
+import { InstantQuoteCTA } from '@/components/global-nav/header/InstantQuoteCTA';
+import copy from '@/components/marketing/Copy.module.css';
 
 const SERVICE_PATH = '/contact-us';
 const SERVICE_CONFIG = getServicePageConfig(SERVICE_PATH);
@@ -137,6 +139,11 @@ export default async function Page() {
                 </div>
               </div>
             </div>
+
+            <aside className={copy.note}>
+              <p>Replacing your roof and want a quick ballpark estimate without waiting? Use our QuickQuote tool</p>
+              <InstantQuoteCTA className="mt-4 w-full sm:w-auto" />
+            </aside>
 
             <Suspense
               fallback={
