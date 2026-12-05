@@ -64,7 +64,7 @@ export default function Hero({
           aria-hidden="true"
         />
         <div
-          className="absolute inset-0 -z-10 bg-linear-to-b from-black/70 via-black/75 to-black/80"
+          className="absolute inset-0 -z-10 bg-linear-to-b from-black/60 via-black/65 to-black/70"
           aria-hidden="true"
         />
 

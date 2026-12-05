@@ -22,9 +22,6 @@ export const routes = [
   { href: "/privacy-policy", label: "Privacy Policy" },
   { href: "/instant-quote", label: "QuickQuote" },
 
-  // Miscellaneous (developer/internal)
-  // (design-system removed)
-
   // Additional pages that exist but are not typically navigational
   { href: "/reviews", label: "Reviews" },
   { href: "/tell-us-why", label: "Tell Us Why" },
@@ -154,7 +151,6 @@ export const NAV_COMPANY: ReadonlyArray<{ label: string; href: Route }> = [
   { label: 'Home', href: ROUTES.home },
   { label: 'About', href: ROUTES.about },
   { label: 'Contact', href: ROUTES.contact },
-  { label: 'Financing', href: ROUTES.financing },
 ];
 
 export const NAV_SERVICES: ReadonlyArray<{ label: string; href: Route }> = [
@@ -162,15 +158,16 @@ export const NAV_SERVICES: ReadonlyArray<{ label: string; href: Route }> = [
     label,
     href: buildServiceHref(key) as Route, // widen when enabling location-scoped service variants
   })),
-  { label: 'Referral Program', href: ROUTES.referralProgram },
 ] as const;
 
 export const NAV_RESOURCES: ReadonlyArray<{ label: string; href: Route }> = [
   { label: 'Project Gallery', href: ROUTES.project },
   { label: 'Video Library', href: ROUTES.videoLibrary },
-  { label: 'Roofing Glossary', href: ROUTES.roofingGlossary },
+  { label: 'Referral Program', href: ROUTES.referralProgram },
+  { label: 'Financing', href: ROUTES.financing },
   { label: 'Blog', href: ROUTES.blog },
   { label: 'FAQ', href: ROUTES.faq },
+  { label: 'Roofing Glossary', href: ROUTES.roofingGlossary },
 ];
 
 export const normalizePathname = (input: string): string => {

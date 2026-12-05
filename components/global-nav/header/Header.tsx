@@ -188,7 +188,7 @@ export default function Header({
             loading="eager"
             priority
             fetchPriority="high"
-            className="h-[40px]"
+            className="h-10"
           />
         </SmartLink>
         <SmartLink className="align-baseline phone-affordance text-right md:hidden" href={phoneHref}>

@@ -20,6 +20,8 @@ const PAGE_TITLE = "60-sec Roof Quote | SonShine Roofing";
 const PAGE_DESCRIPTION =
   "Get a 60-sec roof replacement quote from SonShine Roofing using QuickQuote satellite measurements.";
 
+const HERO_BG_IMAGE_URL = "https://directus.borntregerdigital.com/assets/28e09e98-22a5-4db6-b4f8-f1f1c99926d1";
+
 export async function generateMetadata(): Promise<Metadata> {
   return getWebsitePageMetadata({
     title: PAGE_TITLE,
@@ -55,8 +57,8 @@ export default async function InstantQuotePage() {
   return (
     <>
       <Hero
-        title="60-sec Roof Quote"
-        subtitle="Use our 60-sec quote tool to request a roof replacement estimate with satellite measurements and quick follow-up."
+        title="QuickQuote"
+        subtitle="Use our QuickQuote tool to get a quick ballpark roof replacement estimate without the wait."
         justifyStart={true}
         badges={[
           { icon: Zap, label: "Fast & Free" },
@@ -64,6 +66,7 @@ export default async function InstantQuotePage() {
           { icon: Home, label: "Residential Roofing" },
           { icon: ShieldCheck, label: "Quick Follow-up" },
         ]}
+      imageSrc={HERO_BG_IMAGE_URL}
       />
 
       <Section>

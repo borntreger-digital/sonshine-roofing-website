@@ -7,7 +7,7 @@ import ClientStaticImage from "@/components/media/StaticMediaProvider";
 export const INSTANT_QUOTE_CTA = {
   href: "/instant-quote",
   label: "QuickQuote",
-  className: "btn btn-quickquote btn-lg gap-2 font-display",
+  className: "btn btn-quickquote btn-sm gap-2 font-display",
 } as const;
 
 type InstantQuoteCTAProps = {
@@ -35,7 +35,9 @@ export function InstantQuoteCTA({
           className="h-7 w-7 object-contain"
         />
       </span>
-      {INSTANT_QUOTE_CTA.label}
+      <span className="whitespace-nowrap">
+        {INSTANT_QUOTE_CTA.label}<span aria-hidden="true">™</span>
+      </span>
     </SmartLink>
   );
 }

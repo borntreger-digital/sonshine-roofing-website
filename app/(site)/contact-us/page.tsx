@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import Section from '@/components/layout/Section';
 import SimpleLeadForm from '@/components/lead-capture/lead-form/SimpleLeadForm';
 import SmartLink from '@/components/utils/SmartLink';
-import { Smartphone, ShieldCheck, BadgeCheck, Star, HandCoins } from 'lucide-react';
+import { Smartphone, ShieldCheck, BadgeCheck, HandCoins } from 'lucide-react';
 import StaticImage from '@/components/media/StaticImage';
 import type { Metadata } from 'next';
 import LiteMap from '@/components/utils/LiteMap';
@@ -84,7 +84,6 @@ export default async function Page() {
         subtitle="Whether you want to schedule an appointment with one our expert Roofing Specialists or if you just have a few questions, we’re here to help! Give us a call or complete the form below to contact our office."
         badges={[
           { icon: ShieldCheck, label: 'Licensed & Insured' },
-          { icon: Star, label: '4.8 on Google' },
           { icon: HandCoins, label: 'Flexible Financing' },
           { icon: BadgeCheck, label: '25-year Warranty' },
         ]}
@@ -141,7 +140,8 @@ export default async function Page() {
             </div>
 
             <aside className={copy.note}>
-              <p>Replacing your roof and want a quick ballpark estimate without waiting? Use our QuickQuote tool</p>
+              <p>Replacing your roof and want a ballpark estimate without the wait?</p>
+              <p className="text-(--brand-blue)"><strong>Use our QuickQuote tool.</strong></p>
               <InstantQuoteCTA className="mt-4 w-full sm:w-auto" />
             </aside>
 

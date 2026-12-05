@@ -89,7 +89,7 @@ function MenuToggleIcon({ open }: { open: boolean }) {
 function LabelWithIcon({ label, iconClassName }: { label: string; iconClassName?: string }) {
   const Icon = NAV_ICONS[label];
   return (
-    <span className="inline-flex font-display text-xl font-medium items-center">
+    <span className="inline-flex font-display uppercase font-semibold items-center">
       {Icon && (
         <Icon
           className={cn("h-4 w-4 inline mr-2", iconClassName ?? "text-(--brand-blue)")}
@@ -260,7 +260,7 @@ function DesktopMenu({
                 {/* ANIM: Panel fade+lift speed — edit PANEL_DURATION_MS (and/or Tailwind 'duration-150') */}
                 <div
                   className={cn(
-                    "absolute left-0 top-full mt-2 min-w-[300px] rounded-xl border bg-white border-blue-200 shadow-lg origin-top",
+                    "absolute left-0 top-full mt-2 min-w-75 rounded-xl border bg-white border-blue-200 shadow-lg origin-top",
                     ENTRY_MOTION_CLASS,
                     enteredPanel ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-1 scale-[0.98]"
                   )}
@@ -276,7 +276,7 @@ function DesktopMenu({
         ))}
 
         <li className="pl-2">
-          <InstantQuoteCTA />
+          <InstantQuoteCTA className="font-sans font-semibold" />
         </li>
       </ul>
     </>
@@ -383,7 +383,7 @@ function MenuLevel({ items, level, parentLabel }: { items: Item[]; level: number
                   className={cn(
                     "md:absolute md:left-full md:top-0",
                     "md:pl-2",
-                    "min-w-[240px] rounded-xl border bg-white shadow-lg origin-top-left",
+                    "min-w-60 rounded-xl border bg-white shadow-lg origin-top-left",
                     ENTRY_MOTION_CLASS,
                     entered ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-1 scale-[0.98]"
                   )}
@@ -710,7 +710,7 @@ function MobileMenu({ navigation }: { navigation: Item[] }) {
             style={{ transitionDelay: `${Math.min(380, MOBILE_CTA1_DELAY_MS + navigation.length * ITEM_STAGGER_STEP_MS)}ms` }}
           >
             <InstantQuoteCTA
-              className="mt-4 w-full justify-center gap-x-2"
+              className="mt-4 w-full justify-center gap-x-2 font-sans font-semibold"
               onClick={() => setOpen(false)}
             />
           </li>
