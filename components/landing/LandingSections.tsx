@@ -9,10 +9,8 @@ import ReviewSummary from '@/components/reviews-widget/ReviewSummary';
 import { reviewDate, safeReviewUrl } from '@/components/reviews-widget/review-presentation';
 import type { Review } from '@/components/reviews-widget/types';
 import { getSiteSettings } from '@/lib/content/directus-site';
-import { getProjectBySlug } from '@/lib/content/projects';
 import { staticImage } from '@/lib/content/static-media';
 import { cn } from '@/lib/utils';
-import ProjectArchiveCard from '@/components/dynamic-content/project/ProjectArchiveCard';
 
 const container = 'mx-auto w-full max-w-6xl px-4 sm:px-6';
 type HighlightText = string | readonly string[];
@@ -65,38 +63,6 @@ export function LandingTrust() {
         ))}
       </ul>
     </div>
-  );
-}
-
-export async function LandingFormSection({ children }: { children: ReactNode }) {
-  const projects = await Promise.all([
-    'saralake-dr-sarasota-fl',
-    'coco-plum-way-sarasota-fl',
-    'western-pine-circle-sarasota-fl',
-    'spinnaker-blvd-englewood-fl',
-    'south-tamiami-trail-port-charlotte-fl-harbor-professional-center',
-  ].map(getProjectBySlug));
-  return (
-    <section className="bg-slate-50 py-8 md:py-12" data-landing-form-section>
-      <div className={cn(container, 'grid items-start gap-6 lg:grid-cols-3')}>
-        <div className="min-w-0 lg:col-span-2">{children}</div>
-        <aside 
-          aria-label="Completed SonShine roofing projects" 
-          className="hidden lg:flex min-w-0 flex-col gap-6"
-        >
-          {projects.map((project) => project?.heroImage ? (
-            <ProjectArchiveCard
-              key={project.slug}
-              project={project}
-              variant="related"
-              linked={false}
-              headingLevel={3}
-              imageSizes="(min-width: 1152px) 352px, (min-width: 1024px) 32vw, 100vw"
-            />
-          ) : null)}
-        </aside>
-      </div>
-    </section>
   );
 }
 

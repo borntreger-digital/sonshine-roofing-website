@@ -3,10 +3,10 @@ import type { Metadata } from 'next';
 export const revalidate = false;
 export const dynamic = 'force-static';
 import { Suspense } from 'react';
+import Section from '@/components/layout/Section';
 import {
   LandingCta,
   LandingFaq,
-  LandingFormSection,
   LandingHero,
   LandingReviews,
   LandingSection,
@@ -59,7 +59,7 @@ export default function FinancingLandingPage() {
       />
       <LandingTrust />
 
-      <LandingFormSection>
+      <Section>
         <Suspense
           fallback={
             <p className="rounded-xl border border-blue-100 bg-white p-6 text-slate-700">
@@ -70,12 +70,12 @@ export default function FinancingLandingPage() {
           <EvenSimplerLeadForm
             projectType="retail"
             page={LANDING_PATH}
-            title="Request Your Free Replacement Estimate & Financing Options"
-            titleHighlight="Free Replacement Estimate"
+            title="Book a Roof Replacement Estimate"
+            titleHighlight="Roof Replacement"
             description="Tell us about your roof and the best way to reach you. We'll schedule a free roof assessment and help you understand options for financing."
           />
         </Suspense>
-      </LandingFormSection>
+      </Section>
 
       <LandingSection
         title="Two financing paths for your new roof"

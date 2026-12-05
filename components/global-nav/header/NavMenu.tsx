@@ -274,10 +274,6 @@ function DesktopMenu({
             )}
           </li>
         ))}
-
-        <li className="pl-2">
-          <InstantQuoteCTA className="font-sans font-semibold" />
-        </li>
       </ul>
     </>
   );
@@ -751,7 +747,7 @@ export function NavMenu({ transparent, navigation }: NavMenuProps) {
     navigation?.length ? (navigation as Item[]) : (NAV_MAIN as Item[]);
 
   return (
-    <nav className="ml-auto flex items-center gap-3">
+    <nav className="ml-auto flex items-center gap-3 lg:ml-0 lg:flex-1 lg:justify-center">
       <DesktopMenu key={pathname} transparent={transparent} navigation={resolvedNavigation} />
       <MobileMenu navigation={resolvedNavigation} />
     </nav>

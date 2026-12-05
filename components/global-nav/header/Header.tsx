@@ -7,6 +7,7 @@ import StaticImage from '@/components/media/StaticMediaProvider';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSelectedLayoutSegments } from 'next/navigation';
 import { NavMenu } from './NavMenu';
+import { InstantQuoteCTA } from './InstantQuoteCTA';
 import { cn } from '@/lib/utils';
 import { Smartphone } from 'lucide-react';
 import type { NavItem } from '@/lib/routes';
@@ -175,7 +176,7 @@ export default function Header({
           href={logoHref}
           aria-label={logoSrc.startsWith('static:') ? `${brandName} home` : undefined}
           className={cn(
-            'flex items-center gap-2 transition-transform duration-200 ease-out',
+            'flex items-center gap-2 transition-transform duration-200 ease-out lg:shrink-0',
             collapsed ? 'scale-[0.8]' : 'scale-100',
           )}
         >
@@ -198,6 +199,9 @@ export default function Header({
           </div>
         </SmartLink>
         <NavMenu transparent={isTransparent} navigation={navigation} />
+        <div className="hidden lg:block lg:shrink-0">
+          <InstantQuoteCTA className="font-sans font-semibold" />
+        </div>
       </div>
     </header>
   );

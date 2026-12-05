@@ -1,34 +1,60 @@
+import { Check } from 'lucide-react';
 import StaticImage from '@/components/media/StaticMediaProvider';
-import type { LeadNavigationCard, ProjectOption } from '@/components/lead-capture/lead-form/config';
+import { cn } from '@/lib/utils';
 
 export const PROJECT_OPTION_CARD_BASE_CLASS =
-  'group flex h-full flex-col justify-between rounded-xl border bg-white text-left shadow-lg transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--brand-blue) focus-visible:ring-offset-2';
+  'group relative flex h-full min-w-0 cursor-pointer flex-col rounded-xl border text-left shadow-sm transition-[border-color,background-color,box-shadow] duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--brand-blue) focus-visible:ring-offset-2 motion-reduce:transition-none';
 export const PROJECT_OPTION_CARD_UNSELECTED_CLASS =
-  'border-blue-200 hover:-translate-y-0.5 hover:shadow-xl';
-export const PROJECT_OPTION_CARD_SELECTED_CLASS = 'border-(--brand-blue) bg-blue-10 shadow-[0_10px_25px_rgba(15,76,129,0.12)]';
+  'border-blue-200 bg-white hover:border-(--brand-blue) hover:shadow-md';
+export const PROJECT_OPTION_CARD_SELECTED_CLASS =
+  'border-(--brand-blue) bg-sky-50 ring-1 ring-(--brand-blue) shadow-sm';
+export const SECTION_TITLE_BASE_CLASS = 'text-xl font-semibold tracking-wide text-slate-700 sm:text-2xl';
+export const SECTION_EYELASH = 'my-1 text-sm text-slate-500';
+export const CHOICE_GRID_CLASS = 'mt-3 grid grid-cols-2 gap-3 @3xl:grid-cols-4';
+
+export function ChoiceIndicator({ selected }: { selected: boolean }) {
+  return (
+    <span aria-hidden="true" className={cn(
+      'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border',
+      selected ? 'border-(--brand-blue) bg-(--brand-blue) text-white' : 'border-slate-300 bg-white',
+    )}>
+      {selected && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+    </span>
+  );
+}
 
 type ProjectOptionCardContentProps = {
-  option: Pick<ProjectOption | LeadNavigationCard, 'label' | 'description' | 'imageSrc' | 'imageAlt' >;
+  option: { label: string; description?: string; imageSrc: string };
   headingLevel?: 3 | 4;
+  variant?: 'choice' | 'navigation';
+  selected?: boolean;
 };
 
-export function ProjectOptionCardContent({ option, headingLevel = 4 }: ProjectOptionCardContentProps) {
+export function ProjectOptionCardContent({ option, headingLevel = 4, variant = 'choice', selected }: ProjectOptionCardContentProps) {
   const { label, description, imageSrc } = option;
   const Heading = `h${headingLevel}` as 'h3' | 'h4';
+  const navigation = variant === 'navigation';
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex w-full min-w-0 flex-col">
       <div className="relative aspect-7/3 w-full overflow-hidden rounded-t-xl bg-slate-100">
         <StaticImage
           src={imageSrc}
           alt="" decorative crop
           fill
-          sizes="(min-width: 1024px) 320px, 100vw"
-          className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+          sizes={navigation ? '(min-width: 1024px) 420px, (min-width: 768px) 50vw, 100vw' : '(min-width: 1024px) 240px, 50vw'}
+          // The wrapper clips the top corners; override prose image rounding here.
+          style={{ borderRadius: 0 }}
+          className="object-cover transition-transform duration-300 ease-out motion-safe:group-hover:scale-105 motion-reduce:transition-none"
         />
       </div>
-      <div className="px-2 pb-2">
-        <Heading className="text-sm mb-1 font-sans uppercase leading-none text-slate-800">{label}</Heading>
-        <p className="text-xs sm:text-sm text-slate-500">{description}</p>
+      <div className={navigation ? 'space-y-2 p-4' : 'space-y-2 p-3'}>
+        <div className="flex items-start justify-between gap-2">
+          <Heading className={cn('min-w-0 font-display font-semibold uppercase leading-snug text-slate-800', navigation ? 'text-xl' : 'text-base')}>
+            {label}
+          </Heading>
+          {selected !== undefined && <ChoiceIndicator selected={selected} />}
+        </div>
+        {description && <p className="text-sm leading-relaxed text-slate-600">{description}</p>}
       </div>
     </div>
   );

@@ -9,7 +9,6 @@ import EvenSimplerLeadForm from '@/components/lead-capture/lead-form/EvenSimpler
 import {
   LandingCta,
   LandingFaq,
-  LandingFormSection,
   LandingHero,
   LandingReviews,
   LandingSection,
@@ -19,6 +18,7 @@ import { getWebsitePageMetadata } from '@/lib/content/directus-site';
 import { getProjectBySlug } from '@/lib/content/projects';
 import { staticImage } from '@/lib/content/static-media';
 import { REPLACEMENT_LANDING_REVIEWS } from '@/lib/landing/reviews';
+import Section from '@/components/layout/Section';
 
 const LANDING_PATH = '/landing/roof-replacement';
 const CTA_LABEL = 'Request My Free Estimate';
@@ -110,21 +110,21 @@ export default async function RoofReplacementLandingPage() {
       />
       <LandingTrust />
 
-      <LandingFormSection>
+      <Section>
         <Suspense fallback={<p className="text-center text-slate-600">Loading your estimate form…</p>}>
           <EvenSimplerLeadForm
             projectType="retail"
             page={LANDING_PATH}
-            title="Get Your Free Roof Replacement Estimate"
+            title="Book a Roof Replacement Estimate"
             titleHighlight="Roof Replacement"
             description="We respond within 30 minutes during business hours. After hours, we'll contact you the next business day."
             submitLabel={CTA_LABEL}
           />
         </Suspense>
-      </LandingFormSection>
+      </Section>
 
       {projectGroups.some(({ projects }) => projects.length > 0) && (
-        <LandingSection 
+        <LandingSection
           title="See our completed roof replacements."
         >
           <p className="mb-7 max-w-2xl text-lg text-slate-600">
@@ -164,7 +164,7 @@ export default async function RoofReplacementLandingPage() {
         subtitle="Hear how homeowners describe their roof replacement experience."
       />
 
-      <LandingSection 
+      <LandingSection
         title="Let us handle the details."
       >
         <div className="grid gap-6 md:grid-cols-3">
@@ -208,7 +208,7 @@ export default async function RoofReplacementLandingPage() {
         </div>
       </LandingSection>
 
-      <LandingSection 
+      <LandingSection
         title="Roof replacement questions, answered."
       >
         <LandingFaq items={faqs} />

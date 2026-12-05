@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import EvenSimplerLeadForm from '@/components/lead-capture/lead-form/EvenSimplerLeadForm';
+import Section from '@/components/layout/Section';
 import {
   LandingCta,
   LandingFaq,
-  LandingFormSection,
   LandingHero,
   LandingReviews,
   LandingSection,
@@ -82,18 +82,18 @@ export default function RoofRepairLandingPage() {
       />
       <LandingTrust />
 
-      <LandingFormSection>
+      <Section>
         <Suspense fallback={null}>
           <EvenSimplerLeadForm
             projectType="repair"
             page={PAGE_PATH}
-            title="Request Your Free Roof Repair Estimate"
-            titleHighlight="Free Roof Repair Estimate"
+            title="Book a Roof Repair Estimate"
+            titleHighlight="Roof Repair"
             description="Tell us about your roof. We will respond within 30 minutes during business hours, or the next business day after hours, to arrange your assessment."
             submitLabel={CTA_LABEL}
           />
         </Suspense>
-      </LandingFormSection>
+      </Section>
 
       <LandingSection
         title="Issue with your roof? Let us help."

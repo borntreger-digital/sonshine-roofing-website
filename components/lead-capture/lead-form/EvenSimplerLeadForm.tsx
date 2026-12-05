@@ -1,9 +1,8 @@
 'use client';
 
-import copyStyles from '@/components/marketing/Copy.module.css';
-
 import dynamic from 'next/dynamic';
 import { RoofAgeChoices, RoofTypeChoices } from './RoofChoices';
+import { SECTION_TITLE_BASE_CLASS } from './ProjectOptionCard';
 import { getRoofTypeLabel, type RoofTypeValue } from './roof-type-options';
 import { FormEvent, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
@@ -34,16 +33,12 @@ import {
 import { useUtmParams } from '@/components/lead-capture/useUtmParams';
 import { redirectToThankYou } from '@/lib/lead-capture/thank-you';
 import { useSiteSettings } from '@/lib/content/site-settings-context';
-import { renderHighlight } from '@/components/utils/renderHighlight';
 import LeadFormEnding from '@/components/lead-capture/shared/LeadFormEnding';
 import { useLeadFormErrorFocus } from '@/components/lead-capture/shared/useLeadFormErrorFocus';
 import { VERIFICATION_FAILURE_MESSAGE } from '@/lib/lead-capture/verification';
 import { useVerificationRecovery } from '@/components/lead-capture/shared/useVerificationRecovery';
 
-// STYLES
-const INPUT_BASE_CLASS =
-  'mt-2 w-full rounded-lg border border-blue-100 px-4 py-2 text-base shadow-xs focus:border-(--brand-blue) focus:ring-2 focus:ring-(--brand-blue)/30';
-const INPUT_ERROR_CLASS = 'border-red-300 focus:border-red-400 focus:ring-red-200';
+import { LeadFormHeader, INPUT_BASE_CLASS, INPUT_ERROR_CLASS, FORM_PANEL_CLASS, FORM_SUBMIT_CLASS, NOTES_INPUT_CLASS } from './LeadFormPresentation';
 
 const Turnstile = dynamic(() => import('@/components/lead-capture/Turnstile'), { ssr: false });
 const LeadFormSuccess = dynamic(
@@ -95,7 +90,6 @@ function buildInitialState(projectType: JourneyKey): FormState {
 }
 
 type Props = {
-  copyStyle?: boolean;
   projectType: JourneyKey;
   page?: string;
   title?: string;
@@ -104,13 +98,7 @@ type Props = {
   submitLabel?: string;
 };
 
-const DEFAULT_TITLE = 'Contact Our Office';
-const DEFAULT_TITLE_HIGHLIGHT = 'Our Office';
-const DEFAULT_DESCRIPTION =
-  "We respond within 30 minutes during business hours. After hours, we'll contact you in the next business day.";
-
 export default function EvenSimplerLeadForm({
-  copyStyle = false,
   projectType = 'retail',
   page,
   title,
@@ -307,17 +295,8 @@ export default function EvenSimplerLeadForm({
         {/* SECRET CIA HONEYPOT */}
         <input type="text" name="company" className="hidden" tabIndex={-1} autoComplete="off" />
         {/* OK, BACK TO THE SHOW */}
-        <div className="mx-auto w-full rounded-xl border border-blue-100 bg-white shadow-md">
-          <div className="border-b rounded-t-xl border-blue-100 bg-linear-to-r from-sky-50 via-white to-amber-50 p-6">
-            <h2 className={`flex items-center text-3xl font-bold gap-2 ${copyStyle ? copyStyles.heading : ""}`}>
-              <span>
-                {renderHighlight(title ?? DEFAULT_TITLE, titleHighlight ?? DEFAULT_TITLE_HIGHLIGHT)}
-              </span>
-            </h2>
-            <p className={`text-slate-500 mt-1 text-sm md:text-base pb-2 ${copyStyle ? `${copyStyles.secondary} ${copyStyles.formDescription}` : ""}`}>
-              {description ?? DEFAULT_DESCRIPTION}
-            </p>
-          </div>
+        <div className={FORM_PANEL_CLASS}>
+          <LeadFormHeader title={title} titleHighlight={titleHighlight} description={description} />
 
           <div className="p-4 sm:p-6">
             {globalError && (
@@ -490,19 +469,19 @@ export default function EvenSimplerLeadForm({
                 </section>
               </section>
 
+              <RoofTypeChoices
+                value={form.roofType}
+                onChange={(value) => setField('roofType', value)}
+              />
               <RoofAgeChoices
                 value={form.roofAge}
                 onChange={(value) => setField('roofAge', value)}
                 error={errors.roofAge}
               />
-              <RoofTypeChoices
-                value={form.roofType}
-                onChange={(value) => setField('roofType', value)}
-              />
 
               <section>
                 <label className="block">
-                  <h3 className="text-lg sm:text-xl font-semibold text-slate-600">
+                  <h3 className={SECTION_TITLE_BASE_CLASS}>
                     Anything else you’d like us to know? (optional){' '}
                   </h3>
                   <textarea
@@ -511,7 +490,7 @@ export default function EvenSimplerLeadForm({
                     autoComplete="off"
                     value={form.notes}
                     onChange={(event) => setField('notes', event.target.value)}
-                    className="mt-2 w-full rounded-lg border border-slate-200 px-4 py-3 text-base shadow-xs focus:border-(--brand-blue) focus:ring-2 focus:ring-(--brand-blue)/30"
+                    className={NOTES_INPUT_CLASS}
                   />
                 </label>
               </section>
@@ -529,7 +508,7 @@ export default function EvenSimplerLeadForm({
                 actions={
                   <div className="flex w-full">
                     <button
-                      className={cn('btn btn-brand-orange btn-lg w-full', submitLabel !== 'Submit Request' && 'px-4')}
+                      className={FORM_SUBMIT_CLASS}
                       data-icon-affordance="right"
                       type="submit"
                       disabled={status === 'submitting'}

@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import { RoofAgeChoices, RoofTypeChoices } from './RoofChoices';
 import { getRoofTypeLabel, type RoofTypeValue } from './roof-type-options';
 import { FormEvent, useMemo, useState } from 'react';
-import { ArrowRight, Mail } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { deleteCookie } from '@/lib/telemetry/client-cookies';
 import {
   DEFAULT_PREFERRED_CONTACT,
@@ -36,8 +36,10 @@ import {
   getRoofAgeLabelForDisplay,
 } from '@/components/lead-capture/lead-form/config';
 import { useUtmParams } from '@/components/lead-capture/useUtmParams';
-import { renderHighlight } from '@/components/utils/renderHighlight';
 import {
+  CHOICE_GRID_CLASS,
+  SECTION_TITLE_BASE_CLASS,
+  SECTION_EYELASH,
   PROJECT_OPTION_CARD_BASE_CLASS,
   PROJECT_OPTION_CARD_SELECTED_CLASS,
   PROJECT_OPTION_CARD_UNSELECTED_CLASS,
@@ -49,12 +51,7 @@ import { useLeadFormErrorFocus } from '@/components/lead-capture/shared/useLeadF
 import { VERIFICATION_FAILURE_MESSAGE } from '@/lib/lead-capture/verification';
 import { useVerificationRecovery } from '@/components/lead-capture/shared/useVerificationRecovery';
 
-// STYLES
-const INPUT_BASE_CLASS =
-  'mt-2 w-full rounded-lg border border-blue-100 px-4 py-2 text-base shadow-xs focus:border-(--brand-blue) focus:ring-2 focus:ring-(--brand-blue)/30';
-const INPUT_ERROR_CLASS = 'border-red-300 focus:border-red-400 focus:ring-red-200';
-const SECTION_TITLE_BASE_CLASS = 'text-xl sm:text-2xl font-semibold tracking-wide text-slate-700';
-const SECTION_EYELASH = 'text-sm my-1 text-slate-500';
+import { LeadFormHeader, INPUT_BASE_CLASS, INPUT_ERROR_CLASS, FORM_PANEL_CLASS, FORM_SUBMIT_CLASS, NOTES_INPUT_CLASS } from './LeadFormPresentation';
 
 const Turnstile = dynamic(() => import('@/components/lead-capture/Turnstile'), { ssr: false });
 const LeadFormSuccess = dynamic(
@@ -346,17 +343,8 @@ export default function SimpleLeadForm({
         {/* SECRET CIA HONEYPOT */}
         <input type="text" name="company" className="hidden" tabIndex={-1} autoComplete="off" />
         {/* OK, BACK TO THE SHOW */}
-        <div className="mx-auto w-full rounded-xl border border-blue-100 bg-white shadow-md">
-          <div className="border-b rounded-t-xl border-blue-100 bg-linear-to-r from-sky-50 via-white to-amber-50 p-6">
-            <h2 className="flex items-center text-3xl font-bold gap-2">
-              <Mail className="heading-icon text-(--brand-blue)" aria-hidden="true" />
-              <span>{renderHighlight('Contact Our Office', 'Our Office')}</span>
-            </h2>
-            <p className="text-slate-500 mt-1 text-sm md:text-base pb-2">
-              We respond within 30 minutes during business hours. After hours, we&apos;ll contact
-              you in the next business day.
-            </p>
-          </div>
+        <div className={FORM_PANEL_CLASS}>
+          <LeadFormHeader />
 
           <div className="p-4 sm:p-6">
             {globalError && (
@@ -528,10 +516,10 @@ export default function SimpleLeadForm({
                   </label>
                 </section>
               </section>
-              <section>
+              <section className="@container">
                 <h3 className={SECTION_TITLE_BASE_CLASS}>How can we help?</h3>
                 <p className={SECTION_EYELASH}>Helps us route you faster</p>
-                <div className="mt-3 grid grid-cols-2 gap-4 md:grid-cols-4">
+                <div className={CHOICE_GRID_CLASS}>
                   {projectOptions.map((option) => {
                     const selected = form.projectType === option.value;
                     return (
@@ -547,12 +535,12 @@ export default function SimpleLeadForm({
                         )}
                         aria-pressed={selected}
                       >
-                        <ProjectOptionCardContent option={option} />
+                        <ProjectOptionCardContent option={option} selected={selected} />
                       </button>
                     );
                   })}
                   {errors.projectType && (
-                    <p className="md:col-span-2 text-sm font-medium text-red-600">
+                    <p className="col-span-full text-sm font-medium text-red-600">
                       {errors.projectType}
                     </p>
                   )}
@@ -572,7 +560,7 @@ export default function SimpleLeadForm({
 
               <section>
                 <label className="block ">
-                  <h3 className="text-xl sm:text-2xl font-semibold text-slate-700">
+                  <h3 className={SECTION_TITLE_BASE_CLASS}>
                     Anything else you’d like us to know? (optional){' '}
                   </h3>
                   <textarea
@@ -581,7 +569,7 @@ export default function SimpleLeadForm({
                     autoComplete="off"
                     value={form.notes}
                     onChange={(event) => setField('notes', event.target.value)}
-                    className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-base shadow-xs focus:border-(--brand-blue) focus:ring-2 focus:ring-(--brand-blue)/30"
+                    className={NOTES_INPUT_CLASS}
                   />
                 </label>
               </section>
@@ -599,7 +587,7 @@ export default function SimpleLeadForm({
                 actions={
                   <div className="flex w-full">
                     <button
-                      className="btn btn-brand-orange btn-lg w-full"
+                      className={FORM_SUBMIT_CLASS}
                       data-icon-affordance="right"
                       type="submit"
                       disabled={status === 'submitting'}

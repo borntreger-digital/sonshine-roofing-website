@@ -38,8 +38,8 @@ mocks['@/lib/lead-capture/contact-lead'] = {
 const { RoofAgeChoices, RoofTypeChoices } = load('components/lead-capture/lead-form/RoofChoices.tsx');
 const { getRoofTypeLabel } = load('components/lead-capture/lead-form/roof-type-options.ts');
 const ageOptions = [
-  ['0-5-years', '0-5 years'], ['5-10-years', '5-10 years'], ['10-15-years', '10-15 years'],
-  ['15-20-years', '15-20 years'], ['20-plus-years', '20+ years'], ['not-sure', 'Not sure'],
+  ['0-5-years', '0-5 yrs'], ['5-10-years', '5-10 yrs'], ['10-15-years', '10-15 yrs'],
+  ['15-20-years', '15-20 yrs'], ['20-plus-years', '20+ yrs'], ['not-sure', 'Not sure'],
 ];
 const roofOptions = [
   ['shingle', 'Shingle', 'static:dark-shingle-roof-home'],
@@ -103,7 +103,7 @@ try {
     assert.equal(img.dataset.decorative, 'true');
     assert.equal(img.dataset.crop, 'true');
     assert.equal(img.dataset.fill, 'true');
-    assert.equal(img.getAttribute('sizes'), '(min-width: 768px) 320px, 100vw');
+    assert.equal(img.getAttribute('sizes'), '(min-width: 1024px) 240px, 50vw');
   }
   assert.equal(getRoofTypeLabel(''), null);
   await mount(RoofAgeChoices, { value: '', onChange() {}, error: 'Choose an age' });
@@ -120,7 +120,7 @@ try {
       cookieReads = 0;
       submissions.length = redirects.length = successes.length = 0;
       nextResult = { ok: true };
-      await mount(Form, { ...props, ...(!simple ? { copyStyle: Boolean(roofType) } : {}) });
+      await mount(Form, props);
       assert.equal(cookieReads, simple ? 1 : 0);
       assert.equal(document.querySelector('[data-success]'), null, 'Cookie metadata does not replace the idle form');
       assert.equal(document.querySelectorAll('button[aria-pressed="true"]').length, 0);
@@ -130,11 +130,11 @@ try {
       } else {
         assert.equal(document.querySelector('h2').textContent, 'Fixture form');
         assert.equal(document.querySelector('[type="submit"]').textContent, 'Fixture request');
-        assert.equal(document.querySelector('h4'), null);
+        assert.equal([...document.querySelectorAll('h4')].some(node => node.textContent === 'Roof Repair'), false);
       }
       await fillContact();
       if (roofType) {
-        await click(choice('10-15 years'));
+        await click(choice('10-15 yrs'));
         await click(choice(roofLabel));
       }
       await submit();
@@ -144,7 +144,7 @@ try {
       assert.equal(payload.details.roofType, roofType || 'Not provided');
       assert.equal(payload.details.roofTypeLabel, roofLabel || 'Not provided');
       assert.equal(payload.details.roofAge, roofType ? '10-15-years' : 'Not provided');
-      assert.equal(payload.details.roofAgeLabel, roofType ? '10-15 years' : 'Not provided');
+      assert.equal(payload.details.roofAgeLabel, roofType ? '10-15 yrs' : 'Not provided');
       assert.equal(payload.details.notes, roofType ? `Synthetic notes\n\nRoof type: ${roofLabel}` : 'Synthetic notes');
       assert.equal(payload.source.page, simple ? '/contact-us' : '/landing/fixture');
       assert.equal(payload.source.gclid, 'synthetic-click');

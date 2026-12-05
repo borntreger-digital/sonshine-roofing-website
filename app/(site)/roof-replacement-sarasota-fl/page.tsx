@@ -162,7 +162,6 @@ export default async function Page() {
 
             <Suspense fallback={null}>
               <EvenSimplerLeadForm
-                copyStyle
                 projectType="retail"
                 page="/roof-replacement-sarasota-fl"
                 title="Free Roof Replacement Estimate"

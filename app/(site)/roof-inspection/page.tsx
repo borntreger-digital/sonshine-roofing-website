@@ -130,7 +130,6 @@ export default async function Page() {
 
             <Suspense fallback={null}>
               <EvenSimplerLeadForm
-                copyStyle
                 projectType="maintenance"
                 page="/roof-inspection"
                 title="Book a roof inspection today"

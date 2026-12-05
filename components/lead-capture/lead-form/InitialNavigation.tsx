@@ -42,10 +42,10 @@ export default function InitialNavigation({
               href={card.href}
               className={`${PROJECT_OPTION_CARD_BASE_CLASS} ${PROJECT_OPTION_CARD_UNSELECTED_CLASS}`}
             >
-              <ProjectOptionCardContent option={card} headingLevel={3} />
-              <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-(--brand-blue)">
+              <ProjectOptionCardContent option={card} headingLevel={3} variant="navigation" />
+              <span className="mt-auto inline-flex items-center gap-2 px-4 pb-4 pt-2 text-sm font-semibold text-(--brand-blue)">
                 Learn more
-                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 transition-transform motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
               </span>
             </SmartLink>
           ))}
