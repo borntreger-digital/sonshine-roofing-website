@@ -104,7 +104,7 @@
   },
   "devDependencies": {
     "@cloudflare/build-output-utils": "1.0.0-rc.4",
-    "@cloudflare/vite-plugin": "2.0.0-rc.5",
+    "@cloudflare/vite-plugin": "2.0.0-rc.8",
     "@electric-sql/pglite": "0.6.0",
     "@eslint-react/eslint-plugin": "5.30.6",
     "@eslint/js": "10.0.1",
