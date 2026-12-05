@@ -233,13 +233,21 @@ the existing fsevents/unrs-resolver denials remain. The regenerated graph has
 no other unreviewed install scripts.
 
 The December 4 audit also required four bounded security updates. The existing
-minimatch override now selects 11.0.8. Vulnerable-range overrides select
+minimatch override initially selected 11.0.8. Vulnerable-range overrides select
 cross-spawn 7.1.1, terser 5.51.3 and ws 8.23.1, retaining the reviewed Cloudflare
 versions and their output/config contracts. The full and production-only npm
 audits report no vulnerabilities in that dependency graph. They do not inspect
 separately bundled implementations. The expired Picomatch exception has not been
 extended; unrelated advisories now report their actual dependency before that
 exception's expiry is considered.
+
+A fresh pre-release audit later on December 4 reported
+[GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w),
+which affects minimatch 11.0.6 through 11.0.9. The bounded override now selects
+patched 11.0.10 for requested ranges from 9 up to 11.0.10. This also replaces
+the two nested 11.0.9 ESLint copies; the lockfile contains one 11.0.10 copy.
+The dependency remains development-only. The earlier zero-finding audit was a
+point-in-time result, not a waiver for the newly published advisory.
 
 Inspection of every JavaScript bundle in the registry-verified cf rc.5 package
 found three WebSocket implementations. The command bundle contains the upstream
