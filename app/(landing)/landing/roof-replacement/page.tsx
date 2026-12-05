@@ -102,10 +102,9 @@ export default async function RoofReplacementLandingPage() {
   return (
     <>
       <LandingHero
-        eyebrow="Residential roof replacement"
         title="Need to replace your roof? Let us help."
         highlightText="replace your roof"
-        description="A new roof is a big decision. Our expert team will help you choose the right roofing system and guide you through the entire process from the initial assessment to the final cleanup."
+        description="Replacing your home's roof is a big decision. Our expert team will help you choose the right roofing system and guide you through the entire process, from the initial assessment to the final cleanup."
         imageKey="red-tile-roof-white-home"
         ctaLabel={CTA_LABEL}
       />
@@ -126,8 +125,7 @@ export default async function RoofReplacementLandingPage() {
 
       {projectGroups.some(({ projects }) => projects.length > 0) && (
         <LandingSection 
-          eyebrow="40+ Years of Roofing Excellence" 
-          title="We take pride in our work."
+          title="See our completed roof replacements."
         >
           <p className="mb-7 max-w-2xl text-lg text-slate-600">
             Explore completed shingle, metal and tile replacements with feedback from fellow
@@ -167,7 +165,6 @@ export default async function RoofReplacementLandingPage() {
       />
 
       <LandingSection 
-        eyebrow="Straightforward & Simple" 
         title="Let us handle the details."
       >
         <div className="grid gap-6 md:grid-cols-3">
@@ -212,8 +209,7 @@ export default async function RoofReplacementLandingPage() {
       </LandingSection>
 
       <LandingSection 
-        eyebrow="Frequently Asked Questions"
-        title="Need help? We've got you covered."
+        title="Roof replacement questions, answered."
       >
         <LandingFaq items={faqs} />
       </LandingSection>

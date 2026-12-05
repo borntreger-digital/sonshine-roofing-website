@@ -11,6 +11,7 @@ import {
 
 type Props = {
   heading?: string;
+  description?: string;
   headingId?: string;
   highlightText?: string | readonly string[];
   embedded?: boolean;
@@ -19,19 +20,17 @@ type Props = {
 
 export default function InitialNavigation({
   heading = 'How Can We Help?', headingId, highlightText, embedded = false, trustPills,
+  description = 'Explore our roofing services and homeowner resources to find the right next step.',
 }: Props = {}) {
   return (
     <section aria-labelledby={headingId} className={embedded ? 'w-full' : 'w-full bg-linear-to-b from-[#eefbff] via-[#dff6ff] to-[#cef3ff] py-12'}>
       <div className={embedded ? 'mx-auto max-w-[1280px]' : 'mx-auto max-w-[1280px] px-4'}>
         <div className="mx-auto max-w-3xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-(--brand-blue)">
-            Explore Services
-          </p>
-          <h2 id={headingId} className="mt-4 text-3xl font-semibold text-slate-900 md:text-5xl">
+          <h2 id={headingId} className="text-3xl font-semibold text-slate-900 md:text-5xl">
             {renderHighlight(heading, highlightText)}
           </h2>
           <p className="mt-3 text-sm text-slate-600 md:text-base">
-            Prefer to learn more first? Start with the page that fits your situation.
+            {description}
           </p>
           {trustPills}
         </div>
@@ -43,7 +42,7 @@ export default function InitialNavigation({
               href={card.href}
               className={`${PROJECT_OPTION_CARD_BASE_CLASS} ${PROJECT_OPTION_CARD_UNSELECTED_CLASS}`}
             >
-              <ProjectOptionCardContent option={card} />
+              <ProjectOptionCardContent option={card} headingLevel={3} />
               <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-(--brand-blue)">
                 Learn more
                 <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" aria-hidden="true" />

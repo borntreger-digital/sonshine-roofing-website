@@ -99,7 +99,7 @@ export default function FilterTabs({
           const fallbackIcon = tabIcons[tab.key as keyof typeof tabIcons] ?? Layers;
           const Icon = tab.icon ?? fallbackIcon;
           const iconClass = selected
-            ? "h-3 w-3 sm:h-5 sm:w-5 md:h-6 md:w-6 text-white transition-colors flex-wrap mr-1"
+            ? "h-3 w-3 sm:h-5 sm:w-5 md:h-6 md:w-6 text-current transition-colors flex-wrap mr-1"
             : "h-3 w-3 sm:h-5 sm:w-5 md:h-6 md:w-6 text-(--brand-orange) transition-colors flex-wrap mr-1";
           return (
               <button
@@ -111,7 +111,7 @@ export default function FilterTabs({
                 onClick={() => onTabChange(tab.key)}
                 aria-label={`${tab.label} tab. ${totalMessage}. ${selectionMessage}.`}
                 className={`relative rounded-lg px-2 sm:px-3 md:px-4 py-1.5 text-sm sm:text-base md:text-lg font-display font-bold transition focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-(--brand-orange) ${selected
-                  ? "border-(--brand-orange) bg-(--brand-orange) text-white shadow-xs"
+                  ? "btn-brand-orange border-(--brand-orange) shadow-xs"
                   : "border-(--brand-orange)/40 bg-(--brand-orange)/10 text-slate-500 hover:bg-(--brand-orange)/20"
                   }`}
               >

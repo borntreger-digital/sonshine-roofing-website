@@ -27,7 +27,6 @@ export default function LandingFooter({ settings }: { settings: SiteSettings | n
               <p className="mt-5 text-[#cad8e6]">{settings?.brandSlogan ?? 'Since 1987, we’ve got you covered.'}</p>
               {settings?.licenseNumber && settings.licenseUrl ? (
                 <SmartLink href={settings.licenseUrl} target="_blank" rel="noopener noreferrer"
-                  aria-label={`View Florida roofing contractor license ${settings.licenseNumber}`}
                   className="mt-5 inline-flex items-center font-bold uppercase tracking-wide text-[#ffb45f] hover:text-white"
                   data-icon-affordance="up-right">
                   License: #{settings.licenseNumber}<ArrowUpRight className="icon-affordance ml-1 size-4" aria-hidden="true" />

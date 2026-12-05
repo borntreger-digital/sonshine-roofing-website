@@ -1,3 +1,4 @@
+import copyStyles from '@/components/marketing/Copy.module.css';
 import { staticImageUrl } from '@/lib/content/static-media';
 import Section from '@/components/layout/Section';
 import StaticImage from '@/components/media/StaticImage';
@@ -35,7 +36,7 @@ import Hero from '@/components/ui/Hero';
 import EvenSimplerLeadForm from '@/components/lead-capture/lead-form/EvenSimplerLeadForm';
 import { Suspense } from 'react';
 
-const figureStyles = 'not-prose py-8';
+const figureStyles = `${copyStyles.media} not-prose`;
 const ACCORDION_TITLE = 'text-xl';
 const SERVICE_PATH = '/roof-repair';
 const SERVICE_CONFIG = getServicePageConfig(SERVICE_PATH);
@@ -97,9 +98,9 @@ export default async function Page() {
   return (
     <>
       <Hero
+        typography="marketing"
         title="Roof Repair"
-        eyelash="Residential Roof Repair Services in Sarasota, FL and Surrounding Areas"
-        subtitle="We are committed to extending the lifespan of your current roof above all else. We perform fast, lasting roof repair for leaks, flashing, fascia and storm/wind damage."
+        subtitle="We provide residential roof repair in Sarasota, Florida, and surrounding areas, with a focus on extending the lifespan of your current roof. We perform fast, lasting repairs for leaks, flashing, fascia and storm/wind damage."
         justifyStart
         badges={[
           { icon: Rabbit, label: 'Fast Response' },
@@ -112,8 +113,7 @@ export default async function Page() {
         <div className="flex flex-wrap gap-3">
           <SmartLink
             href="#book-an-appointment"
-            className="btn-brand-blue btn-lg px-3 py-2 rounded-lg"
-            aria-label="Get Ballpark Estimate Online"
+            className="btn btn-brand-blue btn-lg focus-visible:outline-white"
             data-icon-affordance="down"
             proseGuard
           >
@@ -123,8 +123,7 @@ export default async function Page() {
           </SmartLink>
           <SmartLink
             href={settings?.phoneHref ?? '#book-an-appointment'}
-            className="btn-outline text-white btn-lg px-3 py-2 hover:bg-transparent rounded-lg phone-affordance"
-            aria-label="Call SonShine Roofing if you have questions"
+            className="btn btn-inverse btn-lg phone-affordance"
             proseGuard
           >
             <Smartphone className="h-4 w-4 mr-2 phone-affordance-icon inline" aria-hidden="true" />
@@ -134,18 +133,18 @@ export default async function Page() {
       </Hero>
       <Section>
         <div className="grid gap-4 px-2 lg:grid-cols-[minmax(0,1fr)_320px] overflow-visible items-start">
-          <div id="article-root" className="prose min-w-0 max-lg:max-w-none">
+          <div id="article-root" className={`${copyStyles.flow} prose min-w-0 max-lg:max-w-none`}>
             {/* JSON-LD: WebPage + BreadcrumbList */}
             <JsonLd data={webPageLd} />
             <JsonLd data={breadcrumbsLd} />
 
-            <h2 className="mt-0">What Does It Cost to Repair a Roof?</h2>
+            <h2 className={copyStyles.firstHeading}>What does it cost to <span className={copyStyles.highlight}>repair a roof</span>?</h2>
             <div
-              className="my-4 rounded-xl border border-[#fb9216]/30 bg-[#fb9216]/5 p-4"
+              className={copyStyles.note}
               role="note"
               aria-label="Important"
             >
-              <strong className="block font-display uppercase text-slate-800 mb-1">
+              <strong className={copyStyles.noteLabel}>
                 <CircleCheckBig className="h-4 w-4 mr-2 inline text-(--brand-blue)" />
                 Fact:
               </strong>
@@ -160,7 +159,6 @@ export default async function Page() {
               <SmartLink
                 href="https://www.cnynicheteam.com/blog/cny-neighborhood-comparison-everyday-living/"
                 title="Central New York Neighborhood Comparison"
-                aria-label="Central New York Neighborhood Comparison"
               >
                 {' '}
                 geographic location of the home
@@ -168,12 +166,12 @@ export default async function Page() {
               . Elements such as flashing, sheathing, underlayment, and gutters may also need
               attention when addressing problem areas—these should all be considered when estimating
               the true repair cost.
-              <br></br>
-              <br></br>
+            </p>
+            <p>
               <SmartLink href="/contact-us">Contact us</SmartLink> to help identify your roofing
               issues and determine repair costs accurately.
-              <br></br>
-              <br></br>
+            </p>
+            <p>
               For guidance on assessing roofing needs, see the{' '}
               <a href="https://www.hud.gov/program_offices/healthy_homes">
                 HUD inspection checklist{' '}
@@ -183,6 +181,7 @@ export default async function Page() {
 
             <Suspense fallback={null}>
               <EvenSimplerLeadForm
+                copyStyle
                 projectType="repair"
                 page="/roof-repair"
                 title="Free Roof Repair Estimate"
@@ -192,11 +191,13 @@ export default async function Page() {
 
             <h2>Common Roof Repairs</h2>
             <Accordion
-              icon={<Layers className="h-7 w-7" aria-hidden="true" />}
+              icon={<Layers className="heading-icon" aria-hidden="true" />}
+              iconWrapperClassName="text-xl"
               summary={<h3 className={ACCORDION_TITLE}>Curling Shingles</h3>}
               className="mb-4"
               radius="xl"
               proseBody={false}
+              contentClassName={copyStyles.flow}
               defaultOpen
             >
               <p>
@@ -220,8 +221,8 @@ export default async function Page() {
                 granules—a common sign that your roof is nearing the end of its effective life.
                 These granules help defend against UV rays and weather damage, so their loss
                 compromises the entire system.
-                <br></br>
-                <br></br>
+              </p>
+              <p>
                 According to the{' '}
                 <a href="https://www.epa.gov/smm/sustainable-management-construction-and-demolition-materials">
                   U.S. Environmental Protection Agency
@@ -231,12 +232,13 @@ export default async function Page() {
               </p>
             </Accordion>
             <Accordion
-              icon={<Droplets className="h-7 w-7" aria-hidden="true" />}
+              icon={<Droplets className="heading-icon" aria-hidden="true" />}
+              iconWrapperClassName="text-xl"
               summary={<h3 className={ACCORDION_TITLE}>Water Damage</h3>}
               className="mb-4"
               radius="xl"
               proseBody={false}
-              defaultOpen
+              contentClassName={copyStyles.flow}
             >
               <p>
                 Missing or failing gutters allow water and debris to accumulate along the edges of
@@ -264,12 +266,13 @@ export default async function Page() {
               </p>
             </Accordion>
             <Accordion
-              icon={<Bug className="h-7 w-7" aria-hidden="true" />}
+              icon={<Bug className="heading-icon" aria-hidden="true" />}
+              iconWrapperClassName="text-xl"
               summary={<h3 className={ACCORDION_TITLE}>Insect Damage</h3>}
               className="mb-4"
               radius="xl"
               proseBody={false}
-              defaultOpen
+              contentClassName={copyStyles.flow}
             >
               <p>
                 Cracks, rot, and holes around the soffit of a home are more than just cosmetic
@@ -300,12 +303,13 @@ export default async function Page() {
               </p>
             </Accordion>
             <Accordion
-              icon={<Hammer className="h-7 w-7" aria-hidden="true" />}
+              icon={<Hammer className="heading-icon" aria-hidden="true" />}
+              iconWrapperClassName="text-xl"
               summary={<h3 className={ACCORDION_TITLE}>Worn Out or Damaged Flashings</h3>}
               className="mb-4"
               radius="xl"
               proseBody={false}
-              defaultOpen
+              contentClassName={copyStyles.flow}
             >
               <p>
                 Flashing is one of the most common areas of concern on a roofing system. It’s
@@ -332,8 +336,8 @@ export default async function Page() {
                 are essential—they help identify vulnerable flashing areas before they fail. If
                 damage is found, our team can address it promptly through targeted roof repair or
                 complete roof replacement when necessary.
-                <br></br>
-                <br></br>
+              </p>
+              <p>
                 For more information on proper flashing installation and maintenance, visit this{' '}
                 <a href="https://www.nachi.org/roof-inspection.htm">
                   InterNACHI guide to roof flashing.
@@ -341,12 +345,13 @@ export default async function Page() {
               </p>
             </Accordion>
             <Accordion
-              icon={<PanelRight className="h-7 w-7" aria-hidden="true" />}
+              icon={<PanelRight className="heading-icon" aria-hidden="true" />}
+              iconWrapperClassName="text-xl"
               summary={<h3 className={ACCORDION_TITLE}>Rotting Fascia</h3>}
               className="mb-6"
               radius="xl"
               proseBody={false}
-              defaultOpen
+              contentClassName={copyStyles.flow}
             >
               <p>
                 Moisture is one of the most common causes of fascia damage. The fascia is the

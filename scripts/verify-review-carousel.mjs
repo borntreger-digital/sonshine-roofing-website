@@ -5,6 +5,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { JSDOM } from 'jsdom';
+import { computeAccessibleName } from 'dom-accessibility-api';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const require = createRequire(import.meta.url);
@@ -132,6 +133,8 @@ const key = async (value, options = {}) => {
   return event;
 };
 const button = label => document.querySelector(`button[aria-label="${label}"]`);
+const reviewTrigger = author => [...document.querySelectorAll('button[aria-haspopup="dialog"]')]
+  .find(node => computeAccessibleName(node).includes(author));
 
 try {
   await check('location rendering preserves all supplied records and order without network, Google claims, or nearby categories', () => {
@@ -299,7 +302,10 @@ try {
   await check('full review modal contains keyboard focus, supports navigation, and restores trigger focus/body state', async () => {
     document.body.style.overflow = 'clip';
     await mount(Slider, { reviews: [displayReview('one', { text: 'Full review '.repeat(40) }), displayReview('two')] });
-    const trigger = button('Open full review by Synthetic one');
+    const trigger = reviewTrigger('Synthetic one');
+    const name = computeAccessibleName(trigger);
+    assert.ok(name.includes('Full review '.repeat(40).slice(0, 250).trim()), 'Review name includes its displayed excerpt');
+    assert.ok(name.endsWith('Open full review'), 'Review action supplements its visible text');
     await act(async () => { trigger.focus(); });
     await click(trigger);
     const dialog = document.querySelector('[role="dialog"]');
@@ -325,7 +331,7 @@ try {
     document.body.style.position='fixed'; document.body.style.top='-120px'; document.body.style.paddingRight='7px';
     document.documentElement.dataset.scrollLock='outer'; document.documentElement.style.setProperty('--scroll-lock-offset','7px');
     await mount(Slider,{reviews:[displayReview('nested')]});
-    const trigger=button('Open full review by Synthetic nested');
+    const trigger=reviewTrigger('Synthetic nested');
     for(let n=0;n<2;n++) {
       await click(trigger);
       assert.equal(document.body.style.position,'fixed');

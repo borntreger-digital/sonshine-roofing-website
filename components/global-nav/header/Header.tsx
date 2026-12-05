@@ -191,8 +191,8 @@ export default function Header({
             className="h-[40px]"
           />
         </SmartLink>
-        <SmartLink className="align-baseline phone-affordance text-right" href={phoneHref}>
-          <div className="bg-orange-500 hover:bg-orange-400 transition-colors text-white border shadow-xs md:hidden border-white text-sm font-medium rounded-lg px-3 py-1 phone">
+        <SmartLink className="align-baseline phone-affordance text-right md:hidden" href={phoneHref}>
+          <div className="btn-brand-orange transition-colors border shadow-xs border-white text-sm font-medium rounded-lg px-3 py-1 phone">
             <Smartphone className="hidden phone-affordance-icon sm:inline h-3 w-3 mr-1" />
             {phoneDisplay}
           </div>

@@ -18,7 +18,6 @@ import type {
   FacetGroup,
   Post,
   PostCard,
-  PostLite,
   PostsFiltersInput,
   TermLite,
   ContentImage,
@@ -51,18 +50,6 @@ function toPostCard(post: NormalizedBlogPost): PostCard {
 
 function toContentImage(image: Post['featuredImage'] | null | undefined): ContentImage | null {
   return image?.url ? { url: image.url, altText: readString(image.altText) ?? '' } : null;
-}
-
-function toPostLite(post: NormalizedBlogPost): PostLite {
-  return {
-    slug: post.slug,
-    title: post.title,
-    date: post.date || null,
-    featuredImage: toContentImage(post.featuredImage),
-    categories: post.categoryTerms ?? [],
-    excerpt: post.excerpt ?? null,
-    contentPlain: stripHtml(post.contentHtml) || null,
-  };
 }
 
 function normalizeFilterSlugs(value: unknown): string[] {
@@ -158,10 +145,6 @@ export async function listPostsPaged({
   };
 }
 
-export async function listRecentPosts(limit = 12): Promise<PostCard[]> {
-  return (await listDirectusPosts()).slice(0, limit).map(toPostCard);
-}
-
 export async function listRecentPostsPoolForFilters(
   perType = CONTENT_PREVIEW_LIMIT,
   topicSlugs: string[] = ['roof-repair', 'hurricane-preparation', 'energy-efficient-roofing'],
@@ -171,10 +154,6 @@ export async function listRecentPostsPoolForFilters(
 
 export async function listRelatedPosts(options: RelatedPostOptions = {}): Promise<PostCard[]> {
   return selectRelatedPostPreviews(await listDirectusPosts(), options).map(toPostCard);
-}
-
-export async function listRecentPostsPool(limit = 36): Promise<PostLite[]> {
-  return (await listDirectusPosts()).slice(0, limit).map(toPostLite);
 }
 
 export async function listPostSlugs(limit?: number): Promise<string[]> {
@@ -219,4 +198,4 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
 export async function listBlogCategories(limit?: number): Promise<TermLite[]> {
   return deployedEditorial().topics.slice(0, limit);
 }
-export type { FacetGroup, Post, PostCard, PostLite, PostsFiltersInput, TermLite };
+export type { FacetGroup, Post, PostCard, PostsFiltersInput, TermLite };

@@ -52,6 +52,15 @@ function loader(overrides = {}) {
     if (cache.has(filename)) return cache.get(filename).exports;
     const loadedModule = { exports: {} };
     cache.set(filename, loadedModule);
+    if (filename.endsWith('.module.css')) {
+      // Keep route/form behavior real while leaving layout to compiled CSS/browser checks.
+      assert.ok(existsSync(filename), `Missing fixture stylesheet ${filename}`);
+      loadedModule.exports = {
+        __esModule: true,
+        default: new Proxy({}, { get: (_target, key) => typeof key === 'string' ? key : undefined }),
+      };
+      return loadedModule.exports;
+    }
     const code = ts.transpileModule(readFileSync(filename, 'utf8'), {
       fileName: filename,
       compilerOptions: {
@@ -189,13 +198,6 @@ const overrides = {
         value: token,
         readOnly: true,
       }),
-  },
-  '@/components/ui/button': {
-    Button: ({ children, ...props }) => {
-      delete props.variant;
-      delete props.size;
-      return React.createElement('button', props, children);
-    },
   },
 };
 const load = loader(overrides);

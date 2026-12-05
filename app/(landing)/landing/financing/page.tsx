@@ -51,10 +51,9 @@ export default function FinancingLandingPage() {
   return (
     <>
       <LandingHero
-        eyebrow="Roof Replacement Financing"
         title="Prefer monthly payments for your next roof? Let us help."
         highlightText="monthly payments"
-        description="Our team will help you understand your options. We'll discuss credit-based and lien-based financing through our preferred partners so you can decide the option that makes the most sense for you."
+        description="Explore roof replacement financing through our preferred partners. We'll discuss credit-based and lien-based financing so you can decide the option that makes the most sense for you."
         imageKey="financing-options-couple-wide"
         ctaLabel={CTA_LABEL}
       />
@@ -79,7 +78,6 @@ export default function FinancingLandingPage() {
       </LandingFormSection>
 
       <LandingSection
-        eyebrow="Understand your options"
         title="Two financing paths for your new roof"
         id="financing-options"
       >
@@ -87,8 +85,7 @@ export default function FinancingLandingPage() {
       </LandingSection>
 
       <LandingSection
-        eyebrow="How It Works"
-        title="Assessment, Application & Approval."
+        title="How roof financing works"
         className="bg-slate-50"
       >
         <ol className="grid gap-6 md:grid-cols-3">
@@ -107,7 +104,6 @@ export default function FinancingLandingPage() {
       </LandingSection>
 
       <LandingSection 
-        eyebrow="Let's Get to Work" 
         title="Your roof is our priority."
       >
         <div className="grid items-center gap-8 md:grid-cols-2">
@@ -135,8 +131,7 @@ export default function FinancingLandingPage() {
       />
 
       <LandingSection 
-        eyebrow="Frequently Asked Questions"
-        title="Need help? We've got you covered."
+        title="Roof financing questions, answered."
       >
         <LandingFaq
           items={[

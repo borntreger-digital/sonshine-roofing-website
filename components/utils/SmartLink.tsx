@@ -16,6 +16,12 @@ type NextRoutingProps = Partial<
 
 type SmartHref = string | Route | URL | UrlObject;
 
+/**
+ * Text-bearing links are named by their rendered contents. Icon-only callers must
+ * supply a meaningful aria-label, aria-labelledby, or visually hidden text.
+ * Image-only links need a functional image alternative or an explicit link name.
+ * A title or destination URL is not a substitute for an intentional link label.
+ */
 export type SmartLinkProps = Omit<AnchorProps, "href" | "children"> &
   NextRoutingProps & {
     href: SmartHref;
@@ -164,21 +170,6 @@ const SmartLink = React.forwardRef<HTMLAnchorElement, SmartLinkProps>(function S
     return href as UrlObject;
   }, [href]);
 
-  const explicitAria = anchorProps["aria-label"] as string | undefined;
-  const ariaLabel = React.useMemo(() => {
-    if (explicitAria) return explicitAria;
-    if (typeof children === "string" && children.trim().length) return undefined;
-    if (title) return title;
-    if (hrefStr) {
-      try {
-        const u = new URL(hrefStr, "http://local");
-        if (u.hostname) return u.hostname;
-        if (u.pathname && u.pathname !== "/") return u.pathname;
-      } catch {}
-    }
-    return "link";
-  }, [explicitAria, children, title, hrefStr]);
-
   const resolvedTarget = useNextLink
     ? target
     : target ?? (inferredExternal ? ((openInNewTab ?? true) ? "_blank" : undefined) : undefined);
@@ -221,7 +212,6 @@ const SmartLink = React.forwardRef<HTMLAnchorElement, SmartLinkProps>(function S
         target={target}
         {...(proseGuard ? { "data-ui-link": "" } : {})}
         {...(unstyled ? { "data-unstyled": "" } : {})}
-        {...(ariaLabel && !explicitAria ? { "aria-label": ariaLabel } : {})}
         {...(anchorProps as Record<string, unknown>)}
       >
         {children}
@@ -239,7 +229,6 @@ const SmartLink = React.forwardRef<HTMLAnchorElement, SmartLinkProps>(function S
       target={resolvedTarget}
       ref={ref}
       {...dataAttrs}
-      {...(!explicitAria && ariaLabel ? { "aria-label": ariaLabel } : {})}
     >
       {children}
       {showExternalIcon && !special && !hasDownload ? (
@@ -251,7 +240,12 @@ const SmartLink = React.forwardRef<HTMLAnchorElement, SmartLinkProps>(function S
               externalIconClassName
             )}
           />
-          <span className="sr-only">(opens in a new tab)</span>
+          {resolvedTarget === "_blank" ? (
+            <>
+              {" "}
+              <span className="sr-only">(opens in a new tab)</span>
+            </>
+          ) : null}
         </>
       ) : null}
     </a>

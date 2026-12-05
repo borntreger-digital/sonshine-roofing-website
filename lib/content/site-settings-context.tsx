@@ -18,7 +18,6 @@ export type PublicSiteSettings = {
   licenseNumber: string;
   licenseUrl: string;
   heroImage: PublicSiteAsset | null;
-  heroVideo: PublicSiteAsset | null;
 };
 
 const SiteSettingsContext = createContext<PublicSiteSettings | null>(null);

@@ -30,7 +30,6 @@ export default async function ReferralProgramTermsPage() {
             <SmartLink
               href="/homeowner-referral-program"
               className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 underline-offset-2 hover:underline"
-              aria-label="Back to the homeowner referral program page"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Back to Referral Program

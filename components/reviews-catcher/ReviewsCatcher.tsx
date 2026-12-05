@@ -1,10 +1,8 @@
 import StaticImage from "@/components/media/StaticImage";
 import SmartLink from "../utils/SmartLink";
 import { ArrowUpRight, Star } from "lucide-react";
-import React from "react";
 import { buildTellUsWhyRatingHref } from "@/lib/routes";
 import styles from "./ReviewsCatcher.module.css";
-import { Button } from "../ui/button";
 
 /**
  * ReviewsCatcher
@@ -39,23 +37,21 @@ export default function ReviewsCatcher() {
         <h2 className="mt-2 text-5xl md:mt-4 text-slate-700 md:text-8xl">
           How did we do?
         </h2>
-        <Button asChild className="mt-8" variant="ghost" size="lg">
-          <SmartLink
-            href={GOOGLE_REVIEW_URL}
-            target="_blank"
-            className="inline-flex items-center gap-2"
-          >
-            <StaticImage
-              alt="" decorative
-              src="static:google-logo"
-              width={20}
-              height={20}
-              className="object-contain w-5 h-5"
-            />
-            <span>Review Us On Google</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </SmartLink>
-        </Button>
+        <SmartLink
+          href={GOOGLE_REVIEW_URL}
+          target="_blank"
+          className="btn btn-ghost btn-lg mt-8 gap-2"
+        >
+          <StaticImage
+            alt="" decorative
+            src="static:google-logo"
+            width={20}
+            height={20}
+            className="object-contain w-5 h-5"
+          />
+          <span>Review Us On Google</span>
+          <ArrowUpRight className="w-4 h-4" />
+        </SmartLink>
         <div
           aria-hidden="true"
           className="mx-auto mt-8 h-[3px] w-36 rounded-full bg-linear-to-r from-[#fb9216] via-[#ffb347] to-[#fb9216] md:mt-8 md:h-1 md:w-96"

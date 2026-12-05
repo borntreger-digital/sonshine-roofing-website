@@ -179,13 +179,14 @@ export default function ReviewsSlider({ reviews, onReady, onError }: ReviewsSlid
             <div key={review.id} className="min-w-0 shrink-0 basis-[80%] pl-4 md:basis-1/3 lg:basis-1/4"
               role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${reviews.length}`}>
               <button type="button" onClick={event => openModal(index, event.currentTarget)}
-                aria-label={`Open full review by ${review.authorName}`} aria-haspopup="dialog"
+                aria-haspopup="dialog"
                 className="my-4 block w-full appearance-none rounded-xl border border-blue-300 bg-cyan-50 p-5 text-left shadow-md transition motion-safe:duration-300 hover:border-[#fb9216] hover:shadow-xl motion-safe:hover:-translate-y-0.5 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue">
                 <span className="flex items-start justify-between gap-3">
                   <ReviewAttribution review={review} inButton starVariant="icon" />
                   <Quote className="mt-1 h-10 w-10 flex-none text-(--brand-cyan)" aria-hidden="true" />
                 </span>
                 <span className="mt-4 block text-base text-slate-700 md:text-lg">{review.text.length > 250 ? `${review.text.slice(0, 250)}…` : review.text}</span>
+                <span className="sr-only">Open full review</span>
               </button>
             </div>
           ))}

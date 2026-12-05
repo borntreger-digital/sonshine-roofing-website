@@ -4,6 +4,7 @@ import { readBoundedJsonBody } from '@/lib/http/read-json-body';
 import { isEmailComplete } from '@/lib/lead-capture/email';
 import { isUsPhoneComplete, normalizePhoneForSubmit } from '@/lib/lead-capture/phone';
 import { isProdEnv, requireEnv, SITE_ORIGIN } from '@/lib/seo/site';
+import { VERIFICATION_FAILURE_MESSAGE } from '@/lib/lead-capture/verification';
 
 type UnknownRecord = Record<string, unknown>;
 type FieldErrors = Record<string, string[]>;
@@ -259,37 +260,43 @@ function validateLeadForwardPayload(input: unknown):
   return { ok: true, data: payload };
 }
 
-type TurnstileResponse = { success: boolean; 'error-codes'?: string[] };
-
 async function verifyTurnstile(token: string, remoteip?: string | null) {
   const secret = TURNSTILE_SECRET || process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) return { ok: false, error: 'Server misconfigured (Turnstile secret)' } as const;
+  if (!secret) return { ok: false, status: 503 } as const;
 
   const body = new URLSearchParams();
   body.append('secret', secret);
   body.append('response', token);
   if (remoteip) body.append('remoteip', remoteip);
 
-  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-    method: 'POST',
-    body,
-    headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    cache: 'no-store',
-  });
-
-  if (!res.ok) return { ok: false, error: `Turnstile verify failed (${res.status})` } as const;
-
-  let data: TurnstileResponse;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 7000);
   try {
-    data = (await res.json()) as TurnstileResponse;
-  } catch {
-    return { ok: false, error: 'Turnstile: invalid response' } as const;
-  }
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body,
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      cache: 'no-store',
+      signal: controller.signal,
+    });
+    if (!res.ok) return { ok: false, status: 503 } as const;
 
-  if (!data.success) {
-    return { ok: false, error: `Turnstile: ${data['error-codes']?.join(', ') || 'unknown'}` } as const;
+    // Keep the deadline active while consuming the body as well as the headers.
+    const data: unknown = await res.json();
+    if (!isRecord(data) || typeof data.success !== 'boolean') return { ok: false, status: 503 } as const;
+    const codes = data['error-codes'];
+    if (codes !== undefined && (!Array.isArray(codes) || codes.some((code) => typeof code !== 'string'))) {
+      return { ok: false, status: 503 } as const;
+    }
+    if (data.success && Array.isArray(codes) && codes.length) return { ok: false, status: 503 } as const;
+    if (!data.success) return { ok: false, status: 400 } as const;
+    return { ok: true } as const;
+  } catch {
+    // Never expose provider responses or forward an unverified lead on outage.
+    return { ok: false, status: 503 } as const;
+  } finally {
+    clearTimeout(timeout);
   }
-  return { ok: true } as const;
 }
 
 async function forwardToN8n(payload: LeadForwardPayloadV2) {
@@ -411,7 +418,7 @@ export async function POST(req: NextRequest) {
 
   const verify = await verifyTurnstile(parsed.data.antiSpam.cfToken, getClientIp(req));
   if (!verify.ok) {
-    return json(400, { ok: false, error: verify.error || 'Turnstile verification failed' });
+    return json(verify.status, { ok: false, code: 'verification_failed', error: VERIFICATION_FAILURE_MESSAGE });
   }
 
   const forwarded = await forwardToN8n(parsed.data);

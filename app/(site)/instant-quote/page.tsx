@@ -56,7 +56,6 @@ export default async function InstantQuotePage() {
     <>
       <Hero
         title="60-sec Roof Quote"
-        eyelash="Roof Replacement Estimates"
         subtitle="Use our 60-sec quote tool to request a roof replacement estimate with satellite measurements and quick follow-up."
         justifyStart={true}
         badges={[

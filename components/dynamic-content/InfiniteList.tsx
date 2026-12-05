@@ -6,7 +6,7 @@ import type { PageResult, ResourceKind, ResourceQuery } from "@/lib/ui/paginatio
 import type { PostCard } from "@/lib/content/content-types";
 import type { VideoItem } from "@/lib/content/video-types";
 import type { ProjectSummary } from "@/lib/content/project-types";
-import { fetchPage, setCachedPages } from "@/lib/content/resource-fetch";
+import { fetchPage } from "@/lib/content/resource-fetch";
 import { useIntersection } from "@/lib/ui/useIntersection";
 import GridLoadingState from "@/components/layout/GridLoadingState";
 import Grid from "@/components/layout/Grid";
@@ -77,9 +77,8 @@ function InfiniteListQuery<T>({
     const abortRef = useRef<AbortController | null>(null);
 
     useEffect(() => {
-        setCachedPages(kind, baseQuery, initialPages);
         return () => abortRef.current?.abort();
-    }, [kind, baseQuery, initialPages]);
+    }, []);
 
     const items = pages.flatMap((page) => page.items);
     useEffect(() => {
@@ -140,7 +139,6 @@ function InfiniteListQuery<T>({
                 if (ac.signal.aborted) return;
                 const nextPages = [...pages, next];
                 setPages(nextPages);
-                setCachedPages(kind, baseQuery, nextPages);
             })
             .catch((error: unknown) => {
                 if (error instanceof Error && error.name !== "AbortError") {

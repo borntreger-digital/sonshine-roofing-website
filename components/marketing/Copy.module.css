@@ -1,0 +1,150 @@
+/* Opt-in typography for the seven marketing pages. Direct-child selectors keep
+   forms, CMS cards, FAQs and other nested interactive modules independent. */
+.flow {
+  --copy-section-gap: 2.5rem;
+  --copy-heading-gap: 1rem;
+  --copy-subsection-gap: 2rem;
+  --copy-media-gap: 1.5rem;
+}
+
+.heading,
+.flow > h2 {
+  font-family: var(--font-candara), system-ui, sans-serif;
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink-900);
+  text-wrap: balance;
+}
+
+.subheading,
+.flow > h3 {
+  font-family: var(--font-candara), system-ui, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink-900);
+}
+
+.detailHeading,
+.flow > h4 {
+  font-family: var(--font-candara), system-ui, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink-900);
+}
+
+.body,
+.flow > :is(p, ul, ol):not(:global(.not-prose)) {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.875rem;
+  color: var(--ink-700);
+}
+
+.flow > :is(p, ul, ol):not(:global(.not-prose)) { margin-block: 0; }
+
+.flow > :is(p, ul, ol) + :is(p, ul, ol):not(:global(.not-prose)) {
+  margin-top: 1.125rem;
+}
+
+.flow > :is(ul, ol):not(:global(.not-prose)) {
+  padding-left: 1.5rem;
+}
+
+.flow > ul:not(:global(.not-prose)) { list-style: disc; }
+.flow > ol:not(:global(.not-prose)) { list-style: decimal; }
+.flow > :is(ul, ol):not(:global(.not-prose)) > li { margin: 0; padding: 0; }
+.flow > :is(ul, ol):not(:global(.not-prose)) > li + li { margin-top: .5rem; }
+
+.flow > h2 { margin: var(--copy-section-gap) 0 var(--copy-heading-gap); }
+.flow > h3 { margin: var(--copy-subsection-gap) 0 .75rem; }
+.flow > h4 { margin: 1.75rem 0 .75rem; }
+.flow > :is(h2, h3, h4):first-child,
+.flow > .firstHeading { margin-top: 0; }
+.flow > :is(h2, h3, h4) + :is(p, ul, ol) { margin-top: 0; }
+
+.flow > :is(p, ul, ol) a:not(:global(.btn)),
+.body a:not(:global(.btn)) {
+  color: var(--brand-blue);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.secondary {
+  font-size: 1rem;
+  line-height: 1.625rem;
+  color: var(--ink-700);
+}
+
+.caption {
+  font-size: .875rem;
+  line-height: 1.375rem;
+  color: var(--ink-600);
+}
+
+.lead { font-size: 1.125rem; line-height: 1.875rem; }
+.heroTitle { font-weight: 700; line-height: 1.1; text-wrap: balance; }
+.inverseHeading { color: white; }
+.heroAccent { color: var(--brand-cyan); }
+.highlight { color: var(--brand-blue); }
+
+.sectionHeading { margin: 2.5rem 0 1rem; }
+.section { margin-top: 2.5rem; }
+.media { margin-block: 1.5rem; padding-block: 0; }
+.flow > .media { margin-block: var(--copy-media-gap); }
+.flow > figure { margin-block: var(--copy-media-gap); }
+.flow > figure > figcaption { font-size: .875rem; line-height: 1.375rem; }
+.flow > .section { margin-top: var(--copy-section-gap); }
+.flow > form { margin-block: var(--copy-media-gap); }
+.beforeWidget { margin-bottom: 1.5rem; }
+.formDescription { margin-top: 1rem; }
+
+.note {
+  margin-block: 1.5rem;
+  padding: 0 0 0 1.125rem;
+  border: 0;
+  border-left: 3px solid var(--brand-blue);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.note > p { margin: 0; font-size: 1rem; line-height: 1.625rem; }
+.note > p + p { margin-top: 1.125rem; }
+.noteLabel {
+  display: block;
+  margin-bottom: .5rem;
+  font: 600 .8125rem/1.125rem var(--font-inter), system-ui, sans-serif;
+  color: var(--ink-600);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+/* About has open narrative sections; its information disclosures stay intact. */
+.aboutSection + .aboutSection { margin-top: 2.5rem; }
+.aboutSection { max-width: 65ch; }
+.unboxedSidebar { border-left: 1px solid #d9e1ee; padding-left: 1.5rem; }
+
+@media (min-width: 48rem) {
+  .flow {
+    --copy-section-gap: 4rem;
+    --copy-heading-gap: 1.25rem;
+    --copy-subsection-gap: 2.5rem;
+    --copy-media-gap: 1.75rem;
+  }
+  .heading, .flow > h2 { font-size: 2.25rem; }
+  .subheading, .flow > h3 { font-size: 1.5rem; }
+  .detailHeading, .flow > h4 { font-size: 1.25rem; }
+  .flow > h3 { margin-bottom: 1rem; }
+  .lead { font-size: 1.25rem; line-height: 2rem; }
+  .sectionHeading { margin: 4rem 0 1.25rem; }
+  .section, .aboutSection + .aboutSection { margin-top: 4rem; }
+  .media, .note { margin-block: 1.75rem; }
+  .beforeWidget { margin-bottom: 1.75rem; }
+  .formDescription { margin-top: 1.25rem; }
+}
+
+@media (max-width: 63.999rem) {
+  .unboxedSidebar { border-left: 0; border-top: 1px solid #d9e1ee; padding: 1.5rem 0 0; }
+}

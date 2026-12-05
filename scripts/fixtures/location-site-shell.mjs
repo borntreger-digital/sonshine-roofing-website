@@ -7,7 +7,7 @@ export function makeSiteShellFixture(clientSlug = 'fixture-client') {
     brand_slogan: 'Synthetic brand slogan', brand_description: 'Synthetic company description.',
     phone: '555-555-0100', email: 'fixture@example.com', site_url: 'https://example.com/',
     logo: file('logo'), logo_inverted: file('logo-inverted'), favicon: file('favicon'), default_og_image: file('social'),
-    hero_image: file('hero-image'), hero_video: file('hero-video', 'video/mp4'),
+    hero_image: file('hero-image'),
     address_street: '100 Example Street', address_city: 'Example City', address_region: 'FL', address_postal_code: '00000', address_country: 'US',
     facebook: 'https://example.com/facebook', instagram: null, youtube: null, nextdoor: null, yelp: null, pinterest: null,
     x_twitter: null, google_business_profile: null,

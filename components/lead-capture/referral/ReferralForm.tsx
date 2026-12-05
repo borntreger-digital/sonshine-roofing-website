@@ -1,10 +1,11 @@
 'use client';
 
+import copyStyles from '@/components/marketing/Copy.module.css';
+
 import { FormEvent, useState } from 'react';
 import { ArrowRight, CheckCircle2, Contact } from 'lucide-react';
 import Turnstile from '@/components/lead-capture/Turnstile';
 import { useUtmParams } from '@/components/lead-capture/useUtmParams';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import {
   CONTACT_LEAD_NOT_PROVIDED,
@@ -22,6 +23,8 @@ import {
   validateEmail,
 } from '@/lib/lead-capture/contact-lead';
 import { redirectToThankYou } from '@/lib/lead-capture/thank-you';
+import { VERIFICATION_FAILURE_MESSAGE } from '@/lib/lead-capture/verification';
+import { useVerificationRecovery } from '@/components/lead-capture/shared/useVerificationRecovery';
 
 type Status = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -115,6 +118,7 @@ export default function ReferralForm() {
   const [form, setForm] = useState<ReferralFormState>(INITIAL_FORM);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [globalError, setGlobalError] = useState<string | null>(null);
+  const onVerificationToken = useVerificationRecovery(setGlobalError, setErrors);
   const [status, setStatus] = useState<Status>('idle');
   const utmParams = useUtmParams();
 
@@ -170,8 +174,7 @@ export default function ReferralForm() {
     const honeypot = String(formData.get('company') || '');
 
     if (!cfToken) {
-      setErrors({ cfToken: 'Verification required.' });
-      setGlobalError('Please complete the verification to continue.');
+      setGlobalError(VERIFICATION_FAILURE_MESSAGE);
       setStatus('error');
       return;
     }
@@ -269,9 +272,9 @@ export default function ReferralForm() {
         <div className="border-b border-blue-100 bg-linear-to-r from-sky-50 via-white to-amber-50 p-6">
           <div className="flex items-center gap-3">
             <Contact className="h-6 w-6 text-(--brand-blue)" aria-hidden="true" />
-            <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">Submit a Referral</h2>
+            <h2 className={copyStyles.heading}>Submit a referral</h2>
           </div>
-          <p className="mt-2 text-sm leading-6 text-slate-600">
+          <p className={`${copyStyles.secondary} ${copyStyles.formDescription}`}>
             Share the homeowner details with SonShine, and we will follow up about the roof replacement project.
           </p>
         </div>
@@ -284,7 +287,7 @@ export default function ReferralForm() {
           )}
 
           <section>
-            <h3 className="text-xl font-semibold text-slate-800">Your information</h3>
+            <h3 className={copyStyles.subheading}>Your Information</h3>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               <label className="block font-medium text-slate-700">
                 First name*
@@ -347,7 +350,7 @@ export default function ReferralForm() {
           </section>
 
           <section>
-            <h3 className="text-xl font-semibold text-slate-800">Referred homeowner</h3>
+            <h3 className={copyStyles.subheading}>Referred Homeowner</h3>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               <label className="block font-medium text-slate-700">
                 First name*
@@ -396,7 +399,7 @@ export default function ReferralForm() {
           </section>
 
           <section>
-            <h3 className="text-xl font-semibold text-slate-800">Property address</h3>
+            <h3 className={copyStyles.subheading}>Property Address</h3>
             <p className="mt-1 text-sm text-slate-500">Optional, but helpful if you have it.</p>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               <label className="block font-medium text-slate-700">
@@ -484,15 +487,15 @@ export default function ReferralForm() {
           </section>
 
           <section>
-            <Turnstile className="pt-1" action="referral" />
+            <Turnstile className="pt-1" action="referral" onTokenChange={onVerificationToken} />
             {errors.cfToken && <p className="mt-2 text-sm font-medium text-red-600">{errors.cfToken}</p>}
           </section>
 
           <div className="flex justify-end">
-            <Button type="submit" size="xl" variant="brandOrange" disabled={status === 'submitting'}>
+            <button type="submit" className="btn btn-brand-orange btn-lg" disabled={status === 'submitting'}>
               {status === 'submitting' ? 'Sending...' : 'Submit Referral'}
               <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-            </Button>
+            </button>
           </div>
         </div>
       </div>

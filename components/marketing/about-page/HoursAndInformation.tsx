@@ -1,10 +1,10 @@
+import copyStyles from '@/components/marketing/Copy.module.css';
 import { listCoverageAreas } from '@/lib/content/locations';
 import SmartLink from '@/components/utils/SmartLink';
 import { Accordion } from '@/components/ui/Accordion';
 import { OFFICE_HOURS_LONG, PHONE_HOURS_LABEL } from '@/lib/contact-hours';
 import { getSiteSettings, type SiteSettingsLink } from '@/lib/content/directus-site';
 import {
-  ArrowDown,
   BadgePercent,
   Clock,
   CreditCard,
@@ -15,7 +15,7 @@ import {
   Users,
 } from 'lucide-react';
 
-const h2Styles = 'mb-8 text-center text-4xl';
+const h2Styles = `${copyStyles.heading} ${copyStyles.sectionHeading}`;
 const pillarsGrid = 'mt-4 grid grid-cols-1 gap-4 items-stretch';
 const pStyles = 'text-lg list-disc pl-5 space-y-1 marker:text-slate-400';
 const linkStyles = 'text-(--brand-blue) icon-affordance';
@@ -53,13 +53,13 @@ export async function HoursAndInformation() {
       <div id="hours-and-information">
         <h2 className={h2Styles}>
           Hours and Information
-          <ArrowDown className="h-8 w-8 inline ml-2 text-(--brand-blue)" />
         </h2>
       </div>
 
       <div className={pillarsGrid}>
         <Accordion
-          icon={<Clock className="h-5 w-5" aria-hidden="true" />}
+          icon={<Clock className="heading-icon" aria-hidden="true" />}
+          iconWrapperClassName="text-2xl"
           summary={<h3 className="text-2xl">Hours of Operation</h3>}
           radius="xl"
           proseBody={false}
@@ -79,7 +79,8 @@ export async function HoursAndInformation() {
         </Accordion>
 
         <Accordion
-          icon={<MapPin className="h-5 w-5" aria-hidden="true" />}
+          icon={<MapPin className="heading-icon" aria-hidden="true" />}
+          iconWrapperClassName="text-2xl"
           summary={<h3 className="text-2xl">Service Areas</h3>}
           radius="xl"
           proseBody={false}
@@ -89,7 +90,8 @@ export async function HoursAndInformation() {
         </Accordion>
 
         <Accordion
-          icon={<Tag className="h-5 w-5" aria-hidden="true" />}
+          icon={<Tag className="heading-icon" aria-hidden="true" />}
+          iconWrapperClassName="text-2xl"
           summary={<h3 className="text-2xl">Brands</h3>}
           radius="xl"
           proseBody={false}
@@ -99,7 +101,8 @@ export async function HoursAndInformation() {
         </Accordion>
 
         <Accordion
-          icon={<Users className="h-5 w-5" aria-hidden="true" />}
+          icon={<Users className="heading-icon" aria-hidden="true" />}
+          iconWrapperClassName="text-2xl"
           summary={<h3 className="text-2xl">Associations</h3>}
           radius="xl"
           proseBody={false}
@@ -109,7 +112,8 @@ export async function HoursAndInformation() {
         </Accordion>
 
         <Accordion
-          icon={<CreditCard className="h-5 w-5" aria-hidden="true" />}
+          icon={<CreditCard className="heading-icon" aria-hidden="true" />}
+          iconWrapperClassName="text-2xl"
           summary={<h3 className="text-2xl">Payment Types</h3>}
           radius="xl"
           proseBody={false}
@@ -119,7 +123,8 @@ export async function HoursAndInformation() {
         </Accordion>
 
         <Accordion
-          icon={<Hammer className="h-5 w-5" aria-hidden="true" />}
+          icon={<Hammer className="heading-icon" aria-hidden="true" />}
+          iconWrapperClassName="text-2xl"
           summary={<h3 className="text-2xl">Roofing Services</h3>}
           radius="xl"
           proseBody={false}
@@ -129,7 +134,8 @@ export async function HoursAndInformation() {
         </Accordion>
 
         <Accordion
-          icon={<Languages className="h-5 w-5" aria-hidden="true" />}
+          icon={<Languages className="heading-icon" aria-hidden="true" />}
+          iconWrapperClassName="text-2xl"
           summary={<h3 className="text-2xl">Languages</h3>}
           radius="xl"
           proseBody={false}
@@ -143,7 +149,8 @@ export async function HoursAndInformation() {
         </Accordion>
 
         <Accordion
-          icon={<BadgePercent className="h-5 w-5" aria-hidden="true" />}
+          icon={<BadgePercent className="heading-icon" aria-hidden="true" />}
+          iconWrapperClassName="text-2xl"
           summary={<h3 className="text-2xl">Discounts</h3>}
           radius="xl"
           proseBody={false}

@@ -76,7 +76,6 @@ export default function LiteMap({ addressQuery, brandName, googleBusinessProfile
           type="button"
           onClick={() => setActive(true)}
           className="w-full aspect-video bg-slate-100 text-slate-600 grid place-items-center"
-          aria-label="Load interactive map"
         >
           View interactive map
         </button>

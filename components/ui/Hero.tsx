@@ -1,3 +1,4 @@
+import copyStyles from '@/components/marketing/Copy.module.css';
 import { staticImage } from '@/lib/content/static-media';
 import { imageBackground } from '@/lib/content/public-image';
 import type { ComponentType, ReactNode, SVGProps } from "react";
@@ -7,11 +8,10 @@ import ReviewSummary from '@/components/reviews-widget/ReviewSummary';
 type HeroBadge = { label: string; icon?: ComponentType<SVGProps<SVGSVGElement>> };
 
 type HeroProps = {
+  typography?: "default" | "marketing";
   title: string;
   subtitle?: string;
   metadata?: ReactNode;
-  eyelash?: string;
-  eyebrow?: string;
   imageSrc?: string;
   imagePosition?: string;
   justifyStart?: boolean
@@ -30,8 +30,7 @@ const FALLBACK_IMAGE = "static:red-tile-roof-aerial-wide";
  */
 export default function Hero({
   title,
-  eyelash,
-  eyebrow,
+  typography = "default",
   subtitle,
   metadata,
   imageSrc = FALLBACK_IMAGE,
@@ -65,16 +64,13 @@ export default function Hero({
           aria-hidden="true"
         />
         <div
-          className="absolute inset-0 -z-10 bg-linear-to-b from-black/50 via-black/55 to-black/60"
+          className="absolute inset-0 -z-10 bg-linear-to-b from-black/70 via-black/75 to-black/80"
           aria-hidden="true"
         />
 
         <div className="container-edge relative z-10 py-12 sm:py-16 md:py-20 lg:py-24">
           <div className={TEXT_CONTAINER}>
-            {eyebrow ? (
-              <p className="text-sm font-bold uppercase leading-tight tracking-wide text-blue-200">{eyebrow}</p>
-            ) : null}
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-semibold text-white">
+            <h1 className={cn("text-5xl md:text-6xl lg:text-7xl font-semibold text-white", typography === "marketing" && copyStyles.heroTitle)}>
               {title}
             </h1>
             {metadata ? (
@@ -82,13 +78,11 @@ export default function Hero({
                 {metadata}
               </div>
             ) : null}
-            {eyelash ? (
-              <p className="text-sm uppercase font-bold text-blue-200 leading-tight tracking-wide">{eyelash}</p>
-            ): null}
             {subtitle ? (
               <p
                 className={cn(
                   "text-base md:text-lg leading-relaxed text-slate-200",
+                  typography === "marketing" && copyStyles.lead,
                   justifyStart ? "mx-0 text-left" : "mx-auto text-center",
                 )}
               >

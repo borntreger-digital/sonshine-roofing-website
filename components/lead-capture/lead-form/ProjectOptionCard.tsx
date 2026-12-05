@@ -9,10 +9,12 @@ export const PROJECT_OPTION_CARD_SELECTED_CLASS = 'border-(--brand-blue) bg-blue
 
 type ProjectOptionCardContentProps = {
   option: Pick<ProjectOption | LeadNavigationCard, 'label' | 'description' | 'imageSrc' | 'imageAlt' | 'eyebrow'>;
+  headingLevel?: 3 | 4;
 };
 
-export function ProjectOptionCardContent({ option }: ProjectOptionCardContentProps) {
+export function ProjectOptionCardContent({ option, headingLevel = 4 }: ProjectOptionCardContentProps) {
   const { label, description, imageSrc, eyebrow } = option;
+  const Heading = `h${headingLevel}` as 'h3' | 'h4';
   return (
     <div className="flex flex-col gap-3">
       <div className="relative aspect-7/3 w-full overflow-hidden rounded-lg bg-slate-100">
@@ -29,7 +31,7 @@ export function ProjectOptionCardContent({ option }: ProjectOptionCardContentPro
           {eyebrow}
         </p>
       ) : null}
-      <h4 className="text-xl leading-none text-slate-800 md:text-2xl">{label}</h4>
+      <Heading className="text-xl leading-none text-slate-800 md:text-2xl">{label}</Heading>
       <p className="text-xs sm:text-sm text-slate-500">{description}</p>
     </div>
   );

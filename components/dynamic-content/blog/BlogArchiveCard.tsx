@@ -67,7 +67,6 @@ export default function BlogArchiveCard({
           !summary && styles.noSummary,
         )}
         title={post.title}
-        aria-label={`Read article: ${post.title}`}
         data-blog-card={variant}
         unstyled
         proseGuard

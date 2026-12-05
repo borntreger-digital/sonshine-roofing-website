@@ -78,7 +78,6 @@ export default async function Page() {
     <>
       <Hero
         title="Contact Us"
-        eyelash="Whatever you need, we've got you covered"
         imageSrc="static:gray-roof-home-aerial"
         subtitle="Whether you want to schedule an appointment with one our expert Roofing Specialists or if you just have a few questions, we’re here to help! Give us a call or complete the form below to contact our office."
         badges={[

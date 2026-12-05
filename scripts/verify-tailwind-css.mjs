@@ -5,7 +5,7 @@ import tailwind from '@tailwindcss/postcss';
 import { twMerge } from 'tailwind-merge';
 
 const source = await readFile('app/globals.css', 'utf8');
-const result = await postcss([tailwind({ optimize: false })]).process(source + '\n@source inline("dark:bg-background bg-blue-10 bg-orange-10 font-display shadow-xs outline-hidden text-(--brand-blue) motion-reduce:translate-none");', { from: 'app/globals.css' });
+const result = await postcss([tailwind({ optimize: false })]).process(source + '\n@source inline("dark:bg-background bg-blue-10 bg-orange-10 font-display shadow-xs outline-hidden text-(--brand-blue) motion-reduce:translate-none btn btn-sm btn-md btn-lg btn-xl btn-inverse btn-press");', { from: 'app/globals.css' });
 const rules = [];
 result.root.walkRules(rule => rules.push(rule));
 function rule(selector) {
@@ -15,6 +15,39 @@ function rule(selector) {
 }
 function declaration(node, prop) { return node.nodes.find(item => item.type === 'decl' && item.prop === prop)?.value; }
 const prose = rule('.prose');
+// Standard actions can grow with their labels; focus and press feedback remain
+// available without imposing motion on users who have reduced motion enabled.
+const button = rule('.btn');
+assert.equal(declaration(button, 'white-space'), 'normal');
+assert.match(button.toString(), /&:focus-visible/);
+assert.match(button.toString(), /outline-width: 3px/);
+const reducedButton = button.nodes.find(node => node.type === 'atrule' && node.params === '(prefers-reduced-motion: reduce)');
+assert.ok(reducedButton, 'Buttons retain their reduced-motion override');
+assert.equal(declaration(reducedButton, 'transition'), 'none');
+for (const size of ['sm', 'md', 'lg', 'xl']) {
+  const sizeRule = rule(`.btn-${size}`);
+  assert.ok(declaration(sizeRule, 'min-height'), `${size} buttons have a minimum target size`);
+  assert.equal(declaration(sizeRule, 'height'), undefined, `${size} buttons must grow when labels wrap`);
+  assert.equal(declaration(sizeRule, 'border-radius'), undefined, `${size} buttons use the shared radius`);
+}
+assert.equal(declaration(rule('.btn-lg'), 'padding-inline'), 'calc(var(--spacing) * 6)', 'Large button links retain their full horizontal hit area');
+assert.equal(declaration(rule('.btn-lg'), 'padding-block'), 'calc(var(--spacing) * 2.5)', 'Large button links retain their vertical padding');
+assert.doesNotMatch(source, /@utility btn-(?:xs|hero)\s*\{/);
+assert.match(rule('.btn-inverse').toString(), /outline-color: var\(--color-white\)/);
+const pressRules = rules.filter(node => node.selector.startsWith('.btn-press'));
+let pressScales = 0;
+for (const press of pressRules) {
+  assert.doesNotMatch(press.selector, /:hover/, 'Press feedback must not add hover zoom');
+  press.walkDecls('scale', node => {
+    pressScales += 1;
+    let motionSafe = false;
+    for (let parent = node.parent; parent; parent = parent.parent) {
+      if (parent.type === 'atrule' && parent.params === '(prefers-reduced-motion: no-preference)') motionSafe = true;
+    }
+    assert.ok(motionSafe, 'Button press scaling respects reduced motion');
+  });
+}
+assert.ok(pressScales, 'Optional press feedback is generated');
 const radiusValues = [];
 result.root.walkDecls('--radius', node => radiusValues.push(node.value));
 assert.deepEqual(radiusValues, ['0.5rem'], 'Shared corner styles have one effective radius value');
@@ -41,4 +74,4 @@ rule('.bg-blue-10'); rule('.bg-orange-10');
 assert.equal(twMerge('shadow-xs shadow-lg'), 'shadow-lg');
 assert.equal(twMerge('text-(--brand-blue) text-white'), 'text-white');
 assert.equal(twMerge('motion-reduce:translate-y-1 motion-reduce:translate-y-2'), 'motion-reduce:translate-y-2');
-console.log('Verified generated v4 theme, prose, focus fallback and class merging.');
+console.log('Verified generated v4 theme, prose, button sizing/focus/motion, focus fallback and class merging.');

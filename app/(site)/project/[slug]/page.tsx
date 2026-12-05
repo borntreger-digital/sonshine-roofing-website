@@ -301,7 +301,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               <>
                 <div className="rounded-b-xl px-6 border-t border-blue-200 overflow-hidden bg-blue-50">
                   <h4 className="mt-4 mb-2 text-xl text-slate-600">
-                    <List className="text-(--brand-blue) mr-2 inline h-4 w-4" />
+                    <List className="heading-icon text-(--brand-blue) mr-2 inline" aria-hidden="true" />
                     Products Used
                   </h4>
                   <ul className="pl-5 list-disc mb-6">

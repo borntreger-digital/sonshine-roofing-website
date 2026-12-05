@@ -74,10 +74,9 @@ export default function RoofRepairLandingPage() {
   return (
     <>
       <LandingHero
-        eyebrow="Residential roof repair"
-        title="Start with a clear, free estimate."
-        highlightText="free estimate"
-        description="We will thoroughly assess your roof, explain your options, and help you decide next steps."
+        title="Get a clear, free roof repair estimate."
+        highlightText="free roof repair estimate"
+        description="We'll assess your home's roof, explain your options, and help you decide the next step."
         imageKey="skylight-shingle-repair"
         ctaLabel={CTA_LABEL}
       />
@@ -97,11 +96,10 @@ export default function RoofRepairLandingPage() {
       </LandingFormSection>
 
       <LandingSection
-        eyebrow="Let's Fix The Root Cause"
         title="Issue with your roof? Let us help."
       >
         <p className="max-w-3xl text-lg leading-8 text-slate-700">
-          We assess the affected area, explain what we find, and recommend the next step. 
+          We look for the cause of your roof problem, explain what we find, and recommend the next step.
           When a repair is appropriate, we handle the details so you can rest easy.
         </p>
         <div className="mt-8 grid gap-6 sm:grid-cols-1 lg:grid-cols-3">
@@ -141,7 +139,7 @@ export default function RoofRepairLandingPage() {
         subtitle="Hear how homeowners describe their roof repair experience."
       />
 
-      <LandingSection eyebrow="What happens next" title="From your first call to a repair decision.">
+      <LandingSection title="From your first call to a repair decision.">
         <ol className="grid gap-5 md:grid-cols-3">
           {[
             {
@@ -174,8 +172,7 @@ export default function RoofRepairLandingPage() {
       </LandingSection>
 
       <LandingSection 
-        eyebrow="Frequently Asked Questions"
-        title="Need help? We've got you covered."
+        title="Roof repair questions, answered."
       >
         <LandingFaq items={REPAIR_QUESTIONS} />
       </LandingSection>

@@ -136,7 +136,6 @@ export default async function SpecialOfferPage({ params }: { params: Promise<{ s
 
       <Hero
         title={offer.title}
-        eyebrow={offer.eyebrow}
         subtitle={offer.introduction}
         metadata={
           offer.discount ? (
@@ -164,8 +163,7 @@ export default async function SpecialOfferPage({ params }: { params: Promise<{ s
           ) : null}
           <SmartLink
             href={settings?.phoneHref ?? '#claim-offer'}
-            className="btn-outline phone-affordance btn-lg rounded-lg px-3 py-2 text-white hover:bg-transparent"
-            aria-label="Call SonShine Roofing"
+            className="btn btn-inverse btn-lg phone-affordance"
             proseGuard
           >
             <Smartphone className="phone-affordance-icon mr-2 inline h-4 w-4" aria-hidden="true" />

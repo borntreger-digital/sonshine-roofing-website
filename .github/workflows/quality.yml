@@ -50,6 +50,18 @@ jobs:
         run: npm run verify:lint-contract
       - name: Verify Tailwind utilities
         run: npm run verify:tailwind-utilities && npm run verify:tailwind-css
+      - name: Verify font coverage and assets
+        run: npm run verify:fonts
+      - name: Verify form lifecycle and extracted controls
+        run: npm run verify:turnstile-lifecycle && npm run verify:roof-choices && npm run verify:latest-filters
+      - name: Verify first-interaction contact form verification
+        run: npm run verify:form-verification
+      - name: Verify provider failures and verification deadlines
+        run: npm run verify:verification-provider
+      - name: Verify page presentation and disclosures
+        run: npm run verify:page-presentation
+      - name: Verify Workers output format and freshness
+        run: npm run verify:workers-build-output
       - name: Verify React hydration and restored browser state
         run: npm run verify:react-readiness
       - name: Verify resource page interactions
@@ -80,6 +92,8 @@ jobs:
         run: npm run verify:static-media
       - name: Verify location tooling and page contracts
         run: npm run verify:locations
+      - name: Verify accessible link names
+        run: npm run verify:link-names
       - name: Verify shared review carousel
         run: npm run verify:review-carousel
       - name: Verify all dynamic route contracts

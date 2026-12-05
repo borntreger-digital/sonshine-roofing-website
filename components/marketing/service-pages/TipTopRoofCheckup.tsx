@@ -1,5 +1,7 @@
 'use client';
 
+import copyStyles from '@/components/marketing/Copy.module.css';
+
 import { useMemo, useState } from 'react';
 import clsx from 'clsx';
 import { Accordion } from '@/components/ui/Accordion';
@@ -146,27 +148,24 @@ export default function TipTopRoofCheckup({ className, origin }: TipTopRoofCheck
 
     return (
         <div className={clsx(className)}>
-            <header id="tip-top-roof-checkup">
-                <h2 className="mt-4 text-3xl md:text-4xl text-slate-700 font-semibold">What is a <span className="text-(--brand-blue)">Tip Top Roof Check‑up</span>?</h2>
+            <header id="tip-top-roof-checkup" className={copyStyles.flow}>
+                <h2 className={copyStyles.firstHeading}>What is a <span className="text-(--brand-blue)">Tip Top Roof Check‑up</span>?</h2>
                 <p className="text-slate-600">
                     The <strong>Tip Top Roof Check-up</strong> is our 18‑point roof inspection that helps catch small issues before they become big problems.
                 </p>
             </header>
-            <div id="how-it-works" className="my-6 max-w-3xl rounded-xl border border-blue-200 bg-blue-50 px-4 shadow-xs">
-                <h3 className="mt-4 text-xl md:text-2xl">
-                    <InfoIcon className="inline h-5 md:h-6 w-5 md:w-6 mr-2 align-middle text-(--brand-blue)" />
-                    <span>How it Works</span>
+            <div id="how-it-works" className={`${copyStyles.flow} ${copyStyles.section}`}>
+                <h3 className={copyStyles.firstHeading}>
+                    <InfoIcon className="heading-icon inline mr-2 text-(--brand-blue)" aria-hidden="true" />
+                    <span>How It Works</span>
                 </h3>
-                <p className="text-base md:text-lg text-slate-700">
-                    1. You schedule a roof inspection <SmartLink href="#book-an-appointment">online</SmartLink> or by <SmartLink href="/contact-us">contacting our office</SmartLink>.
-                    <br /><br />
-                    2. We reach out to the provided phone/email to confirm date/time.
-                    <br /><br />
-                    3. A Certified Roofing Specialist performs the roof inspection on the agreed-upon date and time.
-                    <br /><br />
-                    4. You receive a written summary of findings, photos where helpful, and a clear plan to
-                    extend the life of your roof.
-                </p>
+                <ol>
+                  <li>You schedule a roof inspection <SmartLink href="#book-an-appointment">online</SmartLink> or by <SmartLink href="/contact-us">contacting our office</SmartLink>.</li>
+                  <li>We reach out to the provided phone/email to confirm date/time.</li>
+                  <li>A Certified Roofing Specialist performs the roof inspection on the agreed-upon date and time.</li>
+                  <li>You receive a written summary of findings, photos where helpful, and a clear plan to
+                    extend the life of your roof.</li>
+                </ol>
             </div>
 
             <div className="bg-slate-200 h-px my-6" />
@@ -198,7 +197,7 @@ export default function TipTopRoofCheckup({ className, origin }: TipTopRoofCheck
                             className={clsx(
                                 'inline-flex items-center gap-2 text-base px-3 py-1 md:px-4 md:py-2 transition',
                                 active
-                                    ? 'bg-(--brand-orange) font-sans font-semibold text-white border-transparent'
+                                    ? 'btn-brand-orange font-sans font-semibold border-transparent'
                                     : 'bg-white font-sans text-slate-700 border-blue-200 hover:bg-slate-50'
                             )}
                             data-active={active}

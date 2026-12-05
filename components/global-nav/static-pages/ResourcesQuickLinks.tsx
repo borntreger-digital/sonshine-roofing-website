@@ -7,35 +7,30 @@ const LINKS: QuickLinkItem[] = [
     href: "/project",
     label: "Project Gallery",
     description: "Browse real installations and customer transformations across Sarasota.",
-    aria: "Project Gallery",
     Icon: ImageIcon,
   },
   {
     href: "/video-library",
     label: "Video Library",
     description: "Watch quick explainers and behind-the-scenes footage from our team.",
-    aria: "Video Library",
     Icon: PlayCircle,
   },
   {
     href: "/blog",
     label: "Blog",
     description: "Stay current with expert roofing tips, trends, and neighborhood news.",
-    aria: "Blog",
     Icon: Newspaper,
   },
   {
     href: "/roofing-glossary",
     label: "Roofing Glossary",
     description: "Get plain-language definitions for the roofing terms that matter most.",
-    aria: "Roofing Glossary",
     Icon: BookOpen,
   },
   {
     href: "/faq",
     label: "FAQ",
     description: "Find answers to the questions Sarasota homeowners ask most often.",
-    aria: "FAQ",
     Icon: HelpCircle,
   },
 ];
@@ -51,12 +46,14 @@ const PALETTE: QuickLinksPalette = {
 };
 
 export type ResourcesQuickLinksProps = {
+  unboxed?: boolean;
   activePath?: string;
 };
 
-export default function ResourcesQuickLinks({ activePath = "/" }: ResourcesQuickLinksProps) {
+export default function ResourcesQuickLinks({ activePath = "/", unboxed = false }: ResourcesQuickLinksProps) {
   return (
     <QuickLinksPanel
+      unboxed={unboxed}
       title="See Our Work"
       titleIcon={Eye}
       links={LINKS}

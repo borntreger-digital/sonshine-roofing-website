@@ -6,8 +6,6 @@ import {
   Hammer,
   HandCoins,
   MessageCircle,
-  Smartphone,
-  Send,
   ShieldCheck,
   Sparkles,
   Star,
@@ -16,7 +14,7 @@ import {
   UserRoundSearch,
   Wrench,
 } from 'lucide-react';
-import type { SuccessMeta, PreferredContactValue } from '@/lib/lead-capture/contact-lead';
+import type { SuccessMeta } from '@/lib/lead-capture/contact-lead';
 import { parseLeadSuccessCookie } from '@/lib/lead-capture/contact-lead';
 
 export type JourneyKey = 'repair' | 'retail' | 'maintenance' | 'something-else';
@@ -397,18 +395,6 @@ const UNIVERSAL_RESOURCES: ResourceLink[] = [
     icon: UserRoundSearch,
   },
 ];
-
-export const CONTACT_PREF_OPTIONS: ReadonlyArray<{ value: PreferredContactValue; label: string; icon: LucideIcon }> = [
-  { value: 'phone-call', label: 'Phone call', icon: Smartphone },
-  { value: 'email', label: 'Email', icon: Send },
-] as const;
-
-export const BEST_TIME_OPTIONS = [
-  { value: 'morning', label: 'Morning (7–10am)' },
-  { value: 'midday', label: 'Midday (10am–1pm)' },
-  { value: 'afternoon', label: 'Afternoon (1–4pm)' },
-  { value: 'no-preference', label: 'No preference' },
-] as const;
 
 export function isJourneyKey(value: string | null | undefined): value is JourneyKey {
   if (!value) return false;

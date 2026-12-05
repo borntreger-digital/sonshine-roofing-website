@@ -1,3 +1,4 @@
+import copyStyles from '@/components/marketing/Copy.module.css';
 import { Accordion } from "@/components/ui/Accordion";
 import { Hammer, House, ArrowLeftRight } from "lucide-react";
 
@@ -9,6 +10,7 @@ const accordionDefaults = {
     tone: "soft" as const,
     size: "sm" as const,
     proseBody: false,
+    contentClassName: copyStyles.flow,
     summaryClassName: "text-[1rem]",
 };
 
@@ -82,8 +84,8 @@ const decisionSections = [
 export default async function RepairVsReplace() {
     return (
         <>
-            <h2 id="repair-vs-replace" className="scroll-mt-28 text-center">
-                <ArrowLeftRight className="h-6 w-6 mr-2 inline text-(--brand-blue)" />
+            <h2 id="repair-vs-replace" className={`${copyStyles.heading} ${copyStyles.sectionHeading} scroll-mt-28`}>
+                <ArrowLeftRight className="heading-icon mr-2 inline text-(--brand-blue)" aria-hidden="true" />
                 Repair vs. Replace
             </h2>
             <div className="grid md:grid-cols-2 gap-4">

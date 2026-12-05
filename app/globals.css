@@ -1,4 +1,5 @@
 @import 'tailwindcss' source(none);
+@import './fonts.css';
 
 @config '../tailwind.config.ts';
 
@@ -107,6 +108,14 @@
 /* ---------------------------------------
    Icon affordance helpers
 ----------------------------------------*/
+
+/* Decorative heading icons follow the text size at every breakpoint. */
+@utility heading-icon {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  vertical-align: -0.125em;
+}
 
 @utility icon-affordance {
   --icon-affordance-shift: 0.125rem;
@@ -227,39 +236,30 @@
 }
 
 @utility btn {
-  /* Base button reset */
+  /* Standard actions: put btn + one appearance + one size on the button/link.
+     Responsive sizes and local layout utilities can override those defaults. */
   @apply inline-flex items-center justify-center
-           rounded-lg font-semibold
-           transition duration-300 ease-in-out
-           focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-0
+           rounded-lg border border-transparent font-semibold leading-[1.4] text-center no-underline whitespace-normal
+           transition-colors duration-180 ease-in-out
+           focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-(--brand-blue)
            disabled:pointer-events-none disabled:opacity-50;
 
-  /* Ensure anchors inside buttons inherit the button text color and remove underline */
-  & a {
-    color: inherit;
-    text-decoration: none;
-  }
-  & a:hover {
-    color: inherit;
-    text-decoration: none;
-  }
-  & a:focus {
-    color: inherit;
-    text-decoration: none;
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 
 @utility btn-brand-blue {
   /* Variants */
-  @apply bg-(--brand-blue)   text-white hover:opacity-95 focus-visible:ring-(--brand-blue);
+  @apply bg-(--brand-blue) text-white hover:bg-[#003dbf];
 }
 
 @utility btn-brand-orange {
-  @apply bg-(--brand-orange) text-white hover:opacity-95 focus-visible:ring-(--brand-orange);
+  @apply bg-(--brand-orange) text-(--brand-orange-foreground) hover:bg-(--brand-orange-hover) focus-visible:ring-(--brand-orange);
 }
 
 @utility btn-secondary {
-  @apply bg-white text-slate-700 border border-slate-100 hover:bg-slate-50 focus-visible:ring-slate-200;
+  @apply bg-white text-slate-700 border border-slate-100 hover:bg-slate-50;
 }
 
 @utility btn-outline {
@@ -270,34 +270,35 @@
   @apply bg-transparent text-slate-900 hover:bg-slate-100;
 }
 
-@utility btn-hero {
-  /* Sizes */
-  @apply h-16 rounded-xl px-8 text-3xl;
+@utility btn-inverse {
+  @apply bg-transparent text-white border border-white/60 hover:bg-white/12 focus-visible:outline-white;
 }
 
 @utility btn-xl {
-  @apply h-14 rounded-xl px-6 text-2xl;
+  /* Minimum heights allow long labels to wrap without overflowing. */
+  @apply min-h-14 px-7 py-3 text-xl;
 }
 
 @utility btn-lg {
-  @apply h-11 rounded-lg px-6 text-lg;
+  @apply min-h-12 px-6 py-2.5 text-lg;
 }
 
 @utility btn-md {
-  @apply h-10 rounded-lg px-4 text-base;
+  @apply min-h-11 px-4 py-2 text-base;
 }
 
 @utility btn-sm {
-  @apply h-9 rounded-md px-3 text-sm;
-}
-
-@utility btn-xs {
-  @apply h-7 rounded-md px-2 text-xs;
+  @apply min-h-9 px-3 py-1.5 text-sm;
 }
 
 @utility btn-press {
-  /* Motion */
-  @apply transition-transform motion-safe:hover:scale-[1.03] active:scale-[0.98];
+  /* Press feedback is optional; no hover zoom or reduced-motion transform. */
+  @media (prefers-reduced-motion: no-preference) {
+    transition-property: color, background-color, border-color, opacity, scale;
+    &:active {
+      scale: 0.98;
+    }
+  }
 }
 
 @utility accordion-motion {
@@ -330,6 +331,8 @@
     --brand-blue:  #0045d7; /* primary */
     --brand-cyan:  #00e3fe; /* gradient partner */
     --brand-orange: #fb9216; /* accent/CTA */
+    --brand-orange-foreground: #071b2b; /* footer blue */
+    --brand-orange-hover: #ffb45f;
     --link-hover: #01024a; /* prose link hover */
 
     /* Neutrals */

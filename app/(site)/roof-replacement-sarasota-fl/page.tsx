@@ -1,3 +1,4 @@
+import copyStyles from '@/components/marketing/Copy.module.css';
 import Section from '@/components/layout/Section';
 import ServicesAside from '@/components/global-nav/static-pages/ServicesAside';
 import StaticImage from '@/components/media/StaticImage';
@@ -35,7 +36,7 @@ import EvenSimplerLeadForm from '@/components/lead-capture/lead-form/EvenSimpler
 import { Suspense } from 'react';
 import { getPersonProfileImage } from '@/lib/content/persons';
 
-const figureStyles = 'not-prose py-8';
+const figureStyles = `${copyStyles.media} not-prose`;
 const liStyles = 'relative pl-4';
 const stepperStyles = 'absolute left-[-5px] top-2 h-2 w-2 rounded-full bg-[#0045d7]';
 
@@ -119,9 +120,9 @@ export default async function Page() {
   return (
     <>
       <Hero
+        typography="marketing"
         title="Roof Replacement"
-        subtitle="For over 39 years, we've been Sarasota's premier roofing company providing long‑lasting shingle, tile, flat and metal roof replacements with robust workmanship warranties, flexible financing, and a team you can trust. Schedule an appointment with a Roofing Specialist today to learn more."
-        eyelash="Residential Roof Replacement Services in Sarasota, FL and surrounding areas"
+        subtitle="For over 39 years, we've provided residential roof replacement in Sarasota, Florida, and surrounding areas, with long‑lasting shingle, tile, flat and metal roofs, robust workmanship warranties, flexible financing, and a team you can trust. Schedule an appointment with a Roofing Specialist today to learn more."
         badges={[
           { icon: CheckCircle, label: 'GAF Master Elite Contractor' },
           { icon: Ban, label: 'No Subcontractors' },
@@ -134,8 +135,7 @@ export default async function Page() {
         <div className="flex flex-wrap gap-3">
           <SmartLink
             href="#book-an-appointment"
-            className="btn-brand-blue btn-lg px-3 py-2 rounded-lg"
-            aria-label="Get Ballpark Estimate Online"
+            className="btn btn-brand-blue btn-lg focus-visible:outline-white"
             data-icon-affordance="down"
             proseGuard
           >
@@ -145,8 +145,7 @@ export default async function Page() {
           </SmartLink>
           <SmartLink
             href={settings?.phoneHref ?? '#book-an-appointment'}
-            className="btn-outline text-white btn-lg px-3 py-2 hover:bg-transparent rounded-lg phone-affordance"
-            aria-label="Call SonShine Roofing if you have questions"
+            className="btn btn-inverse btn-lg phone-affordance"
             proseGuard
           >
             <Smartphone className="h-4 w-4 mr-2 phone-affordance-icon inline" aria-hidden="true" />
@@ -156,18 +155,18 @@ export default async function Page() {
       </Hero>
       <Section>
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] overflow-visible items-start px-2">
-          <div id="article-root" className="prose min-w-0 max-lg:max-w-none">
+          <div id="article-root" className={`${copyStyles.flow} prose min-w-0 max-lg:max-w-none`}>
             {/* JSON-LD: WebPage + BreadcrumbList + HowTo */}
             <JsonLd data={webPageLd} />
             <JsonLd data={breadcrumbsLd} />
             <JsonLd data={howToLd} />
-            <h2 className="mt-0">How do you know if you need new roof installation?</h2>
+            <h2 className={copyStyles.firstHeading}>How do you know if you need <span className={copyStyles.highlight}>new roof installation</span>?</h2>
             <p>
               The thought of replacing your roof may feel overwhelming, but we’re here to help. Our
               Roofing Specialists and Production Team will walk you through the process, answer your
               questions, and be available to you even after your new roof is completed.
-              <br />
-              <br />
+            </p>
+            <p>
               Workmanship warranties are available on all of our roof replacements. SonShine offers
               coverage ranging from 6 to 25 years, depending on the materials you choose when
               building your new roof.
@@ -175,6 +174,7 @@ export default async function Page() {
 
             <Suspense fallback={null}>
               <EvenSimplerLeadForm
+                copyStyle
                 projectType="retail"
                 page="/roof-replacement-sarasota-fl"
                 title="Free Roof Replacement Estimate"
@@ -182,13 +182,15 @@ export default async function Page() {
               />
             </Suspense>
 
-            <h2>What Should You Know Before Getting a Roof Replacement?</h2>
+            <h2>What should you know before getting a roof replacement?</h2>
             <Accordion
-              icon={<ShieldCheck className="h-7 w-7" aria-hidden="true" />}
-              summary={<h3 className="text-xl text-slate-800">Know Your Contractor</h3>}
+              icon={<ShieldCheck className="heading-icon" aria-hidden="true" />}
+              iconWrapperClassName="text-xl"
+              summary={<h3 className="text-xl text-slate-800">Know your contractor</h3>}
               className="mb-4"
               radius="xl"
               proseBody={false}
+              contentClassName={copyStyles.flow}
               open
             >
               <p>
@@ -230,19 +232,21 @@ export default async function Page() {
             </Accordion>
 
             <Accordion
-              icon={<Layers className="h-7 w-7" aria-hidden="true" />}
-              summary={<h3 className="text-xl text-slate-800">Know What Materials You Need</h3>}
+              icon={<Layers className="heading-icon" aria-hidden="true" />}
+              iconWrapperClassName="text-xl"
+              summary={<h3 className="text-xl text-slate-800">Know what materials you need</h3>}
               className="mb-4"
               radius="xl"
               proseBody={false}
+              contentClassName={copyStyles.flow}
             >
               <p>
                 There are many roofing material options available to choose from, and we’re here to
                 help you determine what’s best for your home. As with any roof replacement or home
                 improvement project, material selection plays a key role in the lifespan and
                 performance of your roof.
-                <br />
-                <br />
+              </p>
+              <p>
                 Elements like the type of nails used, quality of the underlayment, and balanced,
                 efficient attic ventilation all contribute to a successful roof system. At SonShine
                 Roofing, we take the time to walk you through every material option and answer your
@@ -269,31 +273,31 @@ export default async function Page() {
             </Accordion>
 
             <Accordion
-              icon={<BadgeCheck className="h-7 w-7" aria-hidden="true" />}
+              icon={<BadgeCheck className="heading-icon" aria-hidden="true" />}
+              iconWrapperClassName="text-xl"
               summary={
                 <h3 className="text-xl text-slate-800">
-                  Know What Warranties Come with Your New Roof
+                  Know what warranties come with your new roof
                 </h3>
               }
               className="mb-4"
               radius="xl"
               proseBody={false}
+              contentClassName={copyStyles.flow}
             >
               <p>
                 There are usually two types of warranty that come with your new roof: workmanship
                 and manufacturer.
-                <br />
-                <br />
               </p>
 
               <h4>Workmanship Warranty</h4>
               {/* Inline callout (#6) */}
               <div
-                className="my-4 rounded-xl border border-[#fb9216]/30 bg-[#fb9216]/5 p-4"
+                className={copyStyles.note}
                 role="note"
                 aria-label="Important"
               >
-                <strong className="uppercase block font-display text-[1rem] text-slate-800 mb-1">
+                <strong className={copyStyles.noteLabel}>
                   <CircleCheckBig className="h-4 w-4 mr-2 text-(--brand-blue) inline" />
                   Fact:
                 </strong>
@@ -306,12 +310,10 @@ export default async function Page() {
                 This is why it is important to seek out roofers who stand behind their work with
                 extended workmanship warranties and have a long-standing reputation. This ensures
                 that you won’t be on the hook for costly repairs that are not your fault.
-                <br />
-                <br />
+              </p>
+              <p>
                 Depending on your roof and warranty package, you can enjoy up to 30 years of
                 workmanship coverage with SonShine Roofing.
-                <br />
-                <br />
               </p>
 
               <h4>Manufacturer Warranty</h4>
@@ -320,20 +322,18 @@ export default async function Page() {
                 protect against product defects. That being said, such defects are incredibly rare
                 with reputable vendors such as GAF, Eagle Tile, Westlake Royal Roofing, Polyglass
                 USA, Crown Tile, and Sunshine Metal Supply.
-                <br />
-                <br />
+              </p>
+              <p>
                 These warranties typically last for decades, some even up to 50 years on more
                 durable materials such as metal or tile.
-                <br />
-                <br />
               </p>
 
               <h4>Important Note</h4>
               <p>
                 As with any contract, always read the fine print before you sign. Be aware that
                 warranties typically do not cover anything considered beyond “normal wear and tear.”
-                <br />
-                <br />
+              </p>
+              <p>
                 For example, if a tree falls on your roof during a hurricane, that is neither the
                 manufacturer’s nor the roofer’s fault. Ideally this sort of event would be covered
                 by your insurance company.
@@ -341,13 +341,15 @@ export default async function Page() {
             </Accordion>
 
             <Accordion
-              icon={<Wrench className="h-7 w-7" aria-hidden="true" />}
+              icon={<Wrench className="heading-icon" aria-hidden="true" />}
+              iconWrapperClassName="text-xl"
               summary={
-                <h3 className="text-xl text-slate-800">Know the Importance of Roof Maintenance</h3>
+                <h3 className="text-xl text-slate-800">Know the importance of roof maintenance</h3>
               }
               className="mb-4"
               radius="xl"
               proseBody={false}
+              contentClassName={copyStyles.flow}
             >
               <p>
                 A roof replacement is a major investment—but that doesn’t mean your new roof is “set
@@ -375,8 +377,8 @@ export default async function Page() {
                 good news? These are all preventable with the right maintenance plan. We recommend
                 annual inspections and seasonal touch-ups to keep your roof performing like it
                 should.
-                <br />
-                <br />
+              </p>
+              <p>
                 Proper maintenance not only extends the life of your roof but also preserves your
                 warranty, safeguards your home’s structure, and helps you avoid the stress of
                 emergency repairs. Whether your roof is brand new or pushing its limits, we’re here
@@ -385,11 +387,11 @@ export default async function Page() {
 
               {/* Inline callout (#6) */}
               <div
-                className="my-4 rounded-xl border border-[#fb9216]/30 bg-[#fb9216]/5 p-4"
+                className={copyStyles.note}
                 role="note"
                 aria-label="Pro tip"
               >
-                <strong className="uppercase text-[1rem] font-display block text-slate-800 mb-1">
+                <strong className={copyStyles.noteLabel}>
                   <Lightbulb className="text-(--brand-orange) h-4 w-4 mr-2 inline" />
                   Pro Tip:
                 </strong>
@@ -401,10 +403,12 @@ export default async function Page() {
             </Accordion>
 
             <Accordion
-              icon={<ListChecks className="h-7 w-7" aria-hidden="true" />}
-              summary={<h3 className="text-xl text-slate-800">Know What to Expect</h3>}
+              icon={<ListChecks className="heading-icon" aria-hidden="true" />}
+              iconWrapperClassName="text-xl"
+              summary={<h3 className="text-xl text-slate-800">Know what to expect</h3>}
               radius="xl"
               proseBody={false}
+              contentClassName={copyStyles.flow}
             >
               {/* Stepper timeline (#4) */}
               <ol className="my-4 not-prose border-blue-100 pl-6 space-y-4">

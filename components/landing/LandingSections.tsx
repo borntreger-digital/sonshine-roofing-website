@@ -20,14 +20,14 @@ type HighlightText = string | readonly string[];
 export async function LandingHero({
   eyebrow, title, highlightText, description, imageKey, ctaLabel,
 }: {
-  eyebrow: string; title: string; highlightText?: HighlightText; description: string; imageKey: string; ctaLabel: string;
+  eyebrow?: string; title: string; highlightText?: HighlightText; description: string; imageKey: string; ctaLabel: string;
 }) {
   const settings = await getSiteSettings();
   return (
     <section className="overflow-hidden border-b border-blue-100 bg-linear-to-br from-sky-50 via-white to-cyan-50">
       <div className={cn(container, 'grid items-center gap-6 py-8 md:grid-cols-2 md:gap-10 md:py-10')}>
         <div>
-          <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-(--brand-blue)">{eyebrow}</p>
+          {eyebrow ? <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-(--brand-blue)">{eyebrow}</p> : null}
           <h1 className="text-4xl leading-tight tracking-tight text-slate-900 md:text-5xl lg:text-5xl">{renderHighlight(title, highlightText)}</h1>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 md:text-lg">{description}</p>
           <ReviewSummary className="mt-4" />
@@ -149,7 +149,7 @@ export function LandingReviews({ reviews, title = 'From homeowners who chose Son
 }) {
   if (!reviews.length) return null;
   return (
-    <LandingSection eyebrow="Homeowner Testimonials" title={title} highlightText={highlightText} subtitle={subtitle} className="bg-slate-50">
+    <LandingSection title={title} highlightText={highlightText} subtitle={subtitle} className="bg-slate-50">
       <ReviewsCarouselView reviews={reviews.map((review) => ({
         id: `landing-${review.author_name}-${review.time ?? 'undated'}`,
         authorName: review.author_name,

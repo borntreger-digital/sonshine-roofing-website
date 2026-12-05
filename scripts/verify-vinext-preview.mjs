@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { readWorkersBuildOutput } from './lib/workers-build-output.mjs';
 import sharp from 'sharp';
 
 // Only the deliberately isolated Worker may receive these synthetic requests.
-const config = JSON.parse(readFileSync('.cloudflare/output/v0/workers/default/worker.config.json', 'utf8'));
+const { config } = await readWorkersBuildOutput();
 const origin = config.env.SONSHINE_PREVIEW_ORIGIN?.value;
 assert.equal(config.name, 'sonshine-roofing-vinext-proof');
 assert.equal(origin, 'https://sonshine-roofing-vinext-proof.borntregerdigital.workers.dev');

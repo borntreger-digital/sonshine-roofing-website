@@ -223,7 +223,7 @@ export default function ResourceArchiveClient<Item>({
       >
         <h2 className="text-2xl">
           <Search
-            className="mr-2 inline h-5 w-5 align-text-top text-(--brand-blue)"
+            className="heading-icon mr-2 inline text-(--brand-blue)"
             aria-hidden="true"
           />
           Search {labels.itemPlural}
@@ -279,7 +279,7 @@ export default function ResourceArchiveClient<Item>({
                   {view.conflict && (
                     <div id={`${kind}-${group.key}-conflict`} role="alert" className="mt-2 text-sm text-amber-900">
                       <p>This saved search combines a {group.label.toLowerCase()} with a different material. Choose a matching {group.label.toLowerCase()} or clear it, then select Search.</p>
-                      <button type="button" onClick={() => changeSelection(group.key, '')} className="mt-2 min-h-12 rounded-lg border border-amber-400 px-3 underline focus:outline-hidden focus:ring-2 focus:ring-(--brand-cyan)">
+                      <button type="button" onClick={() => changeSelection(group.key, '')} className="btn btn-outline btn-md mt-2 min-h-12 border-amber-400 px-3 py-2 text-amber-900">
                         Clear {group.label.toLowerCase()}
                       </button>
                     </div>
@@ -292,7 +292,7 @@ export default function ResourceArchiveClient<Item>({
           {conditionConflicts.length > 0 && (
             <div id={`${kind}-condition-conflict`} role="alert" className="text-sm text-amber-900">
               <p>{conditionNotice?.message ?? 'This saved search uses unavailable filters. Change the category or clear those filters, then select Search.'}</p>
-              <button type="button" onClick={clearConditionConflicts} className="mt-2 min-h-12 rounded-lg border border-amber-400 px-3 underline focus:outline-hidden focus:ring-2 focus:ring-(--brand-cyan)">
+              <button type="button" onClick={clearConditionConflicts} className="btn btn-outline btn-md mt-2 min-h-12 border-amber-400 px-3 py-2 text-amber-900">
                 {conditionNotice?.clearLabel ?? 'Clear unavailable filters'}
               </button>
             </div>
@@ -323,14 +323,14 @@ export default function ResourceArchiveClient<Item>({
               type="submit"
               disabled={conditionConflicts.length > 0}
               aria-describedby={conditionConflicts.length > 0 ? `${kind}-condition-conflict` : undefined}
-              className="min-h-12 rounded-lg bg-(--brand-blue) px-5 py-2 font-semibold text-white focus:outline-hidden focus:ring-2 focus:ring-(--brand-cyan) focus:ring-offset-2 disabled:opacity-50"
+              className="btn btn-brand-blue btn-md min-h-12 px-5 py-2"
             >
               Search
             </button>
             <button
               type="button"
               onClick={clearFilters}
-              className="min-h-12 rounded-lg border border-blue-300 px-4 py-2 font-medium text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-(--brand-cyan) focus:ring-offset-2 disabled:opacity-50"
+              className="btn btn-outline btn-md min-h-12 py-2"
             >
               Clear all
             </button>
@@ -365,7 +365,7 @@ export default function ResourceArchiveClient<Item>({
           <button
             type="button"
             onClick={() => setRequestVersion((version) => version + 1)}
-            className="mt-2 min-h-12 rounded-lg border border-red-300 px-4 underline focus:outline-hidden focus:ring-2 focus:ring-(--brand-cyan)"
+            className="btn btn-outline btn-md mt-2 min-h-12 border-red-300 py-2 text-red-700"
           >
             Retry search
           </button>
@@ -381,7 +381,7 @@ export default function ResourceArchiveClient<Item>({
             <button
               type="button"
               onClick={clearFilters}
-              className="mt-4 min-h-12 rounded-lg border border-blue-300 px-4 py-2 focus:outline-hidden focus:ring-2 focus:ring-(--brand-cyan)"
+              className="btn btn-outline btn-md mt-4 min-h-12 py-2"
             >
               Clear all
             </button>
@@ -403,7 +403,7 @@ export default function ResourceArchiveClient<Item>({
               });
               searchRef.current?.focus({ preventScroll: true });
             }}
-            className="pointer-events-auto inline-flex min-h-12 items-center gap-2 rounded-lg bg-(--brand-blue) px-4 py-2 text-sm font-semibold text-white shadow-lg focus:outline-hidden focus:ring-2 focus:ring-(--brand-cyan) focus:ring-offset-2"
+            className="btn btn-brand-blue btn-md pointer-events-auto min-h-12 gap-2 py-2 text-sm shadow-lg"
           >
             To Filters <ArrowUp className="h-4 w-4" aria-hidden="true" />
           </button>

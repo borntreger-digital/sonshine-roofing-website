@@ -1,3 +1,4 @@
+import copyStyles from '@/components/marketing/Copy.module.css';
 import StaticImage from "@/components/media/StaticImage";
 
 import { Accordion } from "@/components/ui/Accordion";
@@ -54,11 +55,11 @@ export default function ProgramCard({
       : "bg-cyan-50";
   // Motif: YGrene (blue) uses Landmark (tax/house), Service Finance (cyan) uses Percent
   const motif = isBluePrimary ? (
-    <Landmark className="h-4 w-4 text-(--brand-blue)" aria-hidden />
+    <Landmark className="heading-icon text-(--brand-blue)" aria-hidden />
   ) : isOrange ? (
-    <Landmark className="h-4 w-4 text-orange-500" aria-hidden />
+    <Landmark className="heading-icon text-orange-500" aria-hidden />
   ) : (
-    <Percent className="h-4 w-4 text-cyan-600" aria-hidden />
+    <Percent className="heading-icon text-cyan-600" aria-hidden />
   );
 
   // Wrapper style per theme (blue/orange/cyan gradients)
@@ -84,11 +85,11 @@ export default function ProgramCard({
         aria-label={title}
       >
         {/* Distinct header bar with motif + optional badge */}
-        <div className={cn("rounded-t-xl px-4 py-3 flex items-center justify-between", headerTint)}>
-          <div className="flex items-center gap-2">
+        <div className={cn("rounded-t-xl px-4 py-3 flex flex-wrap gap-3 items-center justify-between", headerTint)}>
+          <h3 className={`${copyStyles.subheading} m-0 flex items-center gap-2`}>
             {motif}
-            <h3 className="m-0 text-lg font-semibold text-slate-900">{title}</h3>
-          </div>
+            <span>{title}</span>
+          </h3>
           <div className="flex items-center gap-2">
             {/* Optional logo placeholder — add real URL if available */}
             {logoUrl ? (
@@ -141,7 +142,7 @@ export default function ProgramCard({
           )}
         >
           {subtitle ? (
-            <p className="m-0 text-sm text-slate-700">{subtitle}</p>
+            <p className={`${copyStyles.secondary} m-0`}>{subtitle}</p>
           ) : null}
 
           {chips.length ? (
@@ -155,12 +156,12 @@ export default function ProgramCard({
           ) : null}
 
           {sampleMonthly ? (
-            <div className="mt-3 text-sm text-slate-700">
+            <div className={`${copyStyles.secondary} mt-4`}>
               Example: <span className="font-semibold">{sampleMonthly}</span>
             </div>
           ) : null}
 
-          <ul className="mt-4 list-disc pl-5 space-y-2 text-sm text-slate-800">
+          <ul className={`${copyStyles.secondary} mt-4 list-disc pl-5 space-y-2`}>
             {bullets.map((b, i) => (
               <li key={i}>{b}</li>
             ))}
@@ -169,7 +170,7 @@ export default function ProgramCard({
           {eligibility.length ? (
             <Accordion
               className="mt-4 rounded-xl border border-slate-300 bg-white"
-              summary={<span className="inline-flex items-center gap-2">{eligibilityLabel || "How eligibility works"}</span>}
+              summary={<span className="inline-flex items-center gap-2">{eligibilityLabel || "How Eligibility Works"}</span>}
               icon={
                 <HelpCircle
                   className={cn(
@@ -210,7 +211,7 @@ export default function ProgramCard({
               href={cta.href}
               className={cn(
                 "btn btn-lg inline-flex items-center",
-                isOrange ? "bg-(--brand-orange) hover:bg-(--brand-orange)/90" : undefined,
+                isOrange ? "btn-brand-orange" : undefined,
                 cta.className,
               )}
               title={cta.title || cta.label}
@@ -221,7 +222,7 @@ export default function ProgramCard({
             </SmartLink>
           </div>
           {finePrint ? (
-            <p className="mt-8 text-xs italic text-slate-500">{finePrint}</p>
+            <p className={`${copyStyles.caption} mt-6`}>{finePrint}</p>
           ) : null}
         </div>
       </section>

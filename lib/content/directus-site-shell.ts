@@ -35,7 +35,6 @@ export type DirectusSiteSettingsItem = {
   favicon?: DirectusFileValue;
   default_og_image?: DirectusFileValue;
   hero_image?: DirectusFileValue;
-  hero_video?: DirectusFileValue;
   address_street?: unknown;
   address_city?: unknown;
   address_region?: unknown;
@@ -232,19 +231,6 @@ export function mapAsset(
   };
 }
 
-function mapMediaAsset(
-  value: DirectusFileValue,
-  config: DirectusConfig,
-  field: 'hero_image' | 'hero_video',
-  mediaKind: 'image' | 'video',
-): DirectusAsset {
-  const asset = mapAsset(value, config, 'site_settings', field, true)!;
-  if (!asset.type?.startsWith(`${mediaKind}/`)) {
-    throw new Error(`[directus-site] site_settings.${field} must reference a ${mediaKind} file.`);
-  }
-  return asset;
-}
-
 function mapShellImage(
   value: DirectusFileValue,
   config: DirectusConfig,
@@ -428,11 +414,6 @@ export const SITE_SETTINGS_FIELDS = [
       'hero_image.width',
       'hero_image.height',
       'hero_image.type',
-      'hero_video.id',
-      'hero_video.description',
-      'hero_video.width',
-      'hero_video.height',
-      'hero_video.type',
       'address_street',
       'address_city',
       'address_region',
@@ -534,8 +515,7 @@ export function normalizeSiteSettings(item: DirectusSiteSettingsItem, config: Di
       'default_og_image',
       true,
     )!,
-    heroImage: mapMediaAsset(item.hero_image ?? null, config, 'hero_image', 'image'),
-    heroVideo: mapMediaAsset(item.hero_video ?? null, config, 'hero_video', 'video'),
+    heroImage: mapShellImage(item.hero_image ?? null, config, 'site_settings', 'hero_image', true)!,
     address: {
       street: requiredString(item.address_street, 'site_settings', 'address_street'),
       city: requiredString(item.address_city, 'site_settings', 'address_city'),

@@ -1,52 +1,9 @@
-import localFont from "next/font/local";
+import manifest from "./font-assets.json";
 
-export const inter = localFont({
-  src: [
-    {
-      path: "../../public/fonts/inter-v20-latin-regular.woff2",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../../public/fonts/inter-v20-latin-italic.woff2",
-      weight: "400",
-      style: "italic",
-    },
-    {
-      path: "../../public/fonts/inter-v20-latin-500.woff2",
-      weight: "500",
-      style: "normal",
-    },
-    {
-      path: "../../public/fonts/inter-v20-latin-600.woff2",
-      weight: "600",
-      style: "normal",
-    },
-    {
-      path: "../../public/fonts/inter-v20-latin-700.woff2",
-      weight: "700",
-      style: "normal",
-    },
-  ],
-  variable: "--font-inter",
-  display: "swap",
-  preload: true,
-});
-
-export const candara = localFont({
-  src: [
-    {
-      path: "../../public/fonts/candara-regular.woff2",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../../public/fonts/candara-bold.woff2",
-      weight: "700",
-      style: "normal",
-    },
-  ],
-  variable: "--font-candara",
-  display: "swap",
-  preload: true,
-});
+// Explicit resource hints avoid vinext's process-wide local-font preload list.
+// The generator also writes app/fonts.css with these exact immutable URLs.
+export const FONT_URLS = {
+  inter: manifest.assets.inter.url,
+  candaraBold: manifest.assets.candaraBoldLatin.url,
+  candaraRegular: manifest.assets.candaraRegularLatin.url,
+} as const;

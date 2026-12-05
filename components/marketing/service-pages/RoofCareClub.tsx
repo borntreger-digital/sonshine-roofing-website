@@ -178,9 +178,9 @@ export default function RoofCareClub({ origin }: RoofCareClubProps = {}) {
               <div className="not-prose px-6 py-5 bg-[#0045d7] text-white">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="justify-center text-center sm:text-left sm:justify-start mx-auto sm:mx-0">
-                    <h3 className="text-3xl md:text-4xl font-semibold leading-tight text-white">
+                    <h2 className="text-3xl md:text-4xl font-semibold leading-tight text-white">
                       The Roof Care Club
-                    </h3>
+                    </h2>
                     <p className="italic justify-center md:justify-start mx-auto md:mx-0 leading-tight text-slate-200 align-middle">
                       The Proactive Side of Home-Ownership
                     </p>
@@ -203,7 +203,7 @@ export default function RoofCareClub({ origin }: RoofCareClubProps = {}) {
                           className={[
                             'px-4 py-1.5 text-sm md:text-lg transition duration-300',
                             term === t
-                              ? 'bg-(--brand-orange) text-white font-semibold'
+                              ? 'btn-brand-orange font-semibold'
                               : 'hover:bg-[#fb9216]/20 font-semibold text-slate-800',
                           ].join(' ')}
                         >
@@ -235,11 +235,9 @@ export default function RoofCareClub({ origin }: RoofCareClubProps = {}) {
                     )}
                   </div>
                 </div>
-                <SmartLink className="phone-affordance mt-4 w-full not-prose" href={phoneHref}>
-                  <div className="btn btn-md btn-brand-blue w-full">
-                    <Smartphone className="phone-affordance-icon inline h-4 w-4 mr-2" />
-                    Call {phone}
-                  </div>
+                <SmartLink className="btn btn-md btn-brand-blue phone-affordance mt-4 w-full not-prose" href={phoneHref}>
+                  <Smartphone className="phone-affordance-icon inline h-4 w-4 mr-2" />
+                  Call {phone}
                 </SmartLink>
                 <p className="mt-3 text-sm text-slate-500">
                   Billed upfront. Membership applies to one property.{' '}
@@ -252,18 +250,18 @@ export default function RoofCareClub({ origin }: RoofCareClubProps = {}) {
 
               {/* Benefits */}
               <div className="mt-6 border-t border-slate-200 px-6 pt-5">
-                <h4 className="text-lg font-semibold uppercase tracking-wide text-slate-700">
+                <h3 className="text-lg font-semibold uppercase tracking-wide text-slate-700">
                   Included with every membership
-                </h4>
+                </h3>
                 <ul className="mt-3 space-y-3 list-none">
                   {BENEFITS.map((benefit) => (
                     <li key={benefit.id}>
                       <Accordion
                         summary={
-                          <h5 className="text-lg">
-                            <CircleCheck className="inline mr-2 text-green-600 h-5 w-5" />
+                          <h4 className="font-sans font-normal text-lg leading-7">
+                            <CircleCheck className="heading-icon inline mr-2 text-green-600" aria-hidden="true" />
                             {benefit.label}
-                          </h5>
+                          </h4>
                         }
                         radius="xl"
                         tone="soft"
@@ -284,9 +282,9 @@ export default function RoofCareClub({ origin }: RoofCareClubProps = {}) {
 
               {/* Discounts */}
               <div className="my-6 border-t border-slate-200 px-6 pt-5">
-                <h4 className="text-lg font-semibold uppercase tracking-wide text-slate-700">
+                <h3 className="text-lg font-semibold uppercase tracking-wide text-slate-700">
                   Term-based discounts
-                </h4>
+                </h3>
                 <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 text-lg">
                   <div className="grid grid-cols-3 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
                     <div className="px-3 py-2">Term</div>

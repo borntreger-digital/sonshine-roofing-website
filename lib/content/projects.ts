@@ -36,25 +36,12 @@ export async function listProjectFilterTerms() {
   return deployedProjects().terms;
 }
 
-export async function listRecentProjectsPool(limit = 24) {
-  return deployedProjects().projects.slice(0, limit).map(projectSummary);
-}
-
 export async function listRecentProjectsPoolForFilters(perType = CONTENT_PREVIEW_LIMIT) {
   return selectProjectCategoryPreviews(deployedProjects().projects, ['shingle', 'metal', 'tile'], perType).map(projectSummary);
 }
 
 export async function listRelatedProjects(options: RelatedProjectOptions = {}) {
   return selectRelatedProjectPreviews(deployedProjects().projects, options).map(projectSummary);
-}
-
-export async function listRecentProjectsByServiceArea(serviceAreaSlug: string | string[] | null, limit = 4) {
-  const slugs = (Array.isArray(serviceAreaSlug) ? serviceAreaSlug : [serviceAreaSlug]).map((slug) => slug?.trim().toLowerCase()).filter(Boolean);
-  if (!slugs.length) return [];
-  const all = deployedProjects().projects;
-  const local = all.filter((project) => project.serviceAreas.some((term) => slugs.includes(term.slug))).slice(0, limit);
-  const backfill = slugs.includes('sarasota') ? [] : all.filter((project) => project.serviceAreas.some((term) => term.slug === 'sarasota'));
-  return [...new Map([...local, ...backfill].map((project) => [project.slug, project])).values()].slice(0, limit).map(projectSummary);
 }
 
 export async function listProjectSitemapEntries() {
