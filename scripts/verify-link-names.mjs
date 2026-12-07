@@ -191,7 +191,7 @@ test('phone CTA includes the displayed number', async () => {
 
 test('quick links include both their heading and displayed description', () => {
   const QuickLinks = load('components/global-nav/static-pages/QuickLinksPanel.tsx');
-  const doc = documentFor(h(QuickLinks, { title: 'Resources', titleIcon: () => null, palette: {}, links: [{ href: '/project', label: 'Project Gallery', description: 'Explore our recent roofing projects', Icon: () => null }] }));
+  const doc = documentFor(h(QuickLinks, { title: 'Resources', palette: {}, links: [{ href: '/project', label: 'Project Gallery', description: 'Explore our recent roofing projects', Icon: () => null }] }));
   assertNameIncludes(doc.querySelector('a'), 'Project Gallery');
   assertNameIncludes(doc.querySelector('a'), 'Explore our recent roofing projects');
 });

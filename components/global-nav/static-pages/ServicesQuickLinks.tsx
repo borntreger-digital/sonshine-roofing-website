@@ -1,4 +1,4 @@
-import { Hammer, Wrench, Search, ShieldCheck, HardHat } from "lucide-react";
+import { Hammer, Wrench, Search, ShieldCheck } from "lucide-react";
 
 import QuickLinksPanel, {
   type QuickLinkItem,
@@ -16,9 +16,7 @@ const PALETTE: QuickLinksPalette = {
   hoverBorderClass: "hover:border-(--brand-orange)",
   hoverBackgroundClass: "hover:bg-orange-50",
   focusRingClass: "focus-visible:ring-(--brand-orange)",
-  titleIconClassName: "text-(--brand-orange)",
-  iconGradientFromClass: "from-[#fb9216]",
-  iconGradientToClass: "to-[#ffd8a8]",
+  iconBackgroundClass: "bg-(--brand-orange)",
 };
 
 export type ServicesQuickLinksProps = {
@@ -89,7 +87,6 @@ export default function ServicesQuickLinks({
     <QuickLinksPanel
       className="mb-4"
       title="Roofing Services"
-      titleIcon={HardHat}
       links={links}
       palette={PALETTE}
       activePath={activePath}

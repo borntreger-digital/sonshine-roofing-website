@@ -1,4 +1,4 @@
-import { Image as ImageIcon, PlayCircle, Newspaper, BookOpen, HelpCircle, Eye } from "lucide-react";
+import { Image as ImageIcon, PlayCircle, Newspaper, BookOpen, HelpCircle } from "lucide-react";
 
 import QuickLinksPanel, { type QuickLinkItem, type QuickLinksPalette } from "@/components/global-nav/static-pages/QuickLinksPanel";
 
@@ -40,9 +40,7 @@ const PALETTE: QuickLinksPalette = {
   hoverBorderClass: "hover:border-(--brand-blue)",
   hoverBackgroundClass: "hover:bg-blue-50",
   focusRingClass: "focus-visible:ring-(--brand-blue)",
-  titleIconClassName: "text-(--brand-blue)",
-  iconGradientFromClass: "from-[#0045d7]",
-  iconGradientToClass: "to-[#00e3fe]",
+  iconBackgroundClass: "bg-(--brand-blue)",
 };
 
 export type ResourcesQuickLinksProps = {
@@ -55,7 +53,6 @@ export default function ResourcesQuickLinks({ activePath = "/", unboxed = false 
     <QuickLinksPanel
       unboxed={unboxed}
       title="See Our Work"
-      titleIcon={Eye}
       links={LINKS}
       palette={PALETTE}
       activePath={activePath}

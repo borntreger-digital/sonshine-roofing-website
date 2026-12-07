@@ -18,15 +18,12 @@ export type QuickLinksPalette = {
   hoverBorderClass: string;
   hoverBackgroundClass: string;
   focusRingClass: string;
-  titleIconClassName: string;
-  iconGradientFromClass: string;
-  iconGradientToClass: string;
+  iconBackgroundClass: string;
 };
 
 type QuickLinksPanelProps = {
   unboxed?: boolean;
   title: string;
-  titleIcon: ComponentType<SVGProps<SVGSVGElement>>;
   links: QuickLinkItem[];
   palette: QuickLinksPalette;
   className?: string;
@@ -43,7 +40,6 @@ function isActivePath(current: string, href: string) {
 export default function QuickLinksPanel({
   title,
   unboxed = false,
-  titleIcon: TitleIcon,
   links,
   palette,
   className,
@@ -53,7 +49,6 @@ export default function QuickLinksPanel({
     <div className={cn(!unboxed && "rounded-xl border border-blue-200 bg-white p-4 shadow-xs", className)}>
       <h2 className={unboxed ? `${copyStyles.subheading} not-prose mb-4` : "not-prose items-center mb-3 font-display text-center text-[1rem] leading-none font-bold uppercase tracking-wide text-slate-600"}>
         {title}
-        {!unboxed && <TitleIcon className={cn("heading-icon ml-2 inline", palette.titleIconClassName)} aria-hidden="true" />}
       </h2>
 
       <ul className="space-y-2">
@@ -84,9 +79,8 @@ export default function QuickLinksPanel({
               >
                 {!unboxed && <span
                   className={cn(
-                    "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-linear-to-br text-white shadow-xs",
-                    palette.iconGradientFromClass,
-                    palette.iconGradientToClass
+                    "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-white shadow-xs",
+                    palette.iconBackgroundClass
                   )}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
