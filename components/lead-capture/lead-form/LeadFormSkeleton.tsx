@@ -9,7 +9,7 @@ function HeaderSkeleton() {
           <Skeleton className="h-8 w-64 rounded-lg" />
           <Skeleton className="h-4 w-72 rounded-lg" />
         </div>
-        <div className="relative h-[54px] w-[158px]">
+        <div className="relative h-13.5 w-39.5">
           <Skeleton className="absolute inset-0 h-full w-full rounded-2xl" />
         </div>
       </div>

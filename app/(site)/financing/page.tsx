@@ -124,20 +124,16 @@ export default async function FinancingPage() {
       >
         <div className="flex justify-center gap-6 flex-wrap mx-auto max-w-3xl">
           <div>
-            <p className="italic text-sm text-slate-300">Advertised promotional example</p>
             <p className={`${copyStyles.heroAccent} mt-2 text-4xl`}>0%</p>
-            <p className="mt-1 text-slate-200">for {serviceFinance.promotionMonths} months, if available</p>
+            <p className="mt-1 text-slate-200">for {serviceFinance.promotionMonths} months</p>
           </div>
           <div>
-            <p className="italic text-sm text-slate-300">Illustrative fixed-rate payment</p>
             <p className={`${copyStyles.heroAccent} mt-2 text-4xl`}>{per10kService}<span className="text-2xl">/mo</span></p>
             <p className="mt-1 text-slate-200">per $10,000 at {ratePercent(serviceFinance.annualInterestRate)}% interest for 15 years</p>
           </div>
         </div>
-        <p className="mx-auto mt-5 max-w-3xl text-center text-sm leading-relaxed text-slate-300">
+        <p className="mx-auto mt-5 max-w-3xl text-center text-xs leading-relaxed text-slate-300">
           These are separate program examples, not financing offers. Availability and approval vary.
-          The payment example excludes fees and interest accrued during any deferral. Confirm the
-          actual APR, total cost and promotional conditions in your financing documents.
         </p>
       </Hero>
 

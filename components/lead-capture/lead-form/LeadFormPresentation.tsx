@@ -19,7 +19,7 @@ export function LeadFormHeader({
   description?: string;
 }) {
   return (
-    <div className="rounded-t-xl border-b border-blue-100 bg-linear-to-r from-sky-50 via-white to-amber-50 p-6">
+    <div className="rounded-t-xl border-b border-blue-100 bg-sky-50 p-6">
       <h2 className="flex items-center gap-2 text-3xl font-bold">
         <Mail className="heading-icon shrink-0 text-(--brand-blue)" aria-hidden="true" />
         <span>{renderHighlight(title, titleHighlight)}</span>

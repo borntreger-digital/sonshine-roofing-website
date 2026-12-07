@@ -21,7 +21,7 @@ import { REPLACEMENT_LANDING_REVIEWS } from '@/lib/landing/reviews';
 import Section from '@/components/layout/Section';
 
 const LANDING_PATH = '/landing/roof-replacement';
-const CTA_LABEL = 'Request My Free Estimate';
+const CTA_LABEL = 'Book a Replacement Estimate';
 const PROJECT_GROUPS = [
   { material: 'Shingle', slugs: ['brewster-rd-north-port-fl', 'spinnaker-blvd-englewood-fl'] },
   { material: 'Metal', slugs: ['coco-plum-way-sarasota-fl', 'vinson-ave-sarasota-fl'] },
@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const hero = staticImage('red-tile-roof-white-home');
   return getWebsitePageMetadata({
     path: LANDING_PATH,
-    title: 'Free Roof Replacement Estimate | SonShine Roofing',
+    title: 'Book Roof Replacement Estimate | SonShine Roofing',
     description:
       'Plan your roof replacement with SonShine Roofing. Get a free estimate, compare roofing materials and discuss the next steps for your home.',
     robots: { index: false, follow: true },

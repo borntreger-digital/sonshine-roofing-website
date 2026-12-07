@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useMemo } from 'react';
-import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { ArrowDown, ArrowRight, ShieldCheck } from 'lucide-react';
 import SmartLink from '@/components/utils/SmartLink';
 import { renderHighlight } from '@/components/utils/renderHighlight';
 import Image from 'next/image';
@@ -91,18 +91,27 @@ export default function Hero({
                 Learn More
               </SmartLink>
               <SmartLink
-                className="btn btn-brand-blue btn-lg sm:btn-xl gap-2 tracking-wide phone-affordance focus-visible:outline-white"
-                href="/contact-us"
+                className="lg:hidden btn btn-brand-blue btn-lg sm:btn-xl gap-2 tracking-wide phone-affordance focus-visible:outline-white"
+                href="#lead-form"
                 title="Get an estimate from SonShine Roofing"
-                data-icon-affordance="right"
+                data-icon-affordance="down"
               >
                 Get an Estimate
+                <ArrowDown aria-hidden="true" className="h-4 w-4 sm:h-6 sm:w-6 inline ml-1 icon-affordance" />
+              </SmartLink>
+              <SmartLink
+                className="hidden lg:block btn btn-brand-blue btn-lg sm:btn-xl gap-2 tracking-wide phone-affordance focus-visible:outline-white"
+                href="/contact-us"
+                title="Contact SonShine Roofing"
+                data-icon-affordance="right"
+              >
+                Contact Us
                 <ArrowRight aria-hidden="true" className="h-4 w-4 sm:h-6 sm:w-6 inline ml-1 icon-affordance" />
               </SmartLink>
             </div>
           </div>
 
-          <div className="mx-auto w-full lg:mx-0 lg:justify-self-end">
+          <div id="lead-form" className="mx-auto w-full lg:mx-0 lg:justify-self-end">
             <Suspense fallback={<LeadFormFallback />}>
               <LeadForm restoredSuccess={restoredSuccess} variant="heroEmbedded" />
             </Suspense>

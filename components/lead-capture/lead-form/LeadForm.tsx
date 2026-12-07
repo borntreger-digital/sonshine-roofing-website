@@ -264,7 +264,7 @@ function LeadFormSubmitSection({ tone, status, waiting }: LeadFormSubmitSectionP
         disabled={busy}
         className="btn btn-brand-orange btn-lg"
       >
-        {waiting ? 'Verifying…' : isSubmitting ? 'Sending…' : 'Submit my free estimate request'}
+        {waiting ? 'Verifying…' : isSubmitting ? 'Sending…' : 'Request estimate'}
         {!busy ? (
           <ArrowRight className="ml-2 h-4 w-4 icon-affordance" aria-hidden="true" />
         ) : null}
@@ -289,7 +289,7 @@ export default function LeadForm({ restoredSuccess, variant = 'default' }: LeadF
 
   const isHeroEmbedded = variant === 'heroEmbedded';
   const formSpacingClassName = variant === 'heroOverlap' ? 'px-4' : 'px-4 py-16';
-  const formHeading = 'Get a FREE Estimate';
+  const formHeading = 'Book a FREE Estimate';
   const renderedFormHeading = renderHighlight(formHeading, 'FREE', 'text-(--brand-cyan)');
 
   const setField: SetFormField = (field, value) => {
