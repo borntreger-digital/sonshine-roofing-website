@@ -11,7 +11,6 @@ import {
   HelpCircle,
   ArrowRight,
   Undo2,
-  SearchCheck,
   LockKeyholeOpen,
   ArrowDown,
   UserRoundPen,
@@ -1315,7 +1314,6 @@ export default function MonthlyEstimator({ defaultAmount = 15000 }: { defaultAmo
           />
           <header className="flex flex-wrap items-center justify-between gap-3 rounded-t-xl bg-blue-50 px-6 py-4">
             <div className="flex items-center gap-2 text-lg md:text-xl text-slate-900">
-              <SearchCheck className="heading-icon text-(--brand-blue)" aria-hidden="true" />
               <h3 className="text-lg font-semibold md:text-xl">Find the Right Financing Plan</h3>
             </div>
           </header>
@@ -1452,7 +1450,6 @@ export default function MonthlyEstimator({ defaultAmount = 15000 }: { defaultAmo
       <section className={innerPanelUnlocked}>
         <header className="flex items-center justify-between gap-3 rounded-t-xl bg-blue-50 px-6 py-4">
           <div className="flex items-center gap-2 text-lg md:text-xl text-slate-900">
-            <SearchCheck className="heading-icon text-(--brand-blue)" aria-hidden="true" />
             <h3 className="text-lg font-semibold md:text-xl">Find the Right Financing Plan</h3>
           </div>
           <span className={successPillClass}>
