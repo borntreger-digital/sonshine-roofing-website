@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { STANDARD_ROOF_AGE_OPTIONS } from './config';
+import { STANDARD_ROOF_AGE_OPTIONS } from './project-options';
 import {
   CHOICE_GRID_CLASS,
   ChoiceIndicator,

@@ -19,7 +19,7 @@ import { breadcrumbSchema, webPageSchema } from '@/lib/seo/schema';
 import { getServicePageConfig } from '@/lib/seo/service-pages';
 import { SITE_ORIGIN } from '@/lib/seo/site';
 import Hero from '@/components/ui/Hero';
-import EvenSimplerLeadForm from '@/components/lead-capture/lead-form/EvenSimplerLeadForm';
+import ContactLeadForm from '@/components/lead-capture/lead-form/ContactLeadForm';
 import { Suspense } from 'react';
 
 const figureStyles = `${copyStyles.media} not-prose`;
@@ -159,9 +159,9 @@ export default async function Page() {
             </p>
 
             <Suspense fallback={null}>
-              <EvenSimplerLeadForm
-                projectType="repair"
-                page="/roof-repair"
+              <ContactLeadForm
+                project={{ mode: 'fixed', value: 'repair' }}
+                sourcePage="/roof-repair"
                 title="Book a Roof Repair Estimate"
                 titleHighlight="Roof Repair"
               />

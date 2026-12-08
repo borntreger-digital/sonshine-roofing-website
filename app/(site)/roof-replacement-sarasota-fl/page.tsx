@@ -18,7 +18,7 @@ import { breadcrumbSchema, howToSchema, webPageSchema } from '@/lib/seo/schema';
 import { getServicePageConfig } from '@/lib/seo/service-pages';
 import { SITE_ORIGIN } from '@/lib/seo/site';
 import Hero from '@/components/ui/Hero';
-import EvenSimplerLeadForm from '@/components/lead-capture/lead-form/EvenSimplerLeadForm';
+import ContactLeadForm from '@/components/lead-capture/lead-form/ContactLeadForm';
 import { Suspense } from 'react';
 import { getPersonProfileImage } from '@/lib/content/persons';
 import copy from '@/components/marketing/Copy.module.css';
@@ -161,10 +161,10 @@ export default async function Page() {
             </aside>
 
             <Suspense fallback={null}>
-              <EvenSimplerLeadForm
-                projectType="retail"
-                page="/roof-replacement-sarasota-fl"
-                title="Free Roof Replacement Estimate"
+              <ContactLeadForm
+                project={{ mode: 'fixed', value: 'retail' }}
+                sourcePage="/roof-replacement-sarasota-fl"
+                title="Book Roof Replacement Estimate"
                 titleHighlight="Roof Replacement"
               />
             </Suspense>

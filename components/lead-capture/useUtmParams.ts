@@ -2,7 +2,11 @@
 
 import { useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
-import type { LeadFormUtmParams } from '@/components/lead-capture/lead-form/config';
+export type LeadFormUtmParams = {
+  source?: string;
+  medium?: string;
+  campaign?: string;
+};
 
 const normalize = (value: string | null): string | undefined => {
   if (!value) return undefined;

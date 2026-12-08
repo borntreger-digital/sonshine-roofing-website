@@ -3,7 +3,7 @@
 import copyStyles from '@/components/marketing/Copy.module.css';
 
 import { FormEvent, useState } from 'react';
-import { ArrowRight, CheckCircle2, Contact } from 'lucide-react';
+import { ArrowRight, Contact } from 'lucide-react';
 import Turnstile from '@/components/lead-capture/Turnstile';
 import { useUtmParams } from '@/components/lead-capture/useUtmParams';
 import { cn } from '@/lib/utils';
@@ -26,7 +26,7 @@ import { redirectToThankYou } from '@/lib/lead-capture/thank-you';
 import { VERIFICATION_FAILURE_MESSAGE } from '@/lib/lead-capture/verification';
 import { useVerificationRecovery } from '@/components/lead-capture/shared/useVerificationRecovery';
 
-type Status = 'idle' | 'submitting' | 'success' | 'error';
+type Status = 'idle' | 'submitting' | 'error';
 
 type ReferralFormState = {
   referrerFirstName: string;
@@ -63,8 +63,6 @@ const INITIAL_FORM: ReferralFormState = {
 const INPUT_CLASS =
   'mt-2 w-full rounded-lg border border-blue-100 px-4 py-2 text-base shadow-xs focus:border-(--brand-blue) focus:ring-2 focus:ring-(--brand-blue)/30';
 const INPUT_ERROR_CLASS = 'border-red-300 focus:border-red-400 focus:ring-red-200';
-const SUCCESS_MESSAGE =
-  'Thanks. We received your referral. Check your email for confirmation and details on how you can earn your reward';
 
 function trim(value: string): string {
   return value.trim();
@@ -249,20 +247,6 @@ export default function ReferralForm() {
     setGlobalError(null);
     redirectToThankYou(payload);
   };
-
-  if (status === 'success') {
-    return (
-      <div className="rounded-xl border border-emerald-200 bg-white p-6 shadow-xs">
-        <div className="flex items-start gap-4">
-          <CheckCircle2 className="mt-1 h-7 w-7 shrink-0 text-emerald-600" aria-hidden="true" />
-          <div>
-            <h2 className="text-2xl font-semibold text-slate-900">Referral received</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-600">{SUCCESS_MESSAGE}</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <form className="not-prose" onSubmit={handleSubmit} noValidate>

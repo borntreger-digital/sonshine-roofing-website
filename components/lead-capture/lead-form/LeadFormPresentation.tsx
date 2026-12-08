@@ -1,4 +1,3 @@
-import { Mail } from 'lucide-react';
 import { renderHighlight } from '@/components/utils/renderHighlight';
 
 export const INPUT_BASE_CLASS =
@@ -12,7 +11,7 @@ export const NOTES_INPUT_CLASS =
 export function LeadFormHeader({
   title = 'Contact Our Office',
   titleHighlight = 'Our Office',
-  description = "We respond within 30 minutes during business hours. After hours, we'll contact you in the next business day.",
+  description = "We respond within 30 minutes during business hours. After hours, we'll contact you the next business day.",
 }: {
   title?: string;
   titleHighlight?: string;
@@ -20,8 +19,7 @@ export function LeadFormHeader({
 }) {
   return (
     <div className="rounded-t-xl border-b border-blue-100 bg-sky-50 p-6">
-      <h2 className="flex items-center gap-2 text-3xl font-bold">
-        <Mail className="heading-icon shrink-0 text-(--brand-blue)" aria-hidden="true" />
+      <h2 className="flex items-center gap-2 text-2xl md:text-3xl font-bold">
         <span>{renderHighlight(title, titleHighlight)}</span>
       </h2>
       <p className="mt-1 pb-2 text-sm text-slate-500 md:text-base">{description}</p>

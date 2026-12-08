@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Turnstile from '@/components/lead-capture/Turnstile';
-import SmartLink from '@/components/utils/SmartLink';
 import LeadFormEnding from '@/components/lead-capture/shared/LeadFormEnding';
 import { useLeadFormErrorFocus } from '@/components/lead-capture/shared/useLeadFormErrorFocus';
 import {
@@ -45,15 +44,13 @@ export default function TellUsWhyForm() {
   const rating = toRatingString(qs?.get('rating') ?? null);
   const ratingValue = ratingValueLookup[rating];
 
-  const [status, setStatus] = useState<'idle' | 'sending' | 'ok' | 'err'>('idle');
+  const [status, setStatus] = useState<'idle' | 'sending' | 'err'>('idle');
   const [err, setErr] = useState<string | null>(null);
   const { formRef, focusErrors } = useLeadFormErrorFocus();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const onVerificationToken = useVerificationRecovery(setErr, setFieldErrors);
   const [smsProjectConsent, setSmsProjectConsent] = useState<SmsConsentFieldValue>('');
   const [smsMarketingConsent, setSmsMarketingConsent] = useState<SmsConsentFieldValue>('');
-  const [countdown, setCountdown] = useState(3);
-  const router = useRouter();
 
   const clearFieldError = (field: string) => {
     if (err) setErr(null);
@@ -64,20 +61,6 @@ export default function TellUsWhyForm() {
       return next;
     });
   };
-
-  useEffect(() => {
-    if (status !== 'ok') return;
-
-    const tick = setInterval(() => setCountdown((prev) => (prev > 0 ? prev - 1 : 0)), 1000);
-    const redirectTimer = setTimeout(() => {
-      router.push('/');
-    }, 3000);
-
-    return () => {
-      clearInterval(tick);
-      clearTimeout(redirectTimer);
-    };
-  }, [status, router]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -186,21 +169,6 @@ export default function TellUsWhyForm() {
     }
 
     redirectToThankYou(payload);
-  }
-
-  if (status === 'ok') {
-    return (
-      <main className="container-edge mx-auto max-w-2xl py-10">
-        <h2 className="text-3xl font-semibold">Thanks for telling us.</h2>
-        <p className="mt-2 text-slate-700">
-          We read every note and will reach out if we need more details. Since 1987 we’ve got you covered.
-        </p>
-        <p className="mt-4 text-slate-700">Redirecting in {countdown}…</p>
-        <SmartLink href="/" className="mt-2 inline-block text-(--brand-blue)">
-          If you are not redirected automatically, click here.
-        </SmartLink>
-      </main>
-    );
   }
 
   return (

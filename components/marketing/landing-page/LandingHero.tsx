@@ -1,16 +1,12 @@
 'use client';
 
-import { Suspense, useMemo } from 'react';
+import { Suspense } from 'react';
 import { ArrowDown, ArrowRight, ShieldCheck } from 'lucide-react';
 import SmartLink from '@/components/utils/SmartLink';
 import { renderHighlight } from '@/components/utils/renderHighlight';
 import Image from 'next/image';
-import LeadForm from '@/components/lead-capture/lead-form/LeadForm';
+import EstimateRequestForm from '@/components/lead-capture/lead-form/EstimateRequestForm';
 import { LeadFormFallback } from '@/components/lead-capture/lead-form/Fallback';
-import {
-  restoreLeadSuccessState,
-  type LeadSuccessRestore,
-} from '@/components/lead-capture/lead-form/config';
 import { useSiteSettings } from '@/lib/content/site-settings-context';
 import ReviewSummary from '@/components/reviews-widget/ReviewSummary';
 
@@ -28,7 +24,6 @@ export default function Hero({
   description,
 }: HeroProps) {
   const { heroImage, licenseNumber, licenseUrl } = useSiteSettings();
-  const restoredSuccess = useMemo<LeadSuccessRestore | null>(() => restoreLeadSuccessState(), []);
   const renderedTitle = renderHighlight(title, highlightText, 'text-(--brand-cyan)');
   const licenseLink = licenseNumber && licenseUrl ? (
     <SmartLink
@@ -113,7 +108,7 @@ export default function Hero({
 
           <div id="lead-form" className="mx-auto w-full lg:mx-0 lg:justify-self-end">
             <Suspense fallback={<LeadFormFallback />}>
-              <LeadForm restoredSuccess={restoredSuccess} variant="heroEmbedded" />
+              <EstimateRequestForm />
             </Suspense>
           </div>
         </div>

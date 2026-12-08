@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import EvenSimplerLeadForm from '@/components/lead-capture/lead-form/EvenSimplerLeadForm';
+import ContactLeadForm from '@/components/lead-capture/lead-form/ContactLeadForm';
 import Section from '@/components/layout/Section';
 import {
   LandingCta,
@@ -84,9 +84,9 @@ export default function RoofRepairLandingPage() {
 
       <Section>
         <Suspense fallback={null}>
-          <EvenSimplerLeadForm
-            projectType="repair"
-            page={PAGE_PATH}
+          <ContactLeadForm
+            project={{ mode: 'fixed', value: 'repair' }}
+            sourcePage={PAGE_PATH}
             title="Book a Roof Repair Estimate"
             titleHighlight="Roof Repair"
             description="Tell us about your roof. We will respond within 30 minutes during business hours, or the next business day after hours, to arrange your assessment."

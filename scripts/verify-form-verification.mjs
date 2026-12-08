@@ -80,9 +80,9 @@ const pass = (name) => { checks++; console.log(`PASS ${name}`); };
 
 try {
   const forms = [
-    ['LeadForm', 'lead-form/LeadForm', { variant: 'heroEmbedded' }, 'focusin'],
-    ['SimpleLeadForm', 'lead-form/SimpleLeadForm', {}, 'pointerdown'],
-    ['EvenSimplerLeadForm', 'lead-form/EvenSimplerLeadForm', { projectType: 'repair', page: '/roof-repair', title: 'Fixture', submitLabel: 'Submit' }, 'input'],
+    ['EstimateRequestForm', 'lead-form/EstimateRequestForm', {}, 'focusin'],
+    ['ContactLeadForm selectable', 'lead-form/ContactLeadForm', { project: { mode: 'select', options: ['repair', 'retail', 'maintenance', 'something-else'] }, sourcePage: '/contact-us' }, 'pointerdown'],
+    ['ContactLeadForm fixed', 'lead-form/ContactLeadForm', { project: { mode: 'fixed', value: 'repair' }, sourcePage: '/roof-repair', title: 'Fixture', submitLabel: 'Submit' }, 'input'],
     ['ReferralForm', 'referral/ReferralForm', {}, 'change'],
     ['SpecialOfferForm', 'special-offer/SpecialOfferForm', { offerCode: 'FIXTURE', offerSlug: 'fixture', offerTitle: 'Fixture' }, 'keydown'],
     ['TellUsWhyForm', 'feedback/TellUsWhyForm', {}, 'submit'],

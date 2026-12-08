@@ -5,7 +5,7 @@ export const dynamic = 'force-static';
 import { Suspense } from 'react';
 import StaticImage from '@/components/media/StaticImage';
 import ProjectArchiveCard from '@/components/dynamic-content/project/ProjectArchiveCard';
-import EvenSimplerLeadForm from '@/components/lead-capture/lead-form/EvenSimplerLeadForm';
+import ContactLeadForm from '@/components/lead-capture/lead-form/ContactLeadForm';
 import {
   LandingCta,
   LandingFaq,
@@ -112,9 +112,9 @@ export default async function RoofReplacementLandingPage() {
 
       <Section>
         <Suspense fallback={<p className="text-center text-slate-600">Loading your estimate form…</p>}>
-          <EvenSimplerLeadForm
-            projectType="retail"
-            page={LANDING_PATH}
+          <ContactLeadForm
+            project={{ mode: 'fixed', value: 'retail' }}
+            sourcePage={LANDING_PATH}
             title="Book a Roof Replacement Estimate"
             titleHighlight="Roof Replacement"
             description="We respond within 30 minutes during business hours. After hours, we'll contact you the next business day."
