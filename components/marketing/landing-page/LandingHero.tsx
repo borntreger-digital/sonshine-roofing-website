@@ -6,7 +6,7 @@ import SmartLink from '@/components/utils/SmartLink';
 import { renderHighlight } from '@/components/utils/renderHighlight';
 import Image from 'next/image';
 import EstimateRequestForm from '@/components/lead-capture/lead-form/EstimateRequestForm';
-import { LeadFormFallback } from '@/components/lead-capture/lead-form/Fallback';
+import EstimateRequestFormSkeleton from '@/components/lead-capture/lead-form/EstimateRequestFormSkeleton';
 import { useSiteSettings } from '@/lib/content/site-settings-context';
 import ReviewSummary from '@/components/reviews-widget/ReviewSummary';
 
@@ -107,7 +107,7 @@ export default function Hero({
           </div>
 
           <div id="lead-form" className="mx-auto w-full lg:mx-0 lg:justify-self-end">
-            <Suspense fallback={<LeadFormFallback />}>
+            <Suspense fallback={<EstimateRequestFormSkeleton />}>
               <EstimateRequestForm />
             </Suspense>
           </div>

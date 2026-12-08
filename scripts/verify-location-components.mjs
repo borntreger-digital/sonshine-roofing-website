@@ -39,7 +39,7 @@ function loadSource(filename) {
       return React.createElement('a', attributes);
     };
     if (id === '@/components/lead-capture/lead-form/EstimateRequestForm') return function FixtureLeadForm() { return null; };
-    if (id === '@/components/lead-capture/lead-form/Fallback') return { LeadFormFallback: () => null };
+    if (id === '@/components/lead-capture/lead-form/EstimateRequestFormSkeleton') return () => null;
     if (id === '@/lib/lead-capture/contact-lead') return { parseLeadSuccessCookie: () => null };
     if (id === '@/lib/content/site-settings-context') return { useSiteSettings: () => heroSettings };
     if (id === 'server-only' || id.includes('directus-site') || id.includes('directus-faqs')) throw new Error(`Unexpected server data import: ${id}`);
