@@ -264,7 +264,13 @@ async function submit() {
 }
 await mount();
 assert.equal(document.querySelectorAll('input[type=radio]:checked').length, 0);
-assert.equal(document.body.textContent.match(/Messaging rates vary/g)?.length, 1);
+const disclosures = document.querySelector('[data-form-disclosures]');
+assert.ok(disclosures, 'Shared offer disclosure is present');
+assert.equal(document.querySelectorAll('[data-form-disclosures]').length, 1);
+assert.equal(disclosures.querySelectorAll('p').length, 1);
+assert.equal(document.body.textContent.match(/Message frequency varies/g)?.length, 1);
+assert.equal(disclosures.closest('[data-form-card]'), null, 'Disclosure remains outside the offer card');
+assert.equal(document.querySelectorAll('[data-form-card] input[type=radio]').length, 4, 'Separate consent controls remain inside the card');
 await act(async () => {
   intersections.at(-1)([{ isIntersecting: true, intersectionRatio: 0.2 }]);
   intersections.at(-1)([{ isIntersecting: true, intersectionRatio: 0.2 }]);
