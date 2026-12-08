@@ -101,14 +101,32 @@ try {
     const disclosures = document.querySelector('[data-form-disclosures]');
     if (name !== 'ReferralForm' && name !== 'MonthlyEstimator') {
       assert.ok(disclosures, `${name} retains its informational disclosures`);
+      assert.equal(document.querySelectorAll('[data-form-disclosures]').length, 1, `${name} renders one shared disclosure`);
+      assert.equal(disclosures.querySelectorAll('a[href="/privacy-policy"]').length, 1, `${name} retains one privacy link`);
       assert.equal(disclosures.closest('[data-form-card]'), null, `${name} disclosures sit outside the visual card`);
       assert.ok(document.querySelector('[data-form-card]').compareDocumentPosition(disclosures) & Node.DOCUMENT_POSITION_FOLLOWING,
         `${name} disclosures follow the card in reading order`);
       if (name !== 'TellUsWhyForm') {
         assert.equal(form.querySelectorAll('[data-form-card] input[type="radio"]').length || document.querySelectorAll('[data-form-card] input[type="radio"]').length, 4,
           `${name} keeps both interactive consent choices inside the card`);
-        assert.match(disclosures.textContent, /Message\/data rates apply/);
-        assert.ok(disclosures.querySelector('a[href="/sms-terms-and-conditions"]'));
+        assert.equal(disclosures.querySelectorAll('p').length, 1, `${name} consolidates the SMS copy into one paragraph`);
+        for (const meaning of [
+          /Selecting Yes authorizes SonShine Roofing to send SMS messages for that choice/,
+          /Message frequency varies/,
+          /STOP to opt out at any time/,
+          /HELP for help/,
+          /Message\/data rates apply/,
+          /By submitting, you authorize us to contact you about your project/,
+          /never share your personal information with third parties for marketing purposes/,
+          /Consent is not a condition of purchase/,
+        ]) assert.match(disclosures.textContent, meaning, `${name} preserves each disclosure meaning`);
+        assert.equal((disclosures.textContent.match(/STOP/g) ?? []).length, 1, `${name} does not duplicate the opt-out disclosure`);
+        assert.equal(disclosures.querySelectorAll('a[href="/sms-terms-and-conditions"]').length, 1);
+        assert.equal(form.querySelectorAll('input[type="radio"]:checked').length, 0, `${name} does not preselect consent`);
+      } else {
+        assert.match(disclosures.textContent, /reach out to you about your feedback/);
+        assert.doesNotMatch(disclosures.textContent, /Selecting Yes|SMS messages|STOP|Message\/data rates/);
+        assert.equal(disclosures.querySelector('a[href="/sms-terms-and-conditions"]'), null);
       }
     }
     const target = event === 'submit' ? form : form.querySelector('input:not([type="hidden"]):not([name="company"]),button');
@@ -120,6 +138,15 @@ try {
     await act(async () => widget.options.callback(`synthetic-${name}`));
     assert.equal(form.querySelector('[name="cfToken"]').value, `synthetic-${name}`);
     assert.equal(navigation.length, 0, 'Verification success alone cannot submit or navigate');
+    if (form.querySelector('[name="smsProjectConsent"]')) {
+      await fixture.click(form.querySelector('[name="smsProjectConsent"][value="yes"]'));
+      await fixture.click(form.querySelector('[name="smsMarketingConsent"][value="no"]'));
+      assert.equal(form.querySelector('[name="smsProjectConsent"]:checked').value, 'yes');
+      assert.equal(form.querySelector('[name="smsMarketingConsent"]:checked').value, 'no');
+      await fixture.click(form.querySelector('[name="smsProjectConsent"][value="no"]'));
+      assert.equal(form.querySelector('[name="smsMarketingConsent"]:checked').value, 'no', `${name} keeps permissions independent`);
+      assert.equal(navigation.length, 0, 'Changing consent cannot submit or navigate');
+    }
     if (name === 'MonthlyEstimator') {
       await act(async () => new Promise((resolve) => setTimeout(resolve, 125)));
       assert.match(document.body.textContent, /Question 2 of 9/);
@@ -183,6 +210,34 @@ try {
   pass('Strict Mode keeps default activation deferred without duplicate live widgets');
 
   const contact = load('lib/lead-capture/contact-lead.ts');
+  const emptyConsent = { smsProjectConsent: '', smsMarketingConsent: '' };
+  const consentErrors = contact.validateSmsConsentDraft(emptyConsent);
+  assert.deepEqual(Object.keys(consentErrors).sort(), ['smsMarketingConsent', 'smsProjectConsent']);
+  assert.deepEqual(contact.validateSmsConsentDraft({ smsProjectConsent: 'no', smsMarketingConsent: 'no' }), {});
+  const SmsConsentFields = load('components/lead-capture/shared/SmsConsentFields.tsx').default;
+  const changes = [];
+  await reset(SmsConsentFields, {
+    ...emptyConsent, errors: consentErrors,
+    onChange: (field, value) => changes.push([field, value]), disclosureMode: 'none', showFooter: false,
+  });
+  assert.equal(document.querySelectorAll('fieldset').length, 2);
+  assert.equal(document.querySelectorAll('input:checked').length, 0);
+  for (const element of document.querySelectorAll('fieldset, input')) {
+    for (const attribute of ['aria-labelledby', 'aria-describedby']) {
+      for (const id of (element.getAttribute(attribute) ?? '').split(/\s+/).filter(Boolean)) {
+        assert.ok(document.getElementById(id), `${attribute} retains its target ${id}`);
+      }
+    }
+  }
+  for (const field of ['smsProjectConsent', 'smsMarketingConsent']) {
+    for (const value of ['yes', 'no']) await fixture.click(document.querySelector(`input[name="${field}"][value="${value}"]`));
+  }
+  assert.deepEqual(changes, [
+    ['smsProjectConsent', 'yes'], ['smsProjectConsent', 'no'],
+    ['smsMarketingConsent', 'yes'], ['smsMarketingConsent', 'no'],
+  ]);
+  pass('Separate consent choices retain blank defaults, required answers, No/No acceptance, live controls, and error ARIA');
+
   const { VERIFICATION_FAILURE_MESSAGE } = load('lib/lead-capture/verification.ts');
   assert.equal(VERIFICATION_FAILURE_MESSAGE, 'This form is not working right now. Reload the page or call (941) 866-4320.');
   globalThis.fetch = async () => Response.json({ ok: false, error: 'Turnstile: timeout-or-duplicate' }, { status: 400 });

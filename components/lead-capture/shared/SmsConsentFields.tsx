@@ -48,7 +48,7 @@ type Props = {
 };
 
 export const SMS_DISCLOSURE_TEXT =
-  'Messaging rates vary based on your project needs. You can opt out at any time by replying STOP. Reply HELP if you are experiencing issues. Message/data rates apply.';
+  'Message frequency varies. Reply STOP to opt out at any time or HELP for help. Message/data rates apply.';
 
 const DEFAULT_CLASS_NAMES: SmsConsentFieldsClassNames = {
   root: 'space-y-4',
@@ -207,6 +207,36 @@ export function SmsConsentFooter({
         </SmartLink>
       </p>
     </div>
+  );
+}
+
+export function SmsConsentDisclosure({
+  classNames,
+  companyName = 'SonShine Roofing',
+  subject = 'project',
+}: Pick<SmsConsentFooterProps, 'classNames' | 'companyName' | 'subject'>) {
+  const linkClassName = cn(
+    'font-semibold text-(--brand-blue) underline underline-offset-2',
+    classNames?.footerLinks,
+    classNames?.footerLink,
+    'mt-0',
+  );
+
+  return (
+    <p className={cn('text-sm leading-5 text-slate-600', classNames?.sharedDisclosure)}>
+      Selecting Yes authorizes {companyName} to send SMS messages for that choice.{' '}
+      {SMS_DISCLOSURE_TEXT}{' '}
+      By submitting, you authorize us to contact you about your {subject}. We never share your
+      personal information with third parties for marketing purposes. Consent is not a condition
+      of purchase.{' '}
+      <SmartLink href="/sms-terms-and-conditions" className={linkClassName}>
+        Terms &amp; Conditions
+      </SmartLink>
+      {' | '}
+      <SmartLink href="/privacy-policy" className={linkClassName}>
+        Privacy Policy
+      </SmartLink>
+    </p>
   );
 }
 
