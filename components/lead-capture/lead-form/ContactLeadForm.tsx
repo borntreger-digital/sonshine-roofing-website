@@ -459,7 +459,7 @@ export default function ContactLeadForm({
                 <section className="@container">
                   <h3 className={SECTION_TITLE_BASE_CLASS}>How can we help?</h3>
                   <p className={SECTION_EYELASH}>Helps us route you faster</p>
-                  <div className="mt-3 grid grid-cols-4 gap-2 @lg:gap-3">
+                  <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
                     {projectOptions.map((option) => {
                       const selected = form.projectType === option.value;
                       return (

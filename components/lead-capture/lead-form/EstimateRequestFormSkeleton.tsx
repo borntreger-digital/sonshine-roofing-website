@@ -43,10 +43,8 @@ export default function EstimateRequestFormSkeleton() {
           ))}
         </div>
       </div>
-      <div aria-hidden="true" className="mt-5 space-y-4 px-1">
-        <Skeleton shimmer={false} className="h-16" />
-        <Skeleton shimmer={false} className="h-24" />
-        <Skeleton shimmer={false} className="h-5 max-w-64" />
+      <div aria-hidden="true" className="mt-5 px-1">
+        <Skeleton shimmer={false} className="h-40 lg:h-25" />
       </div>
     </div>
   );

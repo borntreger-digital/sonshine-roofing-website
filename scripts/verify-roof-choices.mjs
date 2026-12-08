@@ -104,7 +104,7 @@ try {
     assert.equal(img.dataset.decorative, 'true');
     assert.equal(img.dataset.crop, 'true');
     assert.equal(img.dataset.fill, 'true');
-    assert.equal(img.getAttribute('sizes'), '(min-width: 1024px) 220px, 25vw');
+    assert.equal(img.getAttribute('sizes'), '(min-width: 1024px) 220px, 50vw');
   }
   assert.equal(getRoofTypeLabel(''), null);
   await mount(RoofAgeChoices, { value: '', onChange() {}, error: 'Choose an age' });

@@ -40,7 +40,7 @@ export function ProjectOptionCardContent({ option, headingLevel = 4, variant = '
           <StaticImage
             src={imageSrc}
             alt="" decorative crop fill
-            sizes="(min-width: 1024px) 220px, 25vw"
+            sizes="(min-width: 1024px) 220px, 50vw"
             style={{ borderRadius: 0 }}
             className="object-cover transition-transform duration-300 ease-out motion-safe:group-hover:scale-105 motion-reduce:transition-none"
           />

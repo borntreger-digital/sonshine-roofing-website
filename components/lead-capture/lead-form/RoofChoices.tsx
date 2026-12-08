@@ -65,7 +65,7 @@ export function RoofTypeChoices({ value: selectedValue, onChange }: {
         What type of roof do you currently have?
       </h3>
       <p className={SECTION_EYELASH}>Helps us prep for your project</p>
-      <div className="mt-3 grid grid-cols-4 gap-2 @lg:gap-3">
+      <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {ROOF_TYPE_OPTIONS.map(({ value, label, imageSrc }) => {
           const selected = selectedValue === value;
           return (
@@ -85,7 +85,7 @@ export function RoofTypeChoices({ value: selectedValue, onChange }: {
                 <StaticImage
                   src={imageSrc}
                   alt="" decorative crop fill
-                  sizes="(min-width: 1024px) 220px, 25vw"
+                  sizes="(min-width: 1024px) 220px, 50vw"
                   style={{ borderRadius: 0 }}
                   className="object-cover transition-transform duration-300 ease-out motion-safe:group-hover:scale-105 motion-reduce:transition-none"
                 />
