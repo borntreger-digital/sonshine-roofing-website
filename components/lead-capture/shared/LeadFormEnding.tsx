@@ -40,7 +40,7 @@ export default function LeadFormEnding({ verification, actions, consent, feedbac
           {actions}
         </div>
       </div>
-      {consent ? <SmsConsentFields {...consent} showFooter /> : null}
+      {consent ? <SmsConsentFields {...consent} disclosureMode="none" showFooter={false} /> : null}
     </div>
   );
 }

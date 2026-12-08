@@ -3,7 +3,8 @@
 import copyStyles from '@/components/marketing/Copy.module.css';
 
 import { FormEvent, useState } from 'react';
-import { ArrowRight, Contact } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { FORM_PANEL_CLASS, LeadFormHeader } from '@/components/lead-capture/lead-form/LeadFormPresentation';
 import Turnstile from '@/components/lead-capture/Turnstile';
 import { useUtmParams } from '@/components/lead-capture/useUtmParams';
 import { cn } from '@/lib/utils';
@@ -252,16 +253,12 @@ export default function ReferralForm() {
     <form className="not-prose" onSubmit={handleSubmit} noValidate>
       <input type="text" name="company" className="hidden" tabIndex={-1} autoComplete="off" />
 
-      <div className="rounded-xl border border-blue-100 bg-white shadow-md">
-        <div className="border-b border-blue-100 bg-linear-to-r from-sky-50 via-white to-amber-50 p-6">
-          <div className="flex items-center gap-3">
-            <Contact className="h-6 w-6 text-(--brand-blue)" aria-hidden="true" />
-            <h2 className={copyStyles.heading}>Submit a referral</h2>
-          </div>
-          <p className={`${copyStyles.secondary} ${copyStyles.formDescription}`}>
-            Share the homeowner details with SonShine, and we will follow up about the roof replacement project.
-          </p>
-        </div>
+      <div className={FORM_PANEL_CLASS} data-form-card>
+        <LeadFormHeader
+          title="Submit a referral"
+          titleHighlight="referral"
+          description="Share the homeowner details with SonShine, and we will follow up about the roof replacement project."
+        />
 
         <div className="space-y-8 p-4 sm:p-6">
           {globalError && (

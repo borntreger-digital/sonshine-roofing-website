@@ -14,10 +14,10 @@ export default function EstimateRequestFormSkeleton() {
     <div
       role="status"
       aria-label="Loading estimate request form"
-      className="mt-8 rounded-xl border border-blue-100/50 bg-[#0045d7]/5 p-5 ring-1 ring-white/5 backdrop-blur-xl [--skeleton-base:rgba(255,255,255,0.15)] sm:mt-0 sm:p-6"
+      className="mt-8 [--skeleton-base:rgba(255,255,255,0.15)] sm:mt-0"
     >
       <span className="sr-only">Loading estimate request form</span>
-      <div aria-hidden="true">
+      <div aria-hidden="true" className="rounded-xl border border-blue-100/50 bg-[#0045d7]/5 p-5 ring-1 ring-white/5 backdrop-blur-xl sm:p-6">
         <Skeleton shimmer={false} className="mt-3 h-9 max-w-72" />
         <Skeleton shimmer={false} className="mt-2 h-12" />
         <Skeleton shimmer={false} className="mt-4 h-5 max-w-40" />
@@ -41,10 +41,12 @@ export default function EstimateRequestFormSkeleton() {
               </div>
             </div>
           ))}
-          <Skeleton shimmer={false} className="h-16" />
-          <Skeleton shimmer={false} className="h-24" />
-          <Skeleton shimmer={false} className="h-5 max-w-64" />
         </div>
+      </div>
+      <div aria-hidden="true" className="mt-5 space-y-4 px-1">
+        <Skeleton shimmer={false} className="h-16" />
+        <Skeleton shimmer={false} className="h-24" />
+        <Skeleton shimmer={false} className="h-5 max-w-64" />
       </div>
     </div>
   );

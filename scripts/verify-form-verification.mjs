@@ -98,6 +98,19 @@ try {
     assert.doesNotMatch(document.body.textContent, /Verification starts when you use the form/);
     const form = document.querySelector('form');
     assert.ok(form, `${name} renders a native form`);
+    const disclosures = document.querySelector('[data-form-disclosures]');
+    if (name !== 'ReferralForm' && name !== 'MonthlyEstimator') {
+      assert.ok(disclosures, `${name} retains its informational disclosures`);
+      assert.equal(disclosures.closest('[data-form-card]'), null, `${name} disclosures sit outside the visual card`);
+      assert.ok(document.querySelector('[data-form-card]').compareDocumentPosition(disclosures) & Node.DOCUMENT_POSITION_FOLLOWING,
+        `${name} disclosures follow the card in reading order`);
+      if (name !== 'TellUsWhyForm') {
+        assert.equal(form.querySelectorAll('[data-form-card] input[type="radio"]').length || document.querySelectorAll('[data-form-card] input[type="radio"]').length, 4,
+          `${name} keeps both interactive consent choices inside the card`);
+        assert.match(disclosures.textContent, /Message\/data rates apply/);
+        assert.ok(disclosures.querySelector('a[href="/sms-terms-and-conditions"]'));
+      }
+    }
     const target = event === 'submit' ? form : form.querySelector('input:not([type="hidden"]):not([name="company"]),button');
     if (event === 'click') await fixture.click(target);
     else await fire(target, event);

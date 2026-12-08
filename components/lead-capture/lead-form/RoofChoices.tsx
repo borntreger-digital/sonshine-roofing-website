@@ -1,11 +1,10 @@
 'use client';
 
 import { cn } from '@/lib/utils';
+import StaticImage from '@/components/media/StaticMediaProvider';
 import { STANDARD_ROOF_AGE_OPTIONS } from './project-options';
 import {
-  CHOICE_GRID_CLASS,
   ChoiceIndicator,
-  ProjectOptionCardContent,
   SECTION_TITLE_BASE_CLASS,
   SECTION_EYELASH,
   PROJECT_OPTION_CARD_BASE_CLASS,
@@ -66,7 +65,7 @@ export function RoofTypeChoices({ value: selectedValue, onChange }: {
         What type of roof do you currently have?
       </h3>
       <p className={SECTION_EYELASH}>Helps us prep for your project</p>
-      <div className={CHOICE_GRID_CLASS}>
+      <div className="mt-3 grid grid-cols-4 gap-2 @lg:gap-3">
         {ROOF_TYPE_OPTIONS.map(({ value, label, imageSrc }) => {
           const selected = selectedValue === value;
           return (
@@ -82,7 +81,21 @@ export function RoofTypeChoices({ value: selectedValue, onChange }: {
               )}
               aria-pressed={selected}
             >
-              <ProjectOptionCardContent option={{ label, imageSrc }} selected={selected} />
+              <span className="relative aspect-7/3 w-full overflow-hidden rounded-t-xl bg-slate-100">
+                <StaticImage
+                  src={imageSrc}
+                  alt="" decorative crop fill
+                  sizes="(min-width: 1024px) 220px, 25vw"
+                  style={{ borderRadius: 0 }}
+                  className="object-cover transition-transform duration-300 ease-out motion-safe:group-hover:scale-105 motion-reduce:transition-none"
+                />
+                <span className="absolute right-1 top-1 rounded-full bg-white/90">
+                  <ChoiceIndicator selected={selected} />
+                </span>
+              </span>
+              <h4 className="flex min-h-11 w-full items-center justify-center px-1 py-2 text-center font-display text-xs font-semibold uppercase leading-snug text-slate-800 @sm:text-sm @lg:text-base">
+                {label}
+              </h4>
             </button>
           );
         })}

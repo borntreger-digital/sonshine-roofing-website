@@ -10,7 +10,6 @@ export const PROJECT_OPTION_CARD_SELECTED_CLASS =
   'border-(--brand-blue) bg-sky-50 ring-1 ring-(--brand-blue) shadow-sm';
 export const SECTION_TITLE_BASE_CLASS = 'text-xl font-semibold tracking-wide text-slate-700 sm:text-2xl';
 export const SECTION_EYELASH = 'my-1 text-sm text-slate-500';
-export const CHOICE_GRID_CLASS = 'mt-3 grid grid-cols-2 gap-3 @3xl:grid-cols-4';
 
 export function ChoiceIndicator({ selected }: { selected: boolean }) {
   return (
@@ -26,7 +25,7 @@ export function ChoiceIndicator({ selected }: { selected: boolean }) {
 type ProjectOptionCardContentProps = {
   option: { label: string; description?: string; imageSrc: string };
   headingLevel?: 3 | 4;
-  variant?: 'choice' | 'navigation';
+  variant?: 'choice' | 'compact' | 'navigation';
   selected?: boolean;
 };
 
@@ -34,6 +33,32 @@ export function ProjectOptionCardContent({ option, headingLevel = 4, variant = '
   const { label, description, imageSrc } = option;
   const Heading = `h${headingLevel}` as 'h3' | 'h4';
   const navigation = variant === 'navigation';
+  if (variant === 'compact') {
+    return (
+      <div className="flex w-full min-w-0 flex-col">
+        <div className="relative aspect-7/3 w-full overflow-hidden rounded-t-xl bg-slate-100">
+          <StaticImage
+            src={imageSrc}
+            alt="" decorative crop fill
+            sizes="(min-width: 1024px) 220px, 25vw"
+            style={{ borderRadius: 0 }}
+            className="object-cover transition-transform duration-300 ease-out motion-safe:group-hover:scale-105 motion-reduce:transition-none"
+          />
+          {selected !== undefined && (
+            <span className="absolute right-1 top-1 rounded-full bg-white/90">
+              <ChoiceIndicator selected={selected} />
+            </span>
+          )}
+        </div>
+        <div className="space-y-2 px-1 py-2 @sm:p-2 @lg:p-3">
+          <Heading className="flex min-h-11 items-center justify-center text-center font-display text-xs font-semibold uppercase leading-snug text-slate-800 [overflow-wrap:anywhere] @sm:text-sm @lg:text-base">
+            {label}
+          </Heading>
+          {description && <p className="text-center text-xs leading-relaxed text-slate-600 [overflow-wrap:anywhere] @lg:text-sm">{description}</p>}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="flex w-full min-w-0 flex-col">
       <div className="relative aspect-7/3 w-full overflow-hidden rounded-t-xl bg-slate-100">

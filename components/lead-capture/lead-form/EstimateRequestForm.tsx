@@ -19,6 +19,7 @@ import {
 import { useUtmParams } from '@/components/lead-capture/useUtmParams';
 import { redirectToThankYou } from '@/lib/lead-capture/thank-you';
 import LeadFormEnding from '@/components/lead-capture/shared/LeadFormEnding';
+import FormDisclosures from '@/components/lead-capture/shared/FormDisclosures';
 import { useLeadFormErrorFocus } from '@/components/lead-capture/shared/useLeadFormErrorFocus';
 import { renderHighlight } from '@/components/utils/renderHighlight';
 import { cn } from '@/lib/utils';
@@ -368,7 +369,7 @@ export default function EstimateRequestForm() {
     <form ref={formRef} onSubmit={handleSubmit} {...interactionProps} noValidate>
       <input type="text" name="company" className="hidden" tabIndex={-1} autoComplete="off" />
 
-      <div className={HERO_PANEL_CLASS}>
+      <div data-form-card className={HERO_PANEL_CLASS}>
         <div>
           <h2 className="mt-3 font-display text-3xl font-semibold leading-tight text-blue-50 sm:text-3xl">
             {renderedFormHeading}
@@ -400,7 +401,6 @@ export default function EstimateRequestForm() {
           actions={<LeadFormSubmitSection status={status} waiting={verification.waiting} />}
           consent={{
             classNames: HERO_SMS_CLASS_NAMES,
-            disclosureMode: 'shared',
             smsProjectConsent: form.smsProjectConsent,
             smsMarketingConsent: form.smsMarketingConsent,
             onChange: (field, value) => setField(field, value),
@@ -411,6 +411,7 @@ export default function EstimateRequestForm() {
           }}
         />
       </div>
+      <FormDisclosures className="mt-5 px-1" classNames={HERO_SMS_CLASS_NAMES} />
     </form>
   );
 }

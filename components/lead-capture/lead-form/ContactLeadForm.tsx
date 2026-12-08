@@ -31,7 +31,6 @@ import {
 } from '@/components/lead-capture/lead-form/project-options';
 import { useUtmParams } from '@/components/lead-capture/useUtmParams';
 import {
-  CHOICE_GRID_CLASS,
   SECTION_TITLE_BASE_CLASS,
   SECTION_EYELASH,
   PROJECT_OPTION_CARD_BASE_CLASS,
@@ -41,6 +40,7 @@ import {
 } from '@/components/lead-capture/lead-form/ProjectOptionCard';
 import { redirectToThankYou } from '@/lib/lead-capture/thank-you';
 import LeadFormEnding from '@/components/lead-capture/shared/LeadFormEnding';
+import FormDisclosures from '@/components/lead-capture/shared/FormDisclosures';
 import { useLeadFormErrorFocus } from '@/components/lead-capture/shared/useLeadFormErrorFocus';
 import { VERIFICATION_FAILURE_MESSAGE } from '@/lib/lead-capture/verification';
 import { useVerificationRecovery } from '@/components/lead-capture/shared/useVerificationRecovery';
@@ -282,7 +282,7 @@ export default function ContactLeadForm({
         {/* SECRET CIA HONEYPOT */}
         <input type="text" name="company" className="hidden" tabIndex={-1} autoComplete="off" />
         {/* OK, BACK TO THE SHOW */}
-        <div className={FORM_PANEL_CLASS}>
+        <div data-form-card className={FORM_PANEL_CLASS}>
           <LeadFormHeader title={title} titleHighlight={titleHighlight} description={description} />
 
           <div className="p-4 sm:p-6">
@@ -459,7 +459,7 @@ export default function ContactLeadForm({
                 <section className="@container">
                   <h3 className={SECTION_TITLE_BASE_CLASS}>How can we help?</h3>
                   <p className={SECTION_EYELASH}>Helps us route you faster</p>
-                  <div className={CHOICE_GRID_CLASS}>
+                  <div className="mt-3 grid grid-cols-4 gap-2 @lg:gap-3">
                     {projectOptions.map((option) => {
                       const selected = form.projectType === option.value;
                       return (
@@ -475,7 +475,7 @@ export default function ContactLeadForm({
                           )}
                           aria-pressed={selected}
                         >
-                          <ProjectOptionCardContent option={option} selected={selected} />
+                          <ProjectOptionCardContent option={option} selected={selected} variant="compact" />
                         </button>
                       );
                     })}
@@ -551,6 +551,7 @@ export default function ContactLeadForm({
             </div>
           </div>
         </div>
+        <FormDisclosures className="mt-5 px-1" />
       </form>
     </>
   );

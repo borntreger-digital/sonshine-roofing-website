@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createReactFixture } from './lib/react-fixture.mjs';
 
 const mocks = {};
-const { React, act, load, mount, click, close } = createReactFixture(mocks);
+const { React, act, load, mount, close } = createReactFixture(mocks);
 globalThis.FormData = window.FormData;
 globalThis.ResizeObserver = class { observe() {} disconnect() {} };
 const submissions = [], redirects = [], routerVisits = [];
@@ -45,6 +45,9 @@ function sharedPayload(payload) {
 let checks = 0;
 try {
   await reset(Referral);
+  assert.equal(document.querySelector('[data-form-card] h2').textContent, 'Submit a referral');
+  assert.ok(document.querySelector('[data-form-card] h2').parentElement.classList.contains('bg-sky-50'));
+  assert.equal(document.querySelector('[data-form-card] h2 svg'), null);
   await submit();
   assert.equal(submissions.length, 0);
   assert.match(document.body.textContent, /Enter the homeowner first name/);
@@ -95,13 +98,21 @@ try {
   checks++;
 
   await reset(Feedback);
+  assert.equal(document.querySelector('[name="smsProjectConsent"], [name="smsMarketingConsent"]'), null, 'Feedback has no SMS opt-in controls');
+  const feedbackCard = document.querySelector('[data-form-card]');
+  const disclosures = document.querySelector('[data-form-disclosures]');
+  assert.ok(feedbackCard);
+  assert.ok(disclosures);
+  assert.equal(feedbackCard.contains(disclosures), false, 'Disclosure copy sits outside the visual card');
+  assert.ok(feedbackCard.compareDocumentPosition(disclosures) & Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.equal(disclosures.querySelector('a[href="/sms-terms-and-conditions"]'), null);
+  assert.ok(disclosures.querySelector('a[href="/privacy-policy"]'));
+  assert.ok(document.querySelector('main > div').classList.contains('md:w-2/3'));
   await fill(identity);
   await submit();
   assert.equal(submissions.length, 0);
   assert.match(document.body.textContent, /Enter your feedback message/);
   await input('message', 'Synthetic feedback');
-  await click(document.querySelector('[name="smsProjectConsent"][value="yes"]'));
-  await click(document.querySelector('[name="smsMarketingConsent"][value="no"]'));
   document.querySelector('[name="cfToken"]').value = '';
   await submit();
   assert.equal(submissions.length, 0);
@@ -112,8 +123,6 @@ try {
     query.set('rating', rating);
     await reset(Feedback);
     await fill({ ...identity, message: 'Synthetic feedback' });
-    await click(document.querySelector('[name="smsProjectConsent"][value="yes"]'));
-    await click(document.querySelector('[name="smsMarketingConsent"][value="no"]'));
     nextResult = { ok: false, error: 'Synthetic unavailable service', fieldErrors: { 'contact.email': ['Synthetic email rejection'] } };
     await submit();
     assert.equal(redirects.length, 0);
@@ -128,7 +137,7 @@ try {
     assert.equal(feedback.payload.source.page, '/tell-us-why');
     assert.equal(feedback.payload.details.rating, expected);
     assert.equal(feedback.payload.details.message, 'Synthetic feedback');
-    assert.equal(feedback.payload.smsConsent.projectSms, 'yes');
+    assert.equal(feedback.payload.smsConsent.projectSms, 'no', 'Feedback does not collect SMS permission');
     assert.equal(feedback.payload.smsConsent.marketingSms, 'no');
     assert.deepEqual(feedback.options, { gtmEvent: { event: 'feedback_submitted', rating: expected, page: '/tell-us-why' }, metaPixelEvents: 'Contact', contactReadyCookie: false });
     assert.deepEqual(redirects, [feedback.payload], 'Success immediately delegates the existing thank-you redirect');
