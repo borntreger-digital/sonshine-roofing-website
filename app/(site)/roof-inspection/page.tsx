@@ -15,7 +15,7 @@ import { breadcrumbSchema, howToSchema, serviceSchema, webPageSchema } from '@/l
 import { getServicePageConfig } from '@/lib/seo/service-pages';
 import { SITE_ORIGIN } from '@/lib/seo/site';
 import Hero from '@/components/ui/Hero';
-import { HelpCircle, ArrowDown, InfoIcon, ArrowUpRight } from 'lucide-react';
+import { HelpCircle, ArrowDown, InfoIcon } from 'lucide-react';
 import { Suspense } from 'react';
 import ContactLeadForm from '@/components/lead-capture/lead-form/ContactLeadForm';
 import { getPersonProfileImage } from '@/lib/content/persons';
@@ -156,8 +156,8 @@ export default async function Page() {
                 className="btn btn-brand-blue btn-md shrink-0"
                 data-icon-affordance="down"
               >
-                Book Roof Inspection
-                <ArrowDown className="icon-affordance h-4 w-4" aria-hidden="true" />
+                Book a Tip Top Roof Check-up
+                <ArrowDown className="icon-affordance ml-1 h-4 w-4" aria-hidden="true" />
               </SmartLink>
             </aside>
 
@@ -172,12 +172,12 @@ export default async function Page() {
               <div className="m-0 text-slate-700">
                 <span className="text-slate-600">
                   Give us a call at{' '}
-                  <SmartLink href={settings?.phoneHref ?? '/contact-us'}>{settings?.phone ?? 'our office'}</SmartLink>{' '}
+                  <SmartLink href={settings?.phoneHref ?? '/contact-us'} className="text-(--brand-blue)">{settings?.phone ?? 'our office'}</SmartLink>{' '}
                   and mention you would like to join the{' '}
                   <SmartLink href="/roof-maintenance" className="text-(--brand-blue)">
                     Roof Care Club
-                    <ArrowUpRight className="h-4 w-4 inline ml-1" />
                   </SmartLink>
+                  .
                 </span>
               </div>
             </div>

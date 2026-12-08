@@ -5,6 +5,7 @@ import EmblaCarousel, { type EmblaCarouselType } from 'embla-carousel';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, Quote, X } from 'lucide-react';
+import { useHydrated } from '@/lib/ui/use-hydrated';
 import SmartLink from '../utils/SmartLink';
 import ReviewAttribution from './ReviewAttribution';
 import type { ReviewsSliderProps } from './types';
@@ -41,13 +42,12 @@ function lockReviewScroll() {
   };
 }
 
-export default function ReviewsSlider({ reviews, onReady, onError }: ReviewsSliderProps) {
+export default function ReviewsSlider({ reviews }: ReviewsSliderProps) {
+  const hydrated = useHydrated();
   const viewportRef = useRef<HTMLDivElement | null>(null);
-  const emblaRef = useRef<EmblaCarouselType | null>(null);
   const autoScrollRef = useRef<ReturnType<typeof AutoScroll> | null>(null);
+  const [enhanced, setEnhanced] = useState(false);
   const [canScroll, setCanScroll] = useState(false);
-  const [canGoBack, setCanGoBack] = useState(false);
-  const [canGoForward, setCanGoForward] = useState(false);
   const [carouselVersion, setCarouselVersion] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(true);
   const [paused, setPaused] = useState(false);
@@ -69,25 +69,57 @@ export default function ReviewsSlider({ reviews, onReady, onError }: ReviewsSlid
   }, []);
 
   useEffect(() => {
-    if (!viewportRef.current || !reviews.length) return;
+    const viewport = viewportRef.current;
+    const track = viewport?.firstElementChild as HTMLElement | null;
+    if (!viewport || !track || !reviews.length) return;
+    const slides = Array.from(track.children) as HTMLElement[];
+    const scrollLeft = viewport.scrollLeft;
+    const focusedIndex = slides.findIndex(slide => slide.contains(document.activeElement));
+    const nearestIndex = slides.reduce((nearest, slide, index) =>
+      Math.abs(slide.offsetLeft - slides[0].offsetLeft - scrollLeft) <
+      Math.abs(slides[nearest].offsetLeft - slides[0].offsetLeft - scrollLeft) ? index : nearest, 0);
+    // Embla owns these transforms only while enhanced. Preserve pre-existing styles.
+    const transforms = [track, ...slides].map(node => ({
+      node, value: node.style.getPropertyValue('transform'), priority: node.style.getPropertyPriority('transform'),
+    }));
     let carousel: EmblaCarouselType | undefined;
+    const destroy = () => {
+      autoScrollRef.current = null;
+      try { carousel?.destroy(); } catch {
+        // A failed plugin cleanup must not prevent the native row from recovering.
+      } finally {
+        carousel = undefined;
+        for (const { node, value, priority } of transforms) {
+          if (value) node.style.setProperty('transform', value, priority);
+          else node.style.removeProperty('transform');
+        }
+      }
+    };
+    const restoreNative = () => {
+      destroy();
+      viewport.scrollLeft = scrollLeft;
+      setEnhanced(false);
+      setCanScroll(false);
+    };
     try {
       const autoScroll = AutoScroll({
         speed: 1, startDelay: 0, playOnInit: false,
         stopOnInteraction: true, stopOnMouseEnter: false, stopOnFocusIn: false,
       });
       autoScrollRef.current = autoScroll;
-      carousel = EmblaCarousel(viewportRef.current, {
+      // Obtain a destroyable instance before activating plugins and DOM mutations.
+      carousel = EmblaCarousel(viewport, {
+        active: false, startIndex: focusedIndex >= 0 ? focusedIndex : nearestIndex,
         align: 'start', loop: reviews.length > 1, containScroll: 'keepSnaps', dragFree: true,
         breakpoints: { '(prefers-reduced-motion: reduce)': { duration: 0 } },
       }, [autoScroll]);
-      emblaRef.current = carousel;
+      viewport.scrollLeft = 0;
+      carousel.reInit({ active: true });
       const update = () => {
         const previous = carousel?.canScrollPrev() ?? false;
         const next = carousel?.canScrollNext() ?? false;
-        setCanGoBack(previous);
-        setCanGoForward(next);
         setCanScroll(previous || next);
+        setEnhanced(true);
       };
       update();
       carousel.on('select', update);
@@ -98,16 +130,16 @@ export default function ReviewsSlider({ reviews, onReady, onError }: ReviewsSlid
       });
       // Dragging is deliberate interaction; keep scrolling stopped until Resume is chosen.
       carousel.on('pointerDown', () => setPaused(true));
-      onReady?.();
+      const preserveInteraction = () => {
+        setHovered(viewport.parentElement?.matches(':hover') ?? false);
+        setFocusPaused(viewport.parentElement?.contains(document.activeElement) ?? false);
+      };
+      preserveInteraction();
     } catch {
-      onError?.();
+      restoreNative();
     }
-    return () => {
-      autoScrollRef.current = null;
-      emblaRef.current = null;
-      carousel?.destroy();
-    };
-  }, [reviews, onReady, onError]);
+    return destroy;
+  }, [reviews]);
 
   useEffect(() => {
     const shouldPlay = canScroll && !reducedMotion && !paused && !hovered && !focusPaused && !modalOpen;
@@ -169,7 +201,9 @@ export default function ReviewsSlider({ reviews, onReady, onError }: ReviewsSlid
       onFocusCapture={() => setFocusPaused(true)} onBlurCapture={event => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusPaused(false);
       }}>
-      <div ref={viewportRef} className="overflow-hidden px-5 py-3" data-review-viewport
+      <div ref={viewportRef} className={`${enhanced ? 'overflow-hidden' : 'overflow-x-auto'} scrollbar-none px-5 py-3 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue`}
+        data-review-viewport data-review-enhanced={enhanced || undefined}
+        role="group" aria-label="Customer review cards" tabIndex={enhanced ? -1 : 0}
         style={canScroll ? {
           WebkitMaskImage: 'linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent)',
           maskImage: 'linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent)',
@@ -178,7 +212,7 @@ export default function ReviewsSlider({ reviews, onReady, onError }: ReviewsSlid
           {reviews.map((review, index) => (
             <div key={review.id} className="min-w-0 shrink-0 basis-[80%] pl-4 md:basis-1/3 lg:basis-1/4"
               role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${reviews.length}`}>
-              <button type="button" onClick={event => openModal(index, event.currentTarget)}
+              <button type="button" disabled={!hydrated} onClick={event => openModal(index, event.currentTarget)}
                 aria-haspopup="dialog"
                 className="my-4 block w-full appearance-none rounded-xl border border-blue-300 bg-cyan-50 p-5 text-left shadow-md transition motion-safe:duration-300 hover:border-[#fb9216] hover:shadow-xl motion-safe:hover:-translate-y-0.5 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue">
                 <span className="flex items-start justify-between gap-3">
@@ -192,27 +226,19 @@ export default function ReviewsSlider({ reviews, onReady, onError }: ReviewsSlid
           ))}
         </div>
       </div>
-      {canScroll ? (
-        <div className="mb-4 flex flex-wrap justify-center gap-2" aria-label="Review carousel controls">
-          <button type="button" className={CONTROL_CLASS} aria-label="Previous reviews" disabled={!canGoBack}
-            onClick={() => { setPaused(true); emblaRef.current?.scrollPrev(reducedMotion); }}>
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" /><span className="sr-only">Previous reviews</span>
-          </button>
-          {!reducedMotion ? (
-            <button type="button" className={CONTROL_CLASS} onClick={() => {
-              // Honor an explicit Resume without moving keyboard focus. The next focus event pauses again.
+      {reviews.length > 1 ? (
+        <div className="mx-5 mb-2 flex h-8 justify-end">
+          {canScroll && !reducedMotion ? (
+            <button type="button" onClick={() => {
               if (paused) setFocusPaused(false);
               setPaused(value => !value);
             }}
-              aria-label={paused ? 'Resume automatic scrolling' : 'Pause automatic scrolling'}>
-              {paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}
-              {paused ? 'Resume' : 'Pause'}
+              aria-label={paused ? 'Resume automatic scrolling' : 'Pause automatic scrolling'}
+              title={paused ? 'Resume automatic scrolling' : 'Pause automatic scrolling'}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-300 bg-white/80 text-slate-600 transition hover:border-blue-400 hover:bg-blue-50 hover:text-brand-blue focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue">
+              {paused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
             </button>
           ) : null}
-          <button type="button" className={CONTROL_CLASS} aria-label="Next reviews" disabled={!canGoForward}
-            onClick={() => { setPaused(true); emblaRef.current?.scrollNext(reducedMotion); }}>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" /><span className="sr-only">Next reviews</span>
-          </button>
         </div>
       ) : null}
       {selected && createPortal(

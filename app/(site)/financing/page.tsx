@@ -15,7 +15,6 @@ import { breadcrumbSchema, serviceSchema, webPageSchema } from "@/lib/seo/schema
 import { getServicePageConfig } from "@/lib/seo/service-pages";
 import { SITE_ORIGIN } from "@/lib/seo/site";
 import Hero from "@/components/ui/Hero";
-import { toTitleCase } from "@/lib/ui/title-case";
 
 const SERVICE_PATH = "/financing";
 const SERVICE_CONFIG = getServicePageConfig(SERVICE_PATH);
@@ -392,7 +391,7 @@ export default async function FinancingPage() {
             heading="Financing FAQs"
             pagePath="/financing"
             limit={8}
-            initialItems={faqs.map((faq) => ({ ...faq, title: toTitleCase(faq.title) }))}
+            initialItems={faqs}
             seeMoreHref="/faq"
           />
 

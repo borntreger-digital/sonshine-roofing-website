@@ -120,6 +120,7 @@ export default function TipTopRoofCheckup({ className }: TipTopRoofCheckupProps)
       <h2 id="roof-checkup-heading" className={`${copyStyles.heading} mb-6`}>
         What We Look For
       </h2>
+      <p className="text-lg my-6">Our roof inspections consist of 18 detailed checkpoints, each with its own purpose detailed below.</p>
       {ROOF_CHECKUP_SECTIONS.map(({ key, title, items }) => (
         <section
           key={key}

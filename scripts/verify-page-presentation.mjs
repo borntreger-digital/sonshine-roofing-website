@@ -53,14 +53,6 @@ async function check(name, callback) {
 }
 
 try {
-  const { toTitleCase } = load('lib/ui/title-case.ts');
-  await check('title case preserves acronyms, proper names, contractions and punctuation', () => {
-    assert.equal(toTitleCase('Does PACE financing affect my FICO score?'), 'Does PACE Financing Affect My FICO Score?');
-    assert.equal(toTitleCase('How does SonShine Roofing work with YGrene?'), 'How Does SonShine Roofing Work with YGrene?');
-    assert.equal(toTitleCase('What’s next: a credit-based option?'), 'What’s Next: A Credit-Based Option?');
-    assert.equal(toTitleCase('A guide to iPhone photos and roof financing'), 'A Guide to iPhone Photos and Roof Financing');
-  });
-
   const Hero = load('components/ui/Hero.tsx').default;
   await check('regular hero presents semantic subtitle without upper or lower eyebrow slots', async () => {
     const subtitle = 'Residential roof repair in Sarasota, Florida, and surrounding areas.';
@@ -75,16 +67,16 @@ try {
   });
 
   const Financing = load('app/(site)/financing/page.tsx').default;
-  await check('financing headings and FAQ structured data share title case without mutating CMS records', async () => {
+  await check('financing FAQ headings and structured data preserve sentence-case CMS questions', async () => {
     const doc = await render(Financing);
     const headings = [...doc.querySelectorAll('h1,h2,h3,h4,h5,h6')].map((node) => node.textContent.trim());
-    for (const expected of ['Choose a Roof Financing Plan', 'Which Option Fits Me?', 'What’s Next?', 'Does PACE Financing Affect My FICO Score?']) {
+    for (const expected of ['Choose a Roof Financing Plan', 'Which Option Fits Me?', 'What’s Next?', 'Financing FAQs']) {
       assert.ok(headings.includes(expected), `Expected heading: ${expected}`);
     }
-    for (const heading of headings) assert.equal(heading, toTitleCase(heading));
     const schema = [...doc.querySelectorAll('script[type="application/ld+json"]')]
       .map((node) => JSON.parse(node.textContent)).find((entry) => entry['@type'] === 'FAQPage');
     const questions = [...doc.querySelectorAll('.faq-answer')].map((node) => node.closest('details').querySelector('h3').textContent);
+    assert.deepEqual(questions, originalFaqs.map((faq) => faq.title), 'Visible questions retain the exact CMS casing');
     assert.deepEqual(schema.mainEntity.map((entry) => entry.name), questions);
     assert.deepEqual(faqs, originalFaqs, 'The canonical CMS question data is unchanged');
     const FaqList = load('components/dynamic-content/faq/FaqInlineList.tsx').default;

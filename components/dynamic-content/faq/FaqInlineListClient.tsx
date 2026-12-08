@@ -143,7 +143,7 @@ const FaqItem = forwardRef<HTMLDetailsElement, FaqItemProps>(function FaqItem(
   return (
     <Accordion
       ref={ref}
-      summary={<h3 className="text-base md:text-xl font-normal text-slate-800">{title}</h3>}
+      summary={<h3 className="text-base md:text-xl font-semibold text-slate-800">{title}</h3>}
       size="md"
       tone="soft"
       radius="xl"

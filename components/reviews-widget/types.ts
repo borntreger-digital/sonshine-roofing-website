@@ -25,6 +25,4 @@ export type CarouselReview = {
 
 export type ReviewsSliderProps = {
   reviews: CarouselReview[];
-  onReady?: () => void;
-  onError?: () => void;
 };

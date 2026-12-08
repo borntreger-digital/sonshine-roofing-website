@@ -310,6 +310,9 @@ check('CMS HTML remains sanitized and review text is escaped', () => {
   assert.equal([...doc.querySelectorAll('[data-location-hub] img')].filter(node => !node.closest('[aria-labelledby="location-services"]')).length, 0);
   assert.equal(doc.querySelectorAll('a[href^="javascript:"], script:not([type="application/ld+json"])').length, 0);
   assert.doesNotMatch(doc.querySelector('[data-location-hub]').innerHTML, /unsafeOverview|unsafeFaq|unsafeSponsor/);
-  assert.match(doc.querySelector('blockquote').textContent, /<img src=x onerror=unsafeReview\(\)>/);
+  const reviewCard = doc.querySelector('[data-review-viewport] button[aria-haspopup="dialog"]');
+  assert.ok(reviewCard, 'The server-rendered review card is present');
+  assert.equal(reviewCard.querySelector('span.mt-4').textContent, props.reviews.local[0].text);
+  assert.equal(reviewCard.querySelectorAll('img, [onerror]').length, 0, 'Review text does not become executable markup');
 });
 process.stdout.write(`${checks} location component fixtures passed.\n`);
