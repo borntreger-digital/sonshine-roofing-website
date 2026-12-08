@@ -47,9 +47,8 @@ function loadSource(filename) {
     if (id === '@/lib/content/static-media') return {
       staticImage: () => ({ url: 'https://images.test/badge.png', description: 'Fixture certification', width: 100, height: 100 }),
     };
-    if (id === '@/components/lead-capture/lead-form/LeadForm') return () => null;
-    if (id === '@/components/lead-capture/lead-form/Fallback') return { LeadFormFallback: () => null };
-    if (id === '@/components/lead-capture/lead-form/config') return { restoreLeadSuccessState: () => null };
+    if (id === '@/components/lead-capture/lead-form/EstimateRequestForm') return () => null;
+    if (id === '@/components/lead-capture/lead-form/EstimateRequestFormSkeleton') return () => null;
     if (id === '../utils/OpenOrClosed' || id === '../utils/CopyButton') return () => null;
     if (id === 'server-only' || id.includes('directus-')) throw new Error(`Unexpected server import: ${id}`);
     if (id.startsWith('@/') || id.startsWith('.')) {

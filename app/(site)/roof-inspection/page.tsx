@@ -17,7 +17,7 @@ import { SITE_ORIGIN } from '@/lib/seo/site';
 import Hero from '@/components/ui/Hero';
 import { HelpCircle, ArrowDown, InfoIcon } from 'lucide-react';
 import { Suspense } from 'react';
-import EvenSimplerLeadForm from '@/components/lead-capture/lead-form/EvenSimplerLeadForm';
+import ContactLeadForm from '@/components/lead-capture/lead-form/ContactLeadForm';
 import { getPersonProfileImage } from '@/lib/content/persons';
 
 const SERVICE_PATH = '/roof-inspection';
@@ -199,9 +199,9 @@ export default async function Page() {
             <div className="bg-slate-200 h-px my-8" />
 
             <Suspense fallback={null}>
-              <EvenSimplerLeadForm
-                projectType="maintenance"
-                page="/roof-inspection"
+              <ContactLeadForm
+                project={{ mode: 'fixed', value: 'maintenance' }}
+                sourcePage="/roof-inspection"
                 title="Book a Roof Inspection"
                 titleHighlight="Roof Inspection"
               />

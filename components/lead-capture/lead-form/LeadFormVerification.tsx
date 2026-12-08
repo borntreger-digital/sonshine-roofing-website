@@ -10,10 +10,9 @@ const Turnstile = dynamic(() => import('../Turnstile'), { ssr: false });
 
 type Props = {
   verification: ReturnType<typeof useLeadVerification>;
-  tone: 'default' | 'hero';
 };
 
-export default function LeadFormVerification({ verification, tone }: Props) {
+export default function LeadFormVerification({ verification }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<'normal' | 'compact' | null>(null);
   const { active, state, waiting, timedOut, generation, onStateChange, onTokenChange, reset, cancel } = verification;
@@ -49,7 +48,7 @@ export default function LeadFormVerification({ verification, tone }: Props) {
             <Turnstile active key={generation} size={size} action="contact-lead" onTokenChange={onTokenChange} onStateChange={onStateChange} />
           ) : null}
         </div>
-        {failed || waiting ? <div className={`${styles.status} ${tone === 'hero' ? 'text-slate-300' : 'text-slate-600'}`}>
+        {failed || waiting ? <div className={`${styles.status} text-slate-300`}>
           {failed ? <p role="alert" aria-atomic="true">{message}</p> : null}
           {waiting ? <button type="button" className="underline" onClick={cancel}>Cancel waiting</button> : null}
           {failed ? (

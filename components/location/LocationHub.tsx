@@ -1,6 +1,6 @@
 import { CalendarDays, HandCoins, ShieldCheck } from 'lucide-react';
 import LandingHero from '@/components/marketing/landing-page/LandingHero';
-import InitialNavigation from '@/components/lead-capture/lead-form/InitialNavigation';
+import ServiceNavigation from '@/components/marketing/ServiceNavigation';
 import ProjectArchiveCard from '@/components/dynamic-content/project/ProjectArchiveCard';
 import { PROJECT_PREVIEW_GRID_CLASS, CONTENT_PREVIEW_IMAGE_SIZES } from '@/components/dynamic-content/card-utils';
 import FaqInlineListClient from '@/components/dynamic-content/faq/FaqInlineListClient';
@@ -91,7 +91,7 @@ export default function LocationHub({
       <LandingHero variant="location" title={page.title}
         highlightText={['BEST', 'Over 39 Years']} description={page.introduction} />
       <div data-location-hub className="mx-auto flex max-w-7xl flex-col gap-20 px-4 py-14 md:gap-24 md:py-20">
-        <InitialNavigation heading={`Roofing Services in ${page.name}`} headingId="location-services"
+        <ServiceNavigation heading={`Roofing Services in ${page.name}`} headingId="location-services"
           description="Prefer to learn more first? Start with the page that fits your situation."
           highlightText={page.name} embedded trustPills={(
             <div className={cn(FEATURE_LIST_CLASS, 'mt-6 pb-0')}>

@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import Section from '@/components/layout/Section';
-import SimpleLeadForm from '@/components/lead-capture/lead-form/SimpleLeadForm';
+import ContactLeadForm from '@/components/lead-capture/lead-form/ContactLeadForm';
 import SmartLink from '@/components/utils/SmartLink';
 import { ArrowUpRight, Smartphone } from 'lucide-react';
 import StaticImage from '@/components/media/StaticImage';
@@ -153,8 +153,9 @@ export default async function Page() {
                 </div>
               }
             >
-              <SimpleLeadForm
-                selectableProjectTypes={['repair', 'retail', 'maintenance', 'something-else']}
+              <ContactLeadForm
+                project={{ mode: 'select', options: ['repair', 'retail', 'maintenance', 'something-else'] }}
+                sourcePage="/contact-us"
               />
             </Suspense>
           </div>

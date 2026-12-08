@@ -1,16 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Turnstile from '@/components/lead-capture/Turnstile';
-import SmartLink from '@/components/utils/SmartLink';
 import LeadFormEnding from '@/components/lead-capture/shared/LeadFormEnding';
+import FormDisclosures from '@/components/lead-capture/shared/FormDisclosures';
+import { FORM_PANEL_CLASS } from '@/components/lead-capture/lead-form/LeadFormPresentation';
 import { useLeadFormErrorFocus } from '@/components/lead-capture/shared/useLeadFormErrorFocus';
 import {
   buildN8nLeadPayload,
   mapLeadApiFieldErrors,
-  type SmsConsentFieldValue,
-  validateSmsConsentDraft,
   validateEmail,
   sanitizePhoneInput,
   isUsPhoneComplete,
@@ -45,15 +44,11 @@ export default function TellUsWhyForm() {
   const rating = toRatingString(qs?.get('rating') ?? null);
   const ratingValue = ratingValueLookup[rating];
 
-  const [status, setStatus] = useState<'idle' | 'sending' | 'ok' | 'err'>('idle');
+  const [status, setStatus] = useState<'idle' | 'sending' | 'err'>('idle');
   const [err, setErr] = useState<string | null>(null);
   const { formRef, focusErrors } = useLeadFormErrorFocus();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const onVerificationToken = useVerificationRecovery(setErr, setFieldErrors);
-  const [smsProjectConsent, setSmsProjectConsent] = useState<SmsConsentFieldValue>('');
-  const [smsMarketingConsent, setSmsMarketingConsent] = useState<SmsConsentFieldValue>('');
-  const [countdown, setCountdown] = useState(3);
-  const router = useRouter();
 
   const clearFieldError = (field: string) => {
     if (err) setErr(null);
@@ -64,20 +59,6 @@ export default function TellUsWhyForm() {
       return next;
     });
   };
-
-  useEffect(() => {
-    if (status !== 'ok') return;
-
-    const tick = setInterval(() => setCountdown((prev) => (prev > 0 ? prev - 1 : 0)), 1000);
-    const redirectTimer = setTimeout(() => {
-      router.push('/');
-    }, 3000);
-
-    return () => {
-      clearInterval(tick);
-      clearTimeout(redirectTimer);
-    };
-  }, [status, router]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -109,9 +90,6 @@ export default function TellUsWhyForm() {
     } else if (!isUsPhoneComplete(phoneDigits)) {
       nextErrors.phone = 'Enter a valid US phone number (10 digits).';
     }
-
-    const smsErrors = validateSmsConsentDraft({ smsProjectConsent, smsMarketingConsent });
-    Object.assign(nextErrors, smsErrors);
 
     if (Object.keys(nextErrors).length) {
       focusErrors();
@@ -151,8 +129,8 @@ export default function TellUsWhyForm() {
         phone,
       },
       smsConsent: {
-        smsProjectConsent,
-        smsMarketingConsent,
+        smsProjectConsent: 'no',
+        smsMarketingConsent: 'no',
       },
       details: {
         rating: ratingValue,
@@ -188,141 +166,120 @@ export default function TellUsWhyForm() {
     redirectToThankYou(payload);
   }
 
-  if (status === 'ok') {
-    return (
-      <main className="container-edge mx-auto max-w-2xl py-10">
-        <h2 className="text-3xl font-semibold">Thanks for telling us.</h2>
-        <p className="mt-2 text-slate-700">
-          We read every note and will reach out if we need more details. Since 1987 we’ve got you covered.
-        </p>
-        <p className="mt-4 text-slate-700">Redirecting in {countdown}…</p>
-        <SmartLink href="/" className="mt-2 inline-block text-(--brand-blue)">
-          If you are not redirected automatically, click here.
-        </SmartLink>
-      </main>
-    );
-  }
-
   return (
-    <main className="container-edge mx-auto max-w-2xl py-10">
-      <h1 className="text-3xl font-semibold">Tell us what went wrong</h1>
-      <p className="mt-2 text-slate-700">Your honest feedback helps us fix issues fast and do right by you.</p>
+    <main className="container-edge py-10">
+      <div className="mx-auto w-full md:w-2/3">
+        <h1 className="text-3xl font-semibold">Tell us what went wrong</h1>
+        <p className="mt-2 text-slate-700">Your honest feedback helps us fix issues fast and do right by you.</p>
 
-      <form ref={formRef} onSubmit={onSubmit} className="mt-6 space-y-5" noValidate>
-        {/* Honeypot field (hidden from humans) */}
-        <input type="text" name="company" className="hidden" tabIndex={-1} autoComplete="off" />
+        <form ref={formRef} onSubmit={onSubmit} className="mt-6" noValidate>
+          <div className={FORM_PANEL_CLASS} data-form-card>
+            <div className="space-y-5 p-4 sm:p-6">
+              {/* Honeypot field (hidden from humans) */}
+              <input type="text" name="company" className="hidden" tabIndex={-1} autoComplete="off" />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <label className="block">
-            <span className="text-sm">First name*</span>
-            <input
-              name="firstName"
-              required
-              autoComplete="given-name"
-              className={cn(INPUT_CLASS, fieldErrors.firstName && INPUT_ERROR_CLASS)}
-              onChange={() => clearFieldError('firstName')}
-              aria-invalid={Boolean(fieldErrors.firstName)}
-              aria-describedby={fieldErrors.firstName ? 'firstName-error' : undefined}
-            />
-            {fieldErrors.firstName ? <span id="firstName-error" className={FIELD_ERROR_CLASS}>{fieldErrors.firstName}</span> : null}
-          </label>
-          <label className="block">
-            <span className="text-sm">Last name*</span>
-            <input
-              name="lastName"
-              required
-              autoComplete="family-name"
-              className={cn(INPUT_CLASS, fieldErrors.lastName && INPUT_ERROR_CLASS)}
-              onChange={() => clearFieldError('lastName')}
-              aria-invalid={Boolean(fieldErrors.lastName)}
-              aria-describedby={fieldErrors.lastName ? 'lastName-error' : undefined}
-            />
-            {fieldErrors.lastName ? <span id="lastName-error" className={FIELD_ERROR_CLASS}>{fieldErrors.lastName}</span> : null}
-          </label>
-        </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="text-sm">First name*</span>
+                  <input
+                    name="firstName"
+                    required
+                    autoComplete="given-name"
+                    className={cn(INPUT_CLASS, fieldErrors.firstName && INPUT_ERROR_CLASS)}
+                    onChange={() => clearFieldError('firstName')}
+                    aria-invalid={Boolean(fieldErrors.firstName)}
+                    aria-describedby={fieldErrors.firstName ? 'firstName-error' : undefined}
+                  />
+                  {fieldErrors.firstName ? <span id="firstName-error" className={FIELD_ERROR_CLASS}>{fieldErrors.firstName}</span> : null}
+                </label>
+                <label className="block">
+                  <span className="text-sm">Last name*</span>
+                  <input
+                    name="lastName"
+                    required
+                    autoComplete="family-name"
+                    className={cn(INPUT_CLASS, fieldErrors.lastName && INPUT_ERROR_CLASS)}
+                    onChange={() => clearFieldError('lastName')}
+                    aria-invalid={Boolean(fieldErrors.lastName)}
+                    aria-describedby={fieldErrors.lastName ? 'lastName-error' : undefined}
+                  />
+                  {fieldErrors.lastName ? <span id="lastName-error" className={FIELD_ERROR_CLASS}>{fieldErrors.lastName}</span> : null}
+                </label>
+              </div>
 
-        <label className="block">
-          <span className="text-sm">Email address*</span>
-          <input
-            type="email"
-            name="email"
-            required
-            autoComplete="email"
-            className={cn(INPUT_CLASS, fieldErrors.email && INPUT_ERROR_CLASS)}
-            onChange={() => clearFieldError('email')}
-            aria-invalid={Boolean(fieldErrors.email)}
-            aria-describedby={fieldErrors.email ? 'email-error' : undefined}
-          />
-          {fieldErrors.email ? <span id="email-error" className={FIELD_ERROR_CLASS}>{fieldErrors.email}</span> : null}
-        </label>
+              <label className="block">
+                <span className="text-sm">Email address*</span>
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  autoComplete="email"
+                  className={cn(INPUT_CLASS, fieldErrors.email && INPUT_ERROR_CLASS)}
+                  onChange={() => clearFieldError('email')}
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? 'email-error' : undefined}
+                />
+                {fieldErrors.email ? <span id="email-error" className={FIELD_ERROR_CLASS}>{fieldErrors.email}</span> : null}
+              </label>
 
-        <label className="block">
-          <span className="text-sm">Phone number*</span>
-          <input
-            type="tel"
-            name="phone"
-            autoComplete="tel"
-            inputMode="tel"
-            aria-describedby="phone-hint"
-            className={cn(INPUT_CLASS, fieldErrors.phone && INPUT_ERROR_CLASS)}
-            onChange={() => clearFieldError('phone')}
-            aria-invalid={Boolean(fieldErrors.phone)}
-          />
-          {fieldErrors.phone ? <span className={FIELD_ERROR_CLASS}>{fieldErrors.phone}</span> : null}
-          <p id="phone-hint" className="mt-1 text-xs text-slate-500">
-            Digits only, US numbers. Example: {formatPhoneExample()}
-          </p>
-        </label>
+              <label className="block">
+                <span className="text-sm">Phone number*</span>
+                <input
+                  type="tel"
+                  name="phone"
+                  autoComplete="tel"
+                  inputMode="tel"
+                  aria-describedby="phone-hint"
+                  className={cn(INPUT_CLASS, fieldErrors.phone && INPUT_ERROR_CLASS)}
+                  onChange={() => clearFieldError('phone')}
+                  aria-invalid={Boolean(fieldErrors.phone)}
+                />
+                {fieldErrors.phone ? <span className={FIELD_ERROR_CLASS}>{fieldErrors.phone}</span> : null}
+                <p id="phone-hint" className="mt-1 text-xs text-slate-500">
+                  Digits only, US numbers. Example: {formatPhoneExample()}
+                </p>
+              </label>
 
-        <label className="block">
-          <span className="text-sm">Message*</span>
-          <textarea
-            name="message"
-            rows={6}
-            required
-            autoComplete="off"
-            className={cn(INPUT_CLASS, fieldErrors.message && INPUT_ERROR_CLASS)}
-            onChange={() => clearFieldError('message')}
-            aria-invalid={Boolean(fieldErrors.message)}
-            aria-describedby={fieldErrors.message ? 'message-error' : undefined}
-          />
-          {fieldErrors.message ? <span id="message-error" className={FIELD_ERROR_CLASS}>{fieldErrors.message}</span> : null}
-        </label>
+              <label className="block">
+                <span className="text-sm">Message*</span>
+                <textarea
+                  name="message"
+                  rows={6}
+                  required
+                  autoComplete="off"
+                  className={cn(INPUT_CLASS, fieldErrors.message && INPUT_ERROR_CLASS)}
+                  onChange={() => clearFieldError('message')}
+                  aria-invalid={Boolean(fieldErrors.message)}
+                  aria-describedby={fieldErrors.message ? 'message-error' : undefined}
+                />
+                {fieldErrors.message ? <span id="message-error" className={FIELD_ERROR_CLASS}>{fieldErrors.message}</span> : null}
+              </label>
 
-        {/* Hidden rating (from query param) */}
-        <input type="hidden" name="rating" value={rating} readOnly />
+              {/* Hidden rating (from query param) */}
+              <input type="hidden" name="rating" value={rating} readOnly />
 
-        <LeadFormEnding
-          className="[--lead-form-gap:1.25rem]"
-          verification={
-            <div>
-              <Turnstile onTokenChange={onVerificationToken} />
-              {fieldErrors.cfToken ? <p className="mt-2 text-sm text-red-600">{fieldErrors.cfToken}</p> : null}
+              <LeadFormEnding
+                className="[--lead-form-gap:1.25rem]"
+                verification={
+                  <div>
+                    <Turnstile onTokenChange={onVerificationToken} />
+                    {fieldErrors.cfToken ? <p className="mt-2 text-sm text-red-600">{fieldErrors.cfToken}</p> : null}
+                  </div>
+                }
+                feedback={err ? <p role="alert" tabIndex={-1} className="text-sm text-red-600">{err}</p> : null}
+                actions={
+                  <div className="flex items-center gap-3">
+                    <button type="submit" disabled={status === 'sending'} className="btn btn-brand-orange btn-md">
+                      {status === 'sending' ? 'Sending…' : 'Send feedback'}
+                    </button>
+                  </div>
+                }
+              />
             </div>
-          }
-          feedback={err ? <p role="alert" tabIndex={-1} className="text-sm text-red-600">{err}</p> : null}
-          actions={
-            <div className="flex items-center gap-3">
-              <button type="submit" disabled={status === 'sending'} className="btn btn-brand-orange btn-md">
-                {status === 'sending' ? 'Sending…' : 'Send feedback'}
-              </button>
-            </div>
-          }
-          consent={{
-            smsProjectConsent,
-            smsMarketingConsent,
-            onChange: (field, value) => {
-              if (field === 'smsProjectConsent') setSmsProjectConsent(value);
-              if (field === 'smsMarketingConsent') setSmsMarketingConsent(value);
-              clearFieldError(field);
-            },
-            errors: {
-              smsProjectConsent: fieldErrors.smsProjectConsent,
-              smsMarketingConsent: fieldErrors.smsMarketingConsent,
-            },
-          }}
-        />
-      </form>
+          </div>
+          <FormDisclosures className="mt-6" includeSms={false} subject="feedback" />
+        </form>
+      </div>
     </main>
   );
 }

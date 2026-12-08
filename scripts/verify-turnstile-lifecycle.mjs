@@ -89,7 +89,7 @@ function load(filename) {
   new Function('require', 'module', 'exports', source)(localRequire, loaded, loaded.exports);
   return loaded.exports;
 }
-async function setup({ ready = false, variant = 'heroEmbedded', strict = false, wrapper = false, missingKey = false, prefocused = false } = {}) {
+async function setup({ ready = false, strict = false, wrapper = false, missingKey = false, prefocused = false } = {}) {
   if (mounted) await act(async () => mounted.unmount());
   timers.clear(); observers.clear(); cache = new Map(); instances = []; requests = []; redirects = []; events = [];
   responseMode = 'ok'; heldResponse = null; width = 360;
@@ -102,8 +102,8 @@ async function setup({ ready = false, variant = 'heroEmbedded', strict = false, 
     if (responseMode === 'hold') return new Promise(resolve => { heldResponse = resolve; });
     return Response.json({ ok: responseMode === 'ok', error: responseMode === 'ok' ? undefined : 'Synthetic rejection' }, { status: responseMode === 'ok' ? 200 : 503 });
   };
-  const Component = load(wrapper ? 'components/lead-capture/Turnstile.tsx' : 'components/lead-capture/lead-form/LeadForm.tsx').default;
-  const element = React.createElement(Component, wrapper ? { active: true } : { variant });
+  const Component = load(wrapper ? 'components/lead-capture/Turnstile.tsx' : 'components/lead-capture/lead-form/EstimateRequestForm.tsx').default;
+  const element = React.createElement(Component, wrapper ? { active: true } : {});
   const html = renderToString(element);
   if (!wrapper) {
     assert.doesNotMatch(html, /verification-slot|verification-status|Verification starts/);
@@ -139,15 +139,15 @@ function autofill() {
 let cases = 0;
 const passed = message => { cases++; console.log(`PASS ${message}`); };
 try {
-  for (const variant of ['heroEmbedded', 'heroOverlap', 'default']) {
-    await setup({ variant });
+  {
+    await setup();
     assert.equal(script(), null); assert.equal(instances.length, 0);
     await fire(form(), 'pointerdown'); assert.ok(script());
     await fire(form().elements.namedItem('email'), 'focusin');
     assert.equal(document.querySelectorAll('script[src*="challenges.cloudflare.com"]').length, 1);
     await readyScript(); assert.equal(instances.length, 1);
   }
-  passed('All layouts defer until interaction and share a single load');
+  passed('Estimate form defers until interaction and shares a single load');
 
   await setup(); await fire(form(), 'pointerdown');
   const verificationStatus = () => document.querySelector('[aria-label="Security verification"] :is([role="status"], [role="alert"])');
@@ -186,6 +186,7 @@ try {
   assert.equal(requests[0].contact.email, 'fixture@example.com');
   assert.equal(requests[0].smsConsent.projectSms, 'no');
   assert.equal(requests[0].antiSpam.cfToken, 'synthetic-fresh-token');
+  assert.equal(requests[0].details.formVariant, 'heroEmbedded', 'Compact submission preserves its routing marker');
   passed('Autofill plus immediate Submit resumes exactly once with the callback token');
 
   await setup({ ready: true }); await fire(form().elements.namedItem('email'), 'focusin');

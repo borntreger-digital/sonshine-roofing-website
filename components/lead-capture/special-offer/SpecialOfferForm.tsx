@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
 import Turnstile from '@/components/lead-capture/Turnstile';
 import LeadFormEnding from '@/components/lead-capture/shared/LeadFormEnding';
+import FormDisclosures from '@/components/lead-capture/shared/FormDisclosures';
 import { useLeadFormErrorFocus } from '@/components/lead-capture/shared/useLeadFormErrorFocus';
 import {
   buildN8nLeadPayload,
@@ -303,7 +304,8 @@ export default function SpecialOfferForm({
   };
 
   return (
-    <div className="not-prose rounded-xl border border-blue-100 bg-white p-6 shadow-xs print:hidden sm:p-8">
+    <div className="not-prose print:hidden">
+    <div data-form-card className="rounded-xl border border-blue-100 bg-white p-6 shadow-xs sm:p-8">
       <h2 className="text-2xl font-semibold text-slate-800">Redeem Offer</h2>
       <p className="mt-4 text-sm text-slate-600">
         Enter your details and we’ll email your coupon code and offer details. Our team will also
@@ -434,7 +436,6 @@ export default function SpecialOfferForm({
             </button>
           }
           consent={{
-            disclosureMode: 'shared',
             sectionIntro: 'Choose Yes or No for each option. You can receive your coupon with either choice.',
             smsProjectConsent: values.smsProjectConsent,
             smsMarketingConsent: values.smsMarketingConsent,
@@ -456,6 +457,8 @@ export default function SpecialOfferForm({
           }}
         />
       </form>
+    </div>
+    <FormDisclosures className="px-1" />
     </div>
   );
 }

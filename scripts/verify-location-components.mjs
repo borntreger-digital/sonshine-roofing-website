@@ -38,8 +38,8 @@ function loadSource(filename) {
       const attributes = { ...props }; delete attributes.prefetch;
       return React.createElement('a', attributes);
     };
-    if (id === '@/components/lead-capture/lead-form/LeadForm') return function FixtureLeadForm() { return null; };
-    if (id === '@/components/lead-capture/lead-form/Fallback') return { LeadFormFallback: () => null };
+    if (id === '@/components/lead-capture/lead-form/EstimateRequestForm') return function FixtureLeadForm() { return null; };
+    if (id === '@/components/lead-capture/lead-form/EstimateRequestFormSkeleton') return () => null;
     if (id === '@/lib/lead-capture/contact-lead') return { parseLeadSuccessCookie: () => null };
     if (id === '@/lib/content/site-settings-context') return { useSiteSettings: () => heroSettings };
     if (id === 'server-only' || id.includes('directus-site') || id.includes('directus-faqs')) throw new Error(`Unexpected server data import: ${id}`);
@@ -57,7 +57,7 @@ function loadSource(filename) {
 const Hub = loadSource(resolve(root, 'components/location/LocationHub.tsx')).default;
 const Coverage = loadSource(resolve(root, 'components/location/ServiceAreaSection.tsx')).default;
 const Hero = loadSource(resolve(root, 'components/marketing/landing-page/LandingHero.tsx')).default;
-const ServiceNavigation = loadSource(resolve(root, 'components/lead-capture/lead-form/InitialNavigation.tsx')).default;
+const ServiceNavigation = loadSource(resolve(root, 'components/marketing/ServiceNavigation.tsx')).default;
 const page = { id: 'area-local', name: 'Fixture City', slug: 'fixture-city', clientSlug: 'fixture-client', title: 'Roofing in Fixture City', introduction: 'Roofing services for Fixture City.', overviewHtml: null, mapImage: null };
 const emptyGroups = () => ({ local: [], nearby: [] });
 const baseProps = () => ({ page, projects: emptyGroups(), reviews: emptyGroups(), sponsors: emptyGroups(), neighborhoods: [], faqs: [] });

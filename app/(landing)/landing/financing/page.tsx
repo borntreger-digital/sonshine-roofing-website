@@ -13,7 +13,7 @@ import {
   LandingTrust,
 } from '@/components/landing/LandingSections';
 import FinancingProviders from '@/components/landing/financing/FinancingProviders';
-import EvenSimplerLeadForm from '@/components/lead-capture/lead-form/EvenSimplerLeadForm';
+import ContactLeadForm from '@/components/lead-capture/lead-form/ContactLeadForm';
 import StaticImage from '@/components/media/StaticImage';
 import SmartLink from '@/components/utils/SmartLink';
 import { getWebsitePageMetadata } from '@/lib/content/directus-site';
@@ -67,9 +67,9 @@ export default function FinancingLandingPage() {
             </p>
           }
         >
-          <EvenSimplerLeadForm
-            projectType="retail"
-            page={LANDING_PATH}
+          <ContactLeadForm
+            project={{ mode: 'fixed', value: 'retail' }}
+            sourcePage={LANDING_PATH}
             title="Book a Roof Replacement Estimate"
             titleHighlight="Roof Replacement"
             description="Tell us about your roof and the best way to reach you. We'll schedule a free roof assessment and help you understand options for financing."

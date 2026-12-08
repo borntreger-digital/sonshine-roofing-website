@@ -25,6 +25,7 @@ import {
 import ProjectTestimonial from '@/components/dynamic-content/project/ProjectTestimonial';
 import Turnstile from '@/components/lead-capture/Turnstile';
 import LeadFormEnding from '@/components/lead-capture/shared/LeadFormEnding';
+import FormDisclosures from '@/components/lead-capture/shared/FormDisclosures';
 import { useLeadFormErrorFocus } from '@/components/lead-capture/shared/useLeadFormErrorFocus';
 import {
   FINANCING_PRESETS,
@@ -1293,7 +1294,8 @@ export default function MonthlyEstimator({ defaultAmount = 15000 }: { defaultAmo
 
   if (!unlocked || !showCalculator) {
     return (
-      <div id="estimator" className={gradientShell}>
+      <div id="estimator">
+      <div data-form-card className={gradientShell}>
         <form ref={formRef} onSubmit={handleSubmit} noValidate className={innerPanelLocked}
           onPointerDownCapture={() => { hasFlowInteraction.current = true; }}
           onClickCapture={() => { hasFlowInteraction.current = true; }}
@@ -1386,10 +1388,7 @@ export default function MonthlyEstimator({ defaultAmount = 15000 }: { defaultAmo
                   <LeadFormEnding
                     verification={
                       <div>
-                        {step === thirdFormStepIndex ? <p className="text-xs italic text-slate-500">
-                          Quick verification keeps spam away. It never impacts your credit.
-                        </p> : null}
-                        <Turnstile className={step === thirdFormStepIndex ? 'pt-3' : undefined} onTokenChange={onVerificationToken} />
+                        <Turnstile onTokenChange={onVerificationToken} />
                       </div>
                     }
                     feedback={errorFeedback}
@@ -1441,6 +1440,13 @@ export default function MonthlyEstimator({ defaultAmount = 15000 }: { defaultAmo
             </div>
           </div>
         </form>
+      </div>
+      {step === thirdFormStepIndex ? (
+        <div className="mt-4 px-1">
+          <p className="text-xs italic text-slate-500">Quick verification keeps spam away. It never impacts your credit.</p>
+          <FormDisclosures />
+        </div>
+      ) : null}
       </div>
     );
   }

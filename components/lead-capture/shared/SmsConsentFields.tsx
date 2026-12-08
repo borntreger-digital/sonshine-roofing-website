@@ -43,12 +43,12 @@ type Props = {
   sectionEyebrow?: string;
   sectionTitle?: string;
   sectionIntro?: string;
-  disclosureMode?: 'perCard' | 'shared';
+  disclosureMode?: 'perCard' | 'shared' | 'none';
   showFooter?: boolean;
 };
 
-const DISCLOSURE_TEXT =
-  'Messaging rates vary based on your project needs. You can opt out at any time by replying STOP. Reply HELP if you are experiencing issues. Message/data rates apply.';
+export const SMS_DISCLOSURE_TEXT =
+  'Message frequency varies. Reply STOP to opt out at any time or HELP for help. Message/data rates apply.';
 
 const DEFAULT_CLASS_NAMES: SmsConsentFieldsClassNames = {
   root: 'space-y-4',
@@ -162,7 +162,7 @@ function ConsentCard({
         </label>
       </div>
       {showDisclosure ? (
-        <p className={cn(DEFAULT_CLASS_NAMES.disclosure, classNames.disclosure)}>{DISCLOSURE_TEXT}</p>
+        <p className={cn(DEFAULT_CLASS_NAMES.disclosure, classNames.disclosure)}>{SMS_DISCLOSURE_TEXT}</p>
       ) : null}
       {error && (
         <p id={errorId} className={cn(DEFAULT_CLASS_NAMES.error, classNames.error)}>
@@ -177,30 +177,66 @@ type SmsConsentFooterProps = {
   className?: string;
   classNames?: Partial<SmsConsentFieldsClassNames>;
   companyName?: string;
+  subject?: 'project' | 'feedback';
+  includeSmsTerms?: boolean;
 };
 
 export function SmsConsentFooter({
   className,
   classNames,
   companyName = 'SonShine Roofing',
+  subject = 'project',
+  includeSmsTerms = true,
 }: SmsConsentFooterProps) {
   return (
     <div className={cn(DEFAULT_CLASS_NAMES.footer, className, classNames?.footer)}>
       <p className={cn(DEFAULT_CLASS_NAMES.footerText, classNames?.footerText)}>
-        By submitting this form, you authorize {companyName} to reach out to you about your
-        project. We will never share your personal information with third parties for marketing
+        By submitting this form, you authorize {companyName} to reach out to you about your{' '}
+        {subject}. We will never share your personal information with third parties for marketing
         purposes. You can opt out at any time. Consent is not a condition of purchase.
       </p>
       <p className={cn(DEFAULT_CLASS_NAMES.footerLinks, classNames?.footerLinks)}>
-        <SmartLink href="/sms-terms-and-conditions" className={classNames?.footerLink}>
-          Terms &amp; Conditions
-        </SmartLink>
-        {' | '}
+        {includeSmsTerms ? <>
+          <SmartLink href="/sms-terms-and-conditions" className={classNames?.footerLink}>
+            Terms &amp; Conditions
+          </SmartLink>
+          {' | '}
+        </> : null}
         <SmartLink href="/privacy-policy" className={classNames?.footerLink}>
           Privacy Policy
         </SmartLink>
       </p>
     </div>
+  );
+}
+
+export function SmsConsentDisclosure({
+  classNames,
+  companyName = 'SonShine Roofing',
+  subject = 'project',
+}: Pick<SmsConsentFooterProps, 'classNames' | 'companyName' | 'subject'>) {
+  const linkClassName = cn(
+    'font-semibold text-(--brand-blue) underline underline-offset-2',
+    classNames?.footerLinks,
+    classNames?.footerLink,
+    'mt-0',
+  );
+
+  return (
+    <p className={cn('text-sm leading-5 text-slate-600', classNames?.sharedDisclosure)}>
+      Selecting Yes authorizes {companyName} to send SMS messages for that choice.{' '}
+      {SMS_DISCLOSURE_TEXT}{' '}
+      By submitting, you authorize us to contact you about your {subject}. We never share your
+      personal information with third parties for marketing purposes. Consent is not a condition
+      of purchase.{' '}
+      <SmartLink href="/sms-terms-and-conditions" className={linkClassName}>
+        Terms &amp; Conditions
+      </SmartLink>
+      {' | '}
+      <SmartLink href="/privacy-policy" className={linkClassName}>
+        Privacy Policy
+      </SmartLink>
+    </p>
   );
 }
 
@@ -258,7 +294,7 @@ export default function SmsConsentFields({
       </div>
 
       {disclosureMode === 'shared' ? (
-        <p className={cn(DEFAULT_CLASS_NAMES.sharedDisclosure, classNames?.sharedDisclosure)}>{DISCLOSURE_TEXT}</p>
+        <p className={cn(DEFAULT_CLASS_NAMES.sharedDisclosure, classNames?.sharedDisclosure)}>{SMS_DISCLOSURE_TEXT}</p>
       ) : null}
 
       {showFooter ? <SmsConsentFooter classNames={classNames} companyName={companyName} /> : null}

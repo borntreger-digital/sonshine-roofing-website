@@ -6,13 +6,15 @@ const { React, act, load, mount, render, click, close } = createReactFixture(moc
 globalThis.FormData = window.FormData;
 globalThis.ResizeObserver = class { observe() {} disconnect() {} };
 const submissions = [], redirects = [], successes = [];
-let cookieReads = 0;
+let verificationToken = 'synthetic-token';
+let onVerificationToken;
 let nextResult = { ok: true };
 mocks['next/dynamic'] = {
   __esModule: true,
-  default: () => function DynamicFixture({ action }) {
+  default: () => function DynamicFixture({ action, onTokenChange }) {
+    onVerificationToken = onTokenChange;
     return action
-      ? React.createElement('input', { type: 'hidden', name: 'cfToken', value: 'synthetic-token', readOnly: true })
+      ? React.createElement('input', { type: 'hidden', name: 'cfToken', value: verificationToken, readOnly: true })
       : React.createElement('p', { 'data-success': '' }, 'Success');
   },
 };
@@ -31,7 +33,6 @@ mocks['@/lib/lead-capture/thank-you'] = { redirectToThankYou: payload => redirec
 const contact = load('lib/lead-capture/contact-lead.ts');
 mocks['@/lib/lead-capture/contact-lead'] = {
   ...contact,
-  parseLeadSuccessCookie: () => { cookieReads++; return { projectType: 'retail', roofAge: '0-5-years' }; },
   persistLeadSuccessCookie: payload => successes.push(payload),
   submitLead: async (payload, options) => { submissions.push({ payload, options }); return nextResult; },
 };
@@ -103,7 +104,7 @@ try {
     assert.equal(img.dataset.decorative, 'true');
     assert.equal(img.dataset.crop, 'true');
     assert.equal(img.dataset.fill, 'true');
-    assert.equal(img.getAttribute('sizes'), '(min-width: 1024px) 240px, 50vw');
+    assert.equal(img.getAttribute('sizes'), '(min-width: 1024px) 220px, 50vw');
   }
   assert.equal(getRoofTypeLabel(''), null);
   await mount(RoofAgeChoices, { value: '', onChange() {}, error: 'Choose an age' });
@@ -112,19 +113,27 @@ try {
   assert.doesNotMatch(document.body.textContent, /Choose an age/);
   checks++;
 
-  for (const name of ['SimpleLeadForm', 'EvenSimplerLeadForm']) {
-    const Form = load(`components/lead-capture/lead-form/${name}.tsx`).default;
-    const simple = name === 'SimpleLeadForm';
-    const props = simple ? { selectableProjectTypes: ['repair'] } : { projectType: 'maintenance', page: '/landing/fixture', title: 'Fixture form', submitLabel: 'Fixture request' };
+  const { getRoofAgeLabelForDisplay, isProjectType } = load('components/lead-capture/lead-form/project-options.ts');
+  for (const [value, label] of ageOptions) assert.equal(getRoofAgeLabelForDisplay(value), label);
+  assert.equal(getRoofAgeLabelForDisplay(''), null);
+  assert.equal(getRoofAgeLabelForDisplay('unknown_roof-age'), 'Unknown Roof Age');
+  assert.equal(getRoofAgeLabelForDisplay(' -- '), null);
+  for (const value of ['repair', 'retail', 'maintenance', 'something-else']) assert.equal(isProjectType(value), true);
+  for (const value of ['', null, undefined, 'financing-link', 'project-gallery', 'toString']) assert.equal(isProjectType(value), false);
+  checks++;
+
+  const Form = load('components/lead-capture/lead-form/ContactLeadForm.tsx').default;
+  for (const mode of ['select', 'fixed']) {
+    const selectable = mode === 'select';
+    const props = selectable
+      ? { project: { mode, options: ['repair'] }, sourcePage: '/contact-us' }
+      : { project: { mode, value: 'maintenance' }, sourcePage: '/landing/fixture', title: 'Fixture form', submitLabel: 'Fixture request' };
     for (const [roofType, roofLabel] of [...roofOptions, ['', null]]) {
-      cookieReads = 0;
       submissions.length = redirects.length = successes.length = 0;
       nextResult = { ok: true };
       await mount(Form, props);
-      assert.equal(cookieReads, simple ? 1 : 0);
-      assert.equal(document.querySelector('[data-success]'), null, 'Cookie metadata does not replace the idle form');
       assert.equal(document.querySelectorAll('button[aria-pressed="true"]').length, 0);
-      if (simple) {
+      if (selectable) {
         const project = [...document.querySelectorAll('h4')].find(node => node.textContent === 'Roof Repair');
         await click(project?.closest('button'));
       } else {
@@ -138,15 +147,15 @@ try {
         await click(choice(roofLabel));
       }
       await submit();
-      assert.equal(submissions.length, 1, `${name} submits a synthetic fixture`);
+      assert.equal(submissions.length, 1, `${mode} mode submits a synthetic fixture`);
       const { payload, options } = submissions[0];
-      assert.equal(payload.details.projectType, simple ? 'repair' : 'maintenance');
+      assert.equal(payload.details.projectType, selectable ? 'repair' : 'maintenance');
       assert.equal(payload.details.roofType, roofType || 'Not provided');
       assert.equal(payload.details.roofTypeLabel, roofLabel || 'Not provided');
       assert.equal(payload.details.roofAge, roofType ? '10-15-years' : 'Not provided');
       assert.equal(payload.details.roofAgeLabel, roofType ? '10-15 yrs' : 'Not provided');
       assert.equal(payload.details.notes, roofType ? `Synthetic notes\n\nRoof type: ${roofLabel}` : 'Synthetic notes');
-      assert.equal(payload.source.page, simple ? '/contact-us' : '/landing/fixture');
+      assert.equal(payload.source.page, selectable ? '/contact-us' : '/landing/fixture');
       assert.equal(payload.source.gclid, 'synthetic-click');
       assert.equal(payload.source.utm_campaign, 'synthetic-campaign');
       assert.equal(payload.lead_source, 'google_ads');
@@ -175,7 +184,109 @@ try {
     assert.equal(choice('Not sure').getAttribute('aria-pressed'), 'true');
     checks++;
   }
-  console.log(`${checks} roof-choice scenarios passed: controlled values/reset, focus, images, both forms, mocked payloads, consent, attribution and age errors. No network requests.`);
+
+  const projectLabels = { repair: 'Roof Repair', retail: 'Roof Replacement', maintenance: 'Roof Inspection', 'something-else': 'Something Else' };
+  const routeCases = [
+    ...['', ...Object.keys(projectLabels)].map(projectType => ({
+      page: '/contact-us', projectType,
+      props: { project: { mode: 'select', options: Object.keys(projectLabels) }, sourcePage: '/contact-us' },
+    })),
+    ...[
+      ['/roof-repair', 'repair'],
+      ['/roof-replacement-sarasota-fl', 'retail'],
+      ['/roof-inspection', 'maintenance'],
+      ['/landing/roof-repair', 'repair'],
+      ['/landing/roof-replacement', 'retail'],
+      ['/landing/financing', 'retail'],
+    ].map(([page, projectType]) => ({ page, projectType, props: { project: { mode: 'fixed', value: projectType }, sourcePage: page } })),
+  ];
+  for (const scenario of routeCases) {
+    submissions.length = redirects.length = successes.length = 0;
+    nextResult = { ok: true };
+    await mount(Form, scenario.props);
+    if (scenario.props.project.mode === 'select') {
+      assert.deepEqual([...document.querySelectorAll('h4')].map(node => node.textContent).filter(label => Object.values(projectLabels).includes(label)), Object.values(projectLabels));
+      if (scenario.projectType) {
+        const heading = [...document.querySelectorAll('h4')].find(node => node.textContent === projectLabels[scenario.projectType]);
+        await click(heading.closest('button'));
+      }
+    }
+    await fillContact();
+    await input('notes', '');
+    await submit();
+    assert.equal(submissions.length, 1, `${scenario.page}/${scenario.projectType || 'unselected'} preserves optional project/notes submission`);
+    const { payload, options } = submissions[0];
+    assert.equal(payload.version, 'v2');
+    assert.equal(payload.formType, 'contact-lead');
+    assert.equal(payload.source.page, scenario.page);
+    assert.equal(payload.details.projectType, scenario.projectType || 'Not provided');
+    assert.equal(payload.details.notes, 'Not provided');
+    assert.equal(payload.address.state, 'FL');
+    assert.equal(payload.source.gclid, 'synthetic-click');
+    assert.equal(payload.source.utm_source, 'google');
+    assert.equal(payload.source.utm_medium, 'cpc');
+    assert.equal(payload.source.utm_campaign, 'synthetic-campaign');
+    assert.equal(payload.smsConsent.projectSms, 'yes');
+    assert.equal(payload.smsConsent.marketingSms, 'no');
+    assert.equal(options.gtmEvent.projectType, scenario.projectType);
+    assert.deepEqual(options.metaPixelEvents, ['Lead', 'Contact']);
+    assert.equal(successes.length, 1);
+    assert.equal(successes[0].projectType, scenario.projectType || 'contact');
+    assert.deepEqual(redirects, [payload]);
+    checks++;
+  }
+
+  for (const project of [{ mode: 'select', options: Object.keys(projectLabels) }, { mode: 'fixed', value: 'maintenance' }]) {
+    const props = { project, sourcePage: '/synthetic-validation' };
+    submissions.length = redirects.length = successes.length = 0;
+    nextResult = { ok: true };
+    await mount(Form, props);
+    await submit();
+    assert.equal(submissions.length, 0, 'Invalid contact fields never submit');
+    assert.equal(document.activeElement.name, 'firstName', 'First invalid control receives focus');
+    assert.equal(document.querySelector('[name="state"]').value, 'FL');
+    await fillContact();
+    await input('state', ' fl ');
+    await input('zip', '34240abc');
+    assert.equal(document.querySelector('[name="state"]').value, 'FL');
+    assert.equal(document.querySelector('[name="zip"]').value, '34240');
+    assert.equal(document.querySelector('[name="firstName"]').getAttribute('aria-invalid'), 'false');
+    checks++;
+
+    verificationToken = '';
+    await mount(Form, props);
+    await fillContact();
+    await submit();
+    assert.equal(submissions.length, 0, 'A missing token asks for retry instead of queueing the submission');
+    assert.equal(document.querySelector('[role="alert"]').textContent, load('lib/lead-capture/verification.ts').VERIFICATION_FAILURE_MESSAGE);
+    assert.equal(document.activeElement, document.querySelector('[role="alert"]'));
+    verificationToken = 'synthetic-token';
+    await act(async () => onVerificationToken(verificationToken));
+    assert.equal(document.querySelector('[role="alert"]'), null, 'A valid token clears the verification error');
+    assert.equal(submissions.length, 0, 'Token recovery does not submit automatically');
+    await submit();
+    assert.equal(submissions.length, 1, 'Retry submits once verification is ready');
+    checks++;
+
+    submissions.length = redirects.length = successes.length = 0;
+    await mount(Form, props);
+    await fillContact();
+    nextResult = { ok: false, error: 'Synthetic rejection', fieldErrors: { email: ['Check this email'] } };
+    const originalError = console.error;
+    console.error = (...args) => {
+      if (args[0] !== 'Lead submission failed') originalError(...args);
+    };
+    try { await submit(); } finally { console.error = originalError; }
+    assert.equal(document.activeElement.name, 'email', 'Mapped API field errors receive focus');
+    assert.match(document.body.textContent, /Check this email/);
+    assert.equal(redirects.length, 0);
+    assert.equal(successes.length, 0);
+    await input('email', 'retry@example.test');
+    assert.doesNotMatch(document.body.textContent, /Check this email/);
+    checks++;
+  }
+
+  console.log(`${checks} roof-choice scenarios passed: controlled values/reset, focus, images, both project modes, mocked payloads, consent, attribution and age errors. No network requests.`);
 } finally {
   await close();
 }
