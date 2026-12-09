@@ -10,7 +10,7 @@ import { PROJECT_PREVIEW_GRID_CLASS } from "@/components/dynamic-content/card-ut
 const presentation = {
   tabConfig: PROJECT_TAB_CONFIG,
   heading: "Shingle, Metal & Tile Roof Replacement",
-  highlight: "Roof Replacement",
+  highlight: "Shingle, Metal & Tile",
   filterLabel: "Filter by Material",
   ariaLabel: "Latest project filters",
   wrapperClassName: "px-4 max-w-[1600px] mx-auto",

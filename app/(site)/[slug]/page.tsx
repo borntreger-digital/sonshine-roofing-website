@@ -299,7 +299,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
         {/* Title + gradient stripe */}
         <div className="">
-          <h1 className="mb-0 text-3xl sm:text-4xl md:text-6xl">{post.title}</h1>
+          <h1 className="mb-0 text-3xl leading-tight sm:text-4xl md:text-6xl">{post.title}</h1>
         </div>
         <div className="h-[2px] my-4 w-full rounded-full bg-linear-to-r from-[#0045d7] to-[#00e3fe]" />
 
