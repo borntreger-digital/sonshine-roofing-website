@@ -14,7 +14,27 @@ function rule(selector) {
   return value;
 }
 function declaration(node, prop) { return node.nodes.find(item => item.type === 'decl' && item.prop === prop)?.value; }
+function layer(node) {
+  for (let parent = node.parent; parent; parent = parent.parent) {
+    if (parent.type === 'atrule' && parent.name === 'layer') return parent.params;
+  }
+}
 const prose = rule('.prose');
+// The Typography plugin emits its link colors in utilities. A more specific
+// brand selector in base still loses to that later cascade layer.
+const proseLinkSelector = '.prose :where(a):not(:where(.not-prose *), [data-button], .btn, .button, [data-ui-link])';
+assert.equal(layer(prose), 'utilities', 'Typography prose styles are generated in the utilities layer');
+for (const [selector, color] of [
+  [proseLinkSelector, 'var(--brand-blue)'],
+  [`${proseLinkSelector}:hover`, 'var(--link-hover)'],
+]) {
+  const linkRules = rules.filter(node => node.selector === selector);
+  assert.equal(linkRules.length, 1, `Expected one scoped prose link rule for ${selector}`);
+  const link = linkRules[0];
+  assert.equal(layer(link), 'utilities', 'Prose link colors must share the Typography utilities layer');
+  assert.equal(declaration(link, 'color'), color, 'Prose links retain their brand color tokens');
+  assert.ok(!link.nodes.some(node => node.type === 'decl' && node.important), 'Prose link colors must not require !important');
+}
 // Standard actions can grow with their labels; focus and press feedback remain
 // available without imposing motion on users who have reduced motion enabled.
 const button = rule('.btn');
@@ -74,4 +94,4 @@ rule('.bg-blue-10'); rule('.bg-orange-10');
 assert.equal(twMerge('shadow-xs shadow-lg'), 'shadow-lg');
 assert.equal(twMerge('text-(--brand-blue) text-white'), 'text-white');
 assert.equal(twMerge('motion-reduce:translate-y-1 motion-reduce:translate-y-2'), 'motion-reduce:translate-y-2');
-console.log('Verified generated v4 theme, prose, button sizing/focus/motion, focus fallback and class merging.');
+console.log('Verified generated v4 theme, prose typography/link layers and colors, button sizing/focus/motion, focus fallback and class merging.');
