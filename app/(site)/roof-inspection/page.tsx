@@ -277,12 +277,9 @@ export default async function Page() {
                 year.
               </p>
             </div>
-            <div className="bg-slate-200 h-px my-8" />
             </div>
-            <div className="bg-slate-200 h-px my-8" />
+            <ServicesAside activePath={SERVICE_PATH} />
           </div>
-
-          <ServicesAside activePath={SERVICE_PATH} />
 
         <div data-toc-exclude>
           <YouMayAlsoLike
