@@ -146,14 +146,21 @@ export default function SpecialOfferPopup({ offer }: Props) {
     if (isBlacklisted || isSuppressed()) return undefined;
 
     let timer: number | undefined;
-    const show = () => {
-      timer = window.setTimeout(() => {
-        if (!isSuppressed()) setIsOpen(true);
-      }, 300);
+    let frame: number | undefined;
+    const tryShow = () => {
+      if (isSuppressed()) { observer.disconnect(); return; }
+      if (document.querySelector('[aria-modal="true"]')) {
+        observer.observe(document.body, { childList: true, subtree: true });
+        return;
+      }
+      observer.disconnect();
+      setIsOpen(true);
     };
+    const observer = new MutationObserver(tryShow);
+    const show = () => { timer = window.setTimeout(tryShow, 300); };
 
     if (document.readyState === "complete") {
-      window.requestAnimationFrame(show);
+      frame = window.requestAnimationFrame(show);
     } else {
       window.addEventListener("load", show, { once: true });
     }
@@ -161,6 +168,8 @@ export default function SpecialOfferPopup({ offer }: Props) {
     return () => {
       window.removeEventListener("load", show);
       if (timer) window.clearTimeout(timer);
+      if (frame) window.cancelAnimationFrame(frame);
+      observer.disconnect();
     };
   }, [isBlacklisted, offer.slug]);
 

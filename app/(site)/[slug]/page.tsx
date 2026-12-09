@@ -21,7 +21,8 @@ import { SITE_ORIGIN } from '@/lib/seo/site';
 import YouMayAlsoLike from '@/components/engagement/YouMayAlsoLike';
 import ShareWhatYouThink from '@/components/engagement/ShareWhatYouThink';
 import ResourcesQuickLinks from '@/components/global-nav/static-pages/ResourcesQuickLinks';
-import BlogPostInlineImageLightbox from '@/components/dynamic-content/blog/BlogPostInlineImageLightbox';
+import InlinePhotoGallery from '@/components/media/photo-viewer/InlinePhotoGallery';
+import { editorialAssetOrigin } from '@/lib/content/editorial';
 import { getSiteSettings } from '@/lib/content/directus-site';
 
 export const revalidate = false;
@@ -356,9 +357,11 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             className="px-2 prose max-lg:max-w-none"
             dangerouslySetInnerHTML={{ __html: articleHtml }}
           />
-          <BlogPostInlineImageLightbox
+          <InlinePhotoGallery
             rootSelector="#article-root"
-            dialogLabel="Blog post image viewer"
+            contentKey={`${post.slug}:${post.modified ?? post.date}`}
+            contextLabel={post.title}
+            assetOrigin={editorialAssetOrigin()}
           />
 
           {/* Sidebar (desktop, sticky) */}

@@ -1,0 +1,79 @@
+.trigger {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 0;
+  cursor: zoom-in;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.image {
+  transition: transform 500ms ease-out;
+}
+.trigger:is(:hover, :focus-visible, :active) .image {
+  transform: scale(1.06);
+}
+.trigger:focus-visible {
+  outline: 3px solid var(--brand-blue);
+  outline-offset: 3px;
+}
+.overlay {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.2), transparent);
+  transition: opacity 200ms ease-out;
+}
+.trigger:is(:hover, :focus-visible, :active) .overlay {
+  opacity: 1;
+}
+.icon {
+  position: relative;
+  display: block;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 0.9);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.3);
+}
+.icon::before {
+  content: '';
+  position: absolute;
+  top: 0.8rem;
+  left: 0.8rem;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 2px solid rgb(15 23 42 / 0.95);
+  border-radius: 9999px;
+}
+.icon::after {
+  content: '';
+  position: absolute;
+  top: 1.6rem;
+  left: 1.55rem;
+  width: 0.55rem;
+  height: 2px;
+  border-radius: 9999px;
+  background: rgb(15 23 42 / 0.95);
+  transform: rotate(45deg);
+  transform-origin: left center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .image,
+  .overlay {
+    transition: none;
+  }
+  .trigger:is(:hover, :focus-visible, :active) .image {
+    transform: none;
+  }
+}

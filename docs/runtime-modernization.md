@@ -179,9 +179,9 @@ scripts on unapproved hosts. Since there is no script execution without
 hydration, the client component's noscript fallback is no longer a server-rendered
 tracking mechanism. Enabled/disabled/host gates and one-time queue flushing are
 covered by `verify:react-readiness`, alongside clock hydration, restored financing
-state, reduced-motion scores, heading changes and route-scoped lightboxes. The
-project gallery remembers its opening button explicitly, so Safari pointer clicks
-restore focus correctly even when the browser did not focus that button on click.
+state, reduced-motion scores, heading changes and the [shared photo viewer](photo-viewer.md).
+Blog articles and project/truck galleries remember their actual opening control,
+so Safari pointer clicks restore focus even when the browser did not focus it on click.
 
 Build-secret setup and the required per-capture cache ID are documented in
 [DEPLOY.md](../DEPLOY.md#local-docker-compatibility-checks).

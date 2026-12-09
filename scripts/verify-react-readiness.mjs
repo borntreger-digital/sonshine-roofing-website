@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { resolve, dirname } from 'node:path';
 import ts from 'typescript';
 import { JSDOM } from 'jsdom';
+import { runPhotoViewerChecks } from './photo-viewer-checks.mjs';
 const require = createRequire(import.meta.url);
 const root = resolve(new URL('../', import.meta.url).pathname);
 const React = require('react');
@@ -29,6 +30,7 @@ const host = (tag) => ({ children, ...props }) => {
   for (const key of ['initial','animate','exit','transition','layout','layoutId','whileInView','viewport','whileHover','whileTap','fill','priority','proseGuard','prefetch','crop','image','projectTitle','decorative']) delete props[key];
   return React.createElement(tag, props, children);
 };
+const motionHosts = new Map();
 const cache = new Map();
 function load(filename) {
   filename = resolve(root, filename);
@@ -43,7 +45,7 @@ function load(filename) {
       fetchPage: (_kind, query, signal) => new Promise(resolve => pageRequests.push({ query, signal, resolve })),
     };
     if (id === '@/components/dynamic-content/blog/BlogArchiveCard' || id === '@/components/dynamic-content/project/ProjectArchiveCard') return {__esModule:true, default: () => null};
-    if (id.endsWith('.css')) return {};
+    if (id.endsWith('.css')) return { __esModule: true, default: new Proxy({}, { get: (_, key) => String(key) }) };
     if (id === 'next/script') return { __esModule: true, default: ({id}) => React.createElement('i', { 'data-script': id }) };
     if (id === 'next/navigation') return { useSearchParams: () => new URLSearchParams(), usePathname: () => pathname };
     if (id === 'next/image') return { __esModule: true, default: host('img') };
@@ -52,7 +54,7 @@ function load(filename) {
     if (id === 'next/link' || id === '@/components/utils/SmartLink' || id === '@/components/utils/SitePhoneLink') return { __esModule: true, default: host('a') };
     if (id === '@/components/dynamic-content/project/ProjectTestimonial') return { __esModule: true, default: () => null };
     if (id === '@/components/lead-capture/Turnstile') return { __esModule: true, default: () => React.createElement('input', { type: 'hidden', name: 'cfToken', value: 'synthetic', readOnly: true }) };
-    if (id === 'framer-motion') return { motion: new Proxy({}, { get: (_, tag) => host(tag) }), AnimatePresence: ({children}) => children, LayoutGroup: ({children}) => children, useReducedMotion: () => true };
+    if (id === 'framer-motion') return { motion: new Proxy({}, { get: (_, tag) => { if (!motionHosts.has(tag)) motionHosts.set(tag, host(tag)); return motionHosts.get(tag); } }), AnimatePresence: ({children}) => children, LayoutGroup: ({children}) => children, useReducedMotion: () => true };
     if (id.startsWith('@/') || id.startsWith('.')) {
       const base = id.startsWith('@/') ? resolve(root,id.slice(2)) : resolve(dirname(filename),id);
       return load([base,`${base}.ts`,`${base}.tsx`,`${base}.mjs`].find(existsSync));
@@ -175,16 +177,10 @@ try {
   dom.reconfigure({url:'https://example.test/'});
   await clean();
 
-  const Lightbox = load('components/dynamic-content/blog/BlogPostInlineImageLightbox.tsx').default;
-  document.body.insertAdjacentHTML('beforeend','<article id="article-root"><img src="https://example.test/fixture.png" alt="Synthetic roof"></article>');
-  mounted=createRoot(document.getElementById('root'));
-  await act(async () => mounted.render(React.createElement(Lightbox)));
-  await click(document.querySelector('[data-blog-inline-lightbox-trigger]'));
-  assert.ok(document.querySelector('[role="dialog"]'));
-  pathname='/next-post';
-  await act(async () => mounted.render(React.createElement(Lightbox)));
-  assert.equal(document.querySelector('[role="dialog"]'),null,'Route change closes prior image');
-  await clean();
+  await runPhotoViewerChecks({ React, act, load, mount, clean, dom,
+    render: async (Component, props) => act(async () => mounted.render(React.createElement(Component, props))),
+    setPathname: value => { pathname = value; },
+  });
 
   const { NavMenu } = load('components/global-nav/header/NavMenu.tsx');
   await mount(NavMenu, { navigation: [
@@ -300,5 +296,5 @@ try {
   await act(async () => reviewLink.focus());
   assert.equal(document.activeElement, reviewLink, 'The styled review link retains keyboard focus ownership');
   await clean();
-  console.log('Analytics gates/queue, React hydration/clock, restored calculator, reduced motion, DOM headings, route-scoped lightbox, desktop menu and review CTA checks passed.');
+  console.log('Analytics gates/queue, React hydration/clock, restored calculator, reduced motion, DOM headings, shared photo viewer/article boundaries, desktop menu and review CTA checks passed.');
 } finally { await clean(); dom.window.close(); }

@@ -14,6 +14,7 @@ import type { WebsitePage } from './directus-site';
 import type { Review } from '@/components/reviews-widget/types';
 
 export type EditorialSnapshot = {
+  assetOrigin: string;
   version: 1;
   clientSlug: string;
   posts: NormalizedBlogPost[];
@@ -30,4 +31,9 @@ export type EditorialSnapshot = {
 
 export function deployedEditorial(): EditorialSnapshot {
   return deploymentBundle().snapshots['editorial.json'] as EditorialSnapshot;
+}
+
+/** Public asset base from the same sealed bundle as the rendered article. */
+export function editorialAssetOrigin(): string {
+  return deployedEditorial().assetOrigin;
 }
