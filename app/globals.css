@@ -615,9 +615,12 @@
 
   .prose blockquote {
     border-left: 4px solid transparent;
+    border-top: 1px solid #fb9216;
+    border-bottom: 1px solid #fb9216;
+    border-right: 1px solid #fb9216;
     background:
-      linear-gradient(#ffffff, #ffffff) padding-box,
-      linear-gradient(180deg, var(--brand-blue), var(--brand-cyan)) border-box;
+      linear-gradient(#fff7ed, #fff7ed) padding-box,
+      var(--brand-orange) border-box;
     @apply rounded-xl p-4 text-slate-700;
   }
 
