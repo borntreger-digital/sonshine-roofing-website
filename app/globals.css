@@ -467,15 +467,6 @@
   ::selection { background: color-mix(in oklab, var(--brand-blue) 20%, var(--brand-cyan)); color: #fff; }
 
   a {text-underline-offset: 2px; text-decoration-thickness: 1.5px;}
-  /* NOTE: Prose link styles are intentionally scoped; avoid adding unscoped `.prose a` rules elsewhere. */
-  /* Style links in prose, but NOT buttons or anything inside .not-prose blocks */
-  .prose :where(a):not(:where(.not-prose *), [data-button], .btn, .button, [data-ui-link]) {
-    color: var(--brand-blue);
-  }
-  .prose :where(a):not(:where(.not-prose *), [data-button], .btn, .button, [data-ui-link]):hover {
-    color: var(--link-hover);
-  }
-
 
   /* Headings */
   h1, h2, h3, h4 {
@@ -608,6 +599,16 @@
   /* ---------------------------------------
    Prose
 ----------------------------------------*/
+  /* Keep brand links in the Typography plugin's layer; utilities override base regardless of specificity. */
+  /* NOTE: Prose link styles are intentionally scoped; avoid adding unscoped `.prose a` rules elsewhere. */
+  /* Style links in prose, but NOT buttons or anything inside .not-prose blocks */
+  .prose :where(a):not(:where(.not-prose *), [data-button], .btn, .button, [data-ui-link]) {
+    color: var(--brand-blue);
+  }
+  .prose :where(a):not(:where(.not-prose *), [data-button], .btn, .button, [data-ui-link]):hover {
+    color: var(--link-hover);
+  }
+
   .prose {
     @apply text-slate-700;
   }
