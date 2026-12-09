@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import SmartLink from '@/components/utils/SmartLink';
 import { renderHighlight } from '@/components/utils/renderHighlight';
+import { SECTION_HEADING, SECTION_SUBTITLE } from '@/components/location/sectionStyles';
 import { SERVICE_NAVIGATION_CARDS } from './service-navigation-data';
 import {
   PROJECT_OPTION_CARD_BASE_CLASS,
@@ -26,10 +27,10 @@ export default function ServiceNavigation({
     <section aria-labelledby={headingId} className={embedded ? 'w-full' : 'w-full bg-linear-to-b from-[#eefbff] via-[#dff6ff] to-[#cef3ff] py-12'}>
       <div className={embedded ? 'mx-auto max-w-7xl' : 'mx-auto max-w-7xl px-4'}>
         <div className="mx-auto max-w-3xl text-center">
-          <h2 id={headingId} className="text-3xl font-semibold text-slate-900 md:text-5xl">
+          <h2 id={headingId} className={SECTION_HEADING}>
             {renderHighlight(heading, highlightText)}
           </h2>
-          <p className="mt-3 text-sm text-slate-600 md:text-base">
+          <p className={SECTION_SUBTITLE}>
             {description}
           </p>
           {trustPills}

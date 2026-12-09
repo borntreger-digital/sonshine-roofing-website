@@ -11,13 +11,13 @@ import { listFaqs } from '@/lib/content/directus-faqs';
 import LatestPostsFilters from '@/components/dynamic-content/latest-filters/LatestPostsFilter';
 import ServicesQuickLinks from '@/components/global-nav/static-pages/ServicesQuickLinks';
 import BestOfTheBest from '@/components/marketing/landing-page/BestOfTheBest';
-import Section from '@/components/layout/Section';
 import type { Metadata } from 'next';
 import FaqInlineList from '@/components/dynamic-content/faq/FaqInlineList';
 import ServiceNavigation from '@/components/marketing/ServiceNavigation';
 import LocalPartnershipsSection from '@/components/location/LocalPartnershipsSection';
 import SidebarCta from '@/components/cta/SidebarCta';
 import { getSiteSettings, getWebsitePageMetadata } from '@/lib/content/directus-site';
+import Section from '@/components/layout/Section';
 
 // ===== STYLE CONSTANTS ===== //
 const leadFormLayout = 'mx-auto w-full';
@@ -63,7 +63,10 @@ export default async function Page({ params }: { params: Promise<Params> }) {
       <div className="bg-blue-200/50 border border-b-blue-300/70">
         <ReviewsCarousel />
       </div>
-      <ServiceNavigation />
+      <ServiceNavigation
+        heading="How Can We Help?"
+        highlightText={"How"}
+      />
       <div className={reviewsLayout}>
         <HeroTrustBar />
       </div>
