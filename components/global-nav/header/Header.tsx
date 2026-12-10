@@ -195,8 +195,8 @@ export default function Header({
         <SmartLink
           href={phoneHref}
           className={cn(
-            'align-baseline text-right md:hidden transition-colors duration-200',
-            isTransparent ? 'text-white text-lg' : 'text-(--brand-blue) text-base',
+            'align-baseline text-sm text-right lg:hidden transition-colors duration-200',
+            isTransparent ? 'text-white' : 'text-(--brand-blue)',
           )}
         >
           <div className="font-semibold px-3 py-1">

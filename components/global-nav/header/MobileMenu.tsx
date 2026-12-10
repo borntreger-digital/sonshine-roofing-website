@@ -40,9 +40,9 @@ function FocusedMenu({ navigation, pathname, homeHref, phoneDisplay, brandName, 
   const current = trail.at(-1)?.item;
   const items = current?.children ?? [{ label: "Home", href: homeHref }, ...navigation];
   const rowClassName = cn(
-    "flex min-h-16 w-full items-center justify-between gap-4 py-3 text-left font-display font-bold uppercase leading-tight tracking-normal aria-[current=page]:text-(--brand-blue) aria-[current=page]:underline aria-[current=page]:decoration-1 aria-[current=page]:underline-offset-4",
+    "flex w-full min-h-12 items-center justify-between gap-4 py-2 text-left font-display font-semibold uppercase leading-tight tracking-normal aria-[current=page]:text-(--brand-blue) aria-[current=page]:underline aria-[current=page]:decoration-1 aria-[current=page]:underline-offset-4",
     FOCUS_CLASS,
-    current ? "border-b border-slate-200 text-lg" : "rounded-sm text-2xl max-[359px]:text-xl",
+    current ? "text-lg" : "text-xl",
   );
 
   const close = useCallback(() => {
@@ -141,7 +141,7 @@ function FocusedMenu({ navigation, pathname, homeHref, phoneDisplay, brandName, 
     <dialog
       id="mobile-nav"
       ref={dialogRef}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden overscroll-contain border-0 bg-white p-0 font-sans text-(--ink-900) backdrop:bg-white"
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden overscroll-contain border-0 bg-cyan-50 p-0 font-sans text-(--ink-900) backdrop:bg-white"
       aria-modal="true"
       aria-labelledby="mobile-nav-title"
       onCancel={(event) => { event.preventDefault(); event.stopPropagation(); close(); }}
@@ -160,25 +160,25 @@ function FocusedMenu({ navigation, pathname, homeHref, phoneDisplay, brandName, 
       }}
     >
       <div className="mx-auto flex h-full min-h-0 max-w-3xl flex-col">
-        <header className="flex min-h-19 shrink-0 items-center justify-between gap-3 border-b border-slate-200 pt-[max(.75rem,env(safe-area-inset-top))] pr-[max(1.25rem,env(safe-area-inset-right))] pb-3 pl-[max(1.25rem,env(safe-area-inset-left))] max-[359px]:gap-2 max-[359px]:px-4 [@media(max-height:480px)]:min-h-16 [@media(max-height:480px)]:py-2">
-          <div className="flex min-w-0 items-center gap-3 max-[359px]:gap-1.5">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 py-2 px-3">
+          <div className="flex min-w-0 items-center gap-3">
             {current && (
-              <button type="button" className={cn("inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center gap-1 px-0.5 py-2 text-sm font-semibold text-(--brand-blue)", FOCUS_CLASS)} onClick={back} aria-label={`Back to ${trail.length === 1 ? "main menu" : trail.at(-2)?.item.label}`}>
+              <button type="button" className={cn("inline-flex shrink-0 items-center justify-center gap-1 px-0.5 py-2 text-sm font-semibold text-(--brand-blue)", FOCUS_CLASS)} onClick={back} aria-label={`Back to ${trail.length === 1 ? "main menu" : trail.at(-2)?.item.label}`}>
                 <ArrowLeft aria-hidden="true" size={18} /> Back
               </button>
             )}
             {!current && (
-              <SmartLink href={homeHref} className={cn("flex min-h-12 items-center", FOCUS_CLASS)} aria-label={`${brandName} home`} onClick={close}>
-                <StaticImage src={logoSrc} alt={logoAlt} decorative={logoSrc.startsWith("static:")} width={106} height={40} loading="eager" className="h-10 w-auto object-contain" />
+              <SmartLink href={homeHref} className={cn("flex min-h-10 items-center", FOCUS_CLASS)} aria-label={`${brandName} home`} onClick={close}>
+                <StaticImage src={logoSrc} alt={logoAlt} decorative={logoSrc.startsWith("static:")} width={106} height={40} loading="eager" className="scale-[0.8] h-10 w-auto object-contain" />
               </SmartLink>
             )}
             <h2 id="mobile-nav-title" ref={titleRef} className={current ? "m-0 font-sans text-base leading-snug font-semibold tracking-tight wrap-anywhere focus:outline-none max-[359px]:text-sm" : "sr-only"} tabIndex={-1}>{current?.label ?? "Menu"}</h2>
           </div>
-          <button type="button" ref={closeRef} className={cn("grid size-12 shrink-0 place-items-center rounded-full border border-slate-200 p-0", FOCUS_CLASS)} onClick={close} aria-label="Close menu">
-            <X aria-hidden="true" size={22} />
+          <button type="button" ref={closeRef} className={cn("grid size-10 shrink-0 place-items-center rounded-full border border-slate-200 p-0", FOCUS_CLASS)} onClick={close} aria-label="Close menu">
+            <X aria-hidden="true" size={16} />
           </button>
         </header>
-        <nav id="mobile-nav-content" ref={contentRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-py-4 py-6 pr-[max(1.5rem,env(safe-area-inset-right))] pl-[max(1.5rem,env(safe-area-inset-left))] max-[359px]:px-5 [@media(max-height:480px)]:py-4" aria-label={current?.label ?? "Main navigation"}>
+        <nav id="mobile-nav-content" ref={contentRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-py-4 py-4 pr-[max(1.5rem,env(safe-area-inset-right))] pl-[max(1.5rem,env(safe-area-inset-left))] max-[359px]:px-5 [@media(max-height:480px)]:py-4" aria-label={current?.label ?? "Main navigation"}>
           <div key={trail.length ? trail.map(({ item }) => item.label).join("/") : "root"} className="animate-fade-in motion-reduce:animate-none">
             <ul className="m-0 list-none p-0">
               {current?.href && (
@@ -227,17 +227,17 @@ export function MobileMenu(props: MobileMenuProps) {
         type="button"
         ref={buttonRef}
         className={cn(
-          "inline-flex min-h-12 min-w-22 items-center justify-center gap-2 font-semibold transition-colors duration-200",
+          "text-sm inline-flex min-h-12 min-w-22 items-center justify-center gap-2 font-semibold transition-colors duration-200",
           "focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-(--brand-orange)",
-          "max-[479px]:min-w-16 max-[479px]:gap-1 max-[479px]:px-1.5 max-[479px]:text-xs max-[359px]:min-w-12 max-[359px]:flex-col max-[359px]:gap-0.5 max-[359px]:px-1 max-[359px]:leading-tight",
-          props.transparent ? "text-white text-lg" : "text-base text-(--brand-blue)",
+          "",
+          props.transparent ? "text-white" : "text-(--brand-blue)",
         )}
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-controls="mobile-nav"
         aria-haspopup="dialog"
       >
-        <Menu className="max-[479px]:size-4" size={props.transparent ? 20 : 16} aria-hidden="true"  /><span>Menu</span>
+        <Menu className="align-baseline" size={16} aria-hidden="true"  /><span>Menu</span>
       </button>
       {open && createPortal(<FocusedMenu {...props} opener={buttonRef} onClose={close} />, document.body)}
     </div>
