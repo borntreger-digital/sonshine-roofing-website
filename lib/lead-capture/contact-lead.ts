@@ -4,6 +4,7 @@ import { trackMetaPixel, type MetaStandardEvent } from '@/lib/telemetry/meta';
 import { normalizePhoneForSubmit, isUsPhoneComplete, stripToPhoneDigits } from '@/lib/lead-capture/phone';
 import { getLeadAttributionForSubmit } from '@/lib/lead-capture/attribution';
 import { generateSriLeadId } from '@/lib/lead-capture/lead-id';
+import { normalizeProjectType } from './project-type';
 import { VERIFICATION_FAILURE_MESSAGE } from '@/lib/lead-capture/verification';
 
 export {
@@ -23,19 +24,14 @@ export type LeadSuccessCookiePayload = {
   projectType: string;
   helpTopics?: string[];
   helpTopicLabels?: string[];
-  roofAge?: string;
-  roofAgeLabel?: string;
   notes?: string;
-  roofTypeLabel?: string;
   timestamp?: string;
 };
 
 export interface SuccessMeta {
   projectType: string;
   helpTopicLabels: string[];
-  roofAgeLabel: string | null;
   notes: string | null;
-  roofTypeLabel: string | null;
 }
 
 export type ContactLeadResourceLink = {
@@ -106,7 +102,7 @@ export function normalizeSmsConsent(value: SmsConsentFieldValue): SmsConsentChoi
   return value === 'yes' ? 'yes' : 'no';
 }
 
-export type N8nLeadFormType = 'contact-lead' | 'financing-calculator' | 'special-offer' | 'feedback' | 'referral';
+export type N8nLeadFormType = 'contact-lead' | 'special-offer' | 'feedback' | 'referral';
 export type N8nLeadSource = 'google_ads' | 'seo';
 export const CONTACT_LEAD_NOT_PROVIDED = 'Not provided';
 export const CONTACT_LEAD_NOT_PROVIDED_EMAIL = 'notprovided@example.com';
@@ -218,10 +214,7 @@ type BuildContactLeadSuccessPayloadInput = {
   projectType?: string;
   helpTopics?: string[];
   helpTopicLabels?: string[];
-  roofAge?: string;
-  roofAgeLabel?: string | null;
   notes?: string;
-  roofTypeLabel?: string | null;
   timestamp?: string;
 };
 
@@ -242,11 +235,7 @@ export type ContactLeadRoutingPlaceholders = {
     projectType: string;
     helpTopics: string[];
     helpSummary: string;
-    roofAge: string;
-    roofAgeLabel: string;
-    roofType: string;
     notes: string;
-    roofTypeLabel: string;
     preferredContact: PreferredContactValue;
     bestTime: string;
     bestTimeLabel: string;
@@ -273,11 +262,7 @@ export function buildContactLeadRoutingPlaceholders(
       projectType: placeholder,
       helpTopics: [placeholder],
       helpSummary: placeholder,
-      roofAge: placeholder,
-      roofAgeLabel: placeholder,
-      roofType: placeholder,
       notes: placeholder,
-      roofTypeLabel: placeholder,
       preferredContact: normalizePreferredContact(options.preferredContact),
       bestTime: placeholder,
       bestTimeLabel: placeholder,
@@ -391,6 +376,8 @@ export function buildContactLeadForwardPayload(input: BuildContactLeadForwardPay
     placeholder: input.placeholder,
   });
   const details = compactRecord(input.details || {});
+  const projectType = normalizeProjectType(details.projectType);
+  if (projectType) details.projectType = projectType;
 
   return buildN8nLeadPayload({
     sri_lead_id: input.sri_lead_id,
@@ -505,14 +492,8 @@ export function buildContactLeadSuccessPayload(input: BuildContactLeadSuccessPay
     payload.helpTopicLabels = input.helpTopicLabels.filter((value): value is string => typeof value === 'string');
   }
 
-  const roofAge = cleanString(input.roofAge);
-  if (roofAge) payload.roofAge = roofAge;
-  const roofAgeLabel = cleanString(input.roofAgeLabel);
-  if (roofAgeLabel) payload.roofAgeLabel = roofAgeLabel;
   const notes = cleanString(input.notes);
   if (notes) payload.notes = notes;
-  const roofTypeLabel = cleanString(input.roofTypeLabel);
-  if (roofTypeLabel) payload.roofTypeLabel = roofTypeLabel;
 
   return payload;
 }
@@ -547,20 +528,8 @@ export function parseLeadSuccessCookie(rawCookie?: string | null): LeadSuccessCo
       payload.helpTopicLabels = parsed.helpTopicLabels.filter((value): value is string => typeof value === 'string');
     }
 
-    if (typeof parsed.roofAge === 'string') {
-      payload.roofAge = parsed.roofAge;
-    }
-
-    if (typeof parsed.roofAgeLabel === 'string') {
-      payload.roofAgeLabel = parsed.roofAgeLabel;
-    }
-
     if (typeof parsed.notes === 'string') {
       payload.notes = parsed.notes;
-    }
-
-    if (typeof parsed.roofTypeLabel === 'string') {
-      payload.roofTypeLabel = parsed.roofTypeLabel;
     }
 
     if (typeof parsed.timestamp === 'string') {
@@ -612,6 +581,7 @@ const LEAD_API_FIELD_ERROR_KEY_MAP: Record<string, string> = {
   'smsConsent.marketingSms': 'smsMarketingConsent',
   'antiSpam.cfToken': 'cfToken',
   'details.message': 'message',
+  'details.projectType': 'projectType',
 };
 
 export function mapLeadApiFieldErrors(fieldErrors?: Record<string, string[]>): Record<string, string> {

@@ -154,7 +154,7 @@ export default async function Page() {
               }
             >
               <ContactLeadForm
-                project={{ mode: 'select', options: ['repair', 'retail', 'maintenance', 'something-else'] }}
+                project={{ mode: 'select', options: ['repair', 'retail', 'inspection', 'something-else'] }}
                 sourcePage="/contact-us"
               />
             </Suspense>

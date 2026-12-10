@@ -72,6 +72,7 @@ try {
   const referral = submissions.at(-1);
   sharedPayload(referral.payload);
   assert.equal(referral.payload.formType, 'referral');
+  assert.equal(referral.payload.details.projectType, 'retail');
   assert.equal(referral.payload.source.page, '/homeowner-referral-program');
   assert.equal(referral.payload.contact.firstName, 'Synthetic');
   assert.equal(referral.payload.details.referrer.email, 'retry@example.test');

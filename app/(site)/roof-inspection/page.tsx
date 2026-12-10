@@ -200,7 +200,7 @@ export default async function Page() {
 
             <Suspense fallback={null}>
               <ContactLeadForm
-                project={{ mode: 'fixed', value: 'maintenance' }}
+                project={{ mode: 'fixed', value: 'inspection' }}
                 sourcePage="/roof-inspection"
                 title="Book a Roof Inspection"
                 titleHighlight="Roof Inspection"

@@ -35,7 +35,7 @@ The route requires:
 
 - `version: "v2"`
 - `sri_lead_id`
-- `formType`: `contact-lead`, `financing-calculator`, `special-offer`,
+- `formType`: `contact-lead`, `special-offer`,
   `feedback`, or `referral`
 - `submittedAt`
 - `source.page`
@@ -56,6 +56,17 @@ Optional source fields are `gclid`, `gbraid`, `wbraid`, `utm_source`,
 
 Additional validation:
 
+- Contact leads require `details.projectType`: `repair`, `retail`, `inspection`,
+  or `something-else`. Both generic forms require an explicit service choice.
+- Referral supplies `details.projectType: retail`. An older replacement referral
+  with `details.project.type: full-roof-replacement` and no project type is
+  normalized to `retail`.
+- Old `maintenance` values normalize to `inspection`. Contact/referral payloads
+  drop retired roof qualification and calculator detail keys. Missing/unsupported
+  contact project types fail validation. The removed `financing-calculator`
+  form type is no longer accepted.
+- The hero retains its missing-address envelope because the current n8n
+  receiver reads the address properties directly.
 - Feedback requires `details.message`.
 - Referral requires a complete US phone number at
   `details.referredHomeowner.phone`.

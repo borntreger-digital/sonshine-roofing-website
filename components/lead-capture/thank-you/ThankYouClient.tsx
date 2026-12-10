@@ -24,8 +24,6 @@ function getHeading(context: ThankYouLeadContext | null): string {
       return 'Referral received';
     case 'feedback':
       return 'Thanks for telling us';
-    case 'financing-calculator':
-      return 'Your financing request is in';
     case 'special-offer':
       return 'Your coupon is on the way';
     default:
@@ -41,8 +39,6 @@ function getMessage(context: ThankYouLeadContext | null): string {
       return 'We received your referral and will follow up about the roof replacement project.';
     case 'feedback':
       return 'We read every note and will reach out if we need more details.';
-    case 'financing-calculator':
-      return 'We received your financing information. You can return to the calculator while our team reviews your request.';
     case 'special-offer':
       return 'Check your inbox for an email from SonShine Roofing with your coupon code and offer details. If you don’t see it, check your spam or promotions folder.';
     default:

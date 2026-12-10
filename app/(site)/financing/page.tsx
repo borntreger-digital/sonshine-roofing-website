@@ -74,10 +74,10 @@ export default async function FinancingPage() {
   );
 
   const serviceLd = serviceSchema({
-    name: "Flexible Roof Financing | Free Monthly Payment Estimator",
+    name: "Flexible Roof Financing Options",
     description:
       config?.description ??
-      "Get flexible roof financing with clear, no-nonsense numbers. After taking a short quiz, use our free roof financing monthly payment calculator to estimate costs, compare options, and finance your roof replacement or roof repair with confidence.",
+      "Explore roof financing options, lender information, and illustrative payment examples for your roof replacement or roof repair.",
     url: SERVICE_PATH,
     origin,
     provider: {

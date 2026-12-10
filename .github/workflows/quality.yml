@@ -53,7 +53,7 @@ jobs:
       - name: Verify font coverage and assets
         run: npm run verify:fonts
       - name: Verify form lifecycle and extracted controls
-        run: npm run verify:turnstile-lifecycle && npm run verify:roof-choices && npm run verify:latest-filters
+        run: npm run verify:turnstile-lifecycle && npm run verify:project-choices && npm run verify:latest-filters
       - name: Verify first-interaction contact form verification
         run: npm run verify:form-verification
       - name: Verify provider failures and verification deadlines

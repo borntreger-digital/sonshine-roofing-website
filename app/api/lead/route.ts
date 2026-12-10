@@ -4,6 +4,7 @@ import { readBoundedJsonBody } from '@/lib/http/read-json-body';
 import { isEmailComplete } from '@/lib/lead-capture/email';
 import { isUsPhoneComplete, normalizePhoneForSubmit } from '@/lib/lead-capture/phone';
 import { isProdEnv, requireEnv, SITE_ORIGIN } from '@/lib/seo/site';
+import { normalizeProjectType } from '@/lib/lead-capture/project-type';
 import { VERIFICATION_FAILURE_MESSAGE } from '@/lib/lead-capture/verification';
 
 type UnknownRecord = Record<string, unknown>;
@@ -15,7 +16,6 @@ const N8N_WEBHOOK_SECRET = process.env.N8N_WEBHOOK_SECRET;
 
 const FORM_TYPES = new Set<LeadForwardPayloadV2['formType']>([
   'contact-lead',
-  'financing-calculator',
   'special-offer',
   'feedback',
   'referral',
@@ -140,6 +140,21 @@ function validateLeadForwardPayload(input: unknown):
   const ua = getOptionalTrimmed(sourceRaw, 'ua');
   const tz = getOptionalTrimmed(sourceRaw, 'tz');
   let details = normalizeDetails(input.details);
+  if (formTypeRaw === 'contact-lead' || formTypeRaw === 'referral') {
+    const legacyReferral = formTypeRaw === 'referral' && !details.projectType &&
+      isRecord(details.project) && details.project.type === 'full-roof-replacement';
+    const projectType = normalizeProjectType(details.projectType) ?? (legacyReferral ? 'retail' : undefined);
+    if (!projectType || (formTypeRaw === 'referral' && projectType !== 'retail')) {
+      addFieldError(errors, 'details.projectType', 'Choose how we can help.');
+    } else {
+      details = { ...details, projectType };
+    }
+    // Ignore retired fields from an older open form; never forward them again.
+    details = { ...details };
+    for (const key of ['roofAge', 'roofAgeLabel', 'roofType', 'roofTypeLabel', 'amount', 'quizSummary', 'scores']) {
+      delete details[key];
+    }
+  }
   const feedbackMessage = trimString(details.message);
   if (formTypeRaw === 'feedback') {
     if (!feedbackMessage) {

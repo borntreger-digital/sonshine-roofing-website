@@ -1,9 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { RoofAgeChoices, RoofTypeChoices } from './RoofChoices';
-import { getRoofTypeLabel, type RoofTypeValue } from './roof-type-options';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useId, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import {
   DEFAULT_PREFERRED_CONTACT,
@@ -27,7 +25,6 @@ import {
   PROJECT_OPTIONS,
   type ProjectType,
   type ProjectOption,
-  getRoofAgeLabelForDisplay,
 } from '@/components/lead-capture/lead-form/project-options';
 import { useUtmParams } from '@/components/lead-capture/useUtmParams';
 import {
@@ -38,6 +35,7 @@ import {
   PROJECT_OPTION_CARD_UNSELECTED_CLASS,
   ProjectOptionCardContent,
 } from '@/components/lead-capture/lead-form/ProjectOptionCard';
+import { validateProjectTypeDraft } from '@/lib/lead-capture/project-type';
 import { redirectToThankYou } from '@/lib/lead-capture/thank-you';
 import LeadFormEnding from '@/components/lead-capture/shared/LeadFormEnding';
 import FormDisclosures from '@/components/lead-capture/shared/FormDisclosures';
@@ -52,9 +50,7 @@ type Status = 'idle' | 'submitting' | 'error';
 
 type FormState = {
   projectType: ProjectType | '';
-  roofAge: string;
   notes: string;
-  roofType: RoofTypeValue | '';
   firstName: string;
   lastName: string;
   email: string;
@@ -70,9 +66,7 @@ type FormState = {
 
 const INITIAL_STATE: FormState = {
   projectType: '',
-  roofAge: '',
   notes: '',
-  roofType: '',
   firstName: '',
   lastName: '',
   email: '',
@@ -114,6 +108,7 @@ export default function ContactLeadForm({
   submitLabel = 'Submit Request',
 }: ContactLeadFormProps) {
   const { phone } = useSiteSettings();
+  const projectErrorId = useId();
   const projectOptions = project.mode === 'select' ? getSelectableProjectOptions(project.options) : [];
   const [form, setForm] = useState<FormState>(() => ({
     ...INITIAL_STATE,
@@ -164,7 +159,7 @@ export default function ContactLeadForm({
       smsMarketingConsent: form.smsMarketingConsent,
     });
 
-    Object.assign(validation, identityErrors, addressErrors, smsErrors);
+    Object.assign(validation, identityErrors, addressErrors, smsErrors, validateProjectTypeDraft(form.projectType));
 
     if (Object.keys(validation).length) {
       focusErrors();
@@ -186,14 +181,7 @@ export default function ContactLeadForm({
     setStatus('submitting');
     setGlobalError(null);
 
-    const roofAgeLabel = getRoofAgeLabelForDisplay(form.roofAge) || form.roofAge;
     const notes = form.notes.trim();
-    const roofTypeLabel = getRoofTypeLabel(form.roofType);
-    const combinedNotes = roofTypeLabel
-      ? [notes, `Roof type: ${roofTypeLabel}`]
-          .filter((value) => Boolean(value && value.trim()))
-          .join('\n\n')
-      : notes;
     const preferredContact = DEFAULT_PREFERRED_CONTACT;
     const payload = buildContactLeadForwardPayload({
       submittedAt: new Date().toISOString(),
@@ -222,11 +210,7 @@ export default function ContactLeadForm({
       },
       details: {
         projectType: form.projectType,
-        roofAge: form.roofAge,
-        roofAgeLabel,
-        roofType: form.roofType,
-        notes: combinedNotes.trim(),
-        roofTypeLabel,
+        notes,
         preferredContact,
         bestTime: 'No preference',
       },
@@ -263,13 +247,10 @@ export default function ContactLeadForm({
     }
 
     const successPayload = buildContactLeadSuccessPayload({
-      projectType: form.projectType || 'contact',
+      projectType: form.projectType,
       helpTopics: [],
       helpTopicLabels: [],
-      roofAge: form.roofAge,
-      roofAgeLabel,
       notes,
-      roofTypeLabel,
     });
     persistLeadSuccessCookie(successPayload);
     redirectToThankYou(payload);
@@ -456,48 +437,35 @@ export default function ContactLeadForm({
                 </section>
               </section>
               {project.mode === 'select' && (
-                <section className="@container">
-                  <h3 className={SECTION_TITLE_BASE_CLASS}>How can we help?</h3>
+                <fieldset className="@container min-w-0" aria-invalid={Boolean(errors.projectType)} aria-describedby={errors.projectType ? projectErrorId : undefined}>
+                  <legend className={SECTION_TITLE_BASE_CLASS}>How can we help?*</legend>
                   <p className={SECTION_EYELASH}>Helps us route you faster</p>
                   <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
                     {projectOptions.map((option) => {
                       const selected = form.projectType === option.value;
                       return (
-                        <button
-                          key={option.value}
-                          type="button"
-                          onClick={() => setField('projectType', option.value)}
-                          className={cn(
-                            PROJECT_OPTION_CARD_BASE_CLASS,
-                            selected
-                              ? PROJECT_OPTION_CARD_SELECTED_CLASS
-                              : PROJECT_OPTION_CARD_UNSELECTED_CLASS,
-                          )}
-                          aria-pressed={selected}
-                        >
+                        <label key={option.value} className={cn(
+                          PROJECT_OPTION_CARD_BASE_CLASS,
+                          'focus-within:ring-2 focus-within:ring-(--brand-blue) focus-within:ring-offset-2',
+                          selected ? PROJECT_OPTION_CARD_SELECTED_CLASS : PROJECT_OPTION_CARD_UNSELECTED_CLASS,
+                        )}>
+                          <input type="radio" name="projectType" value={option.value} checked={selected}
+                            onChange={() => setField('projectType', option.value)} required
+                            aria-label={option.label}
+                            aria-describedby={errors.projectType ? projectErrorId : undefined}
+                            className="sr-only" />
                           <ProjectOptionCardContent option={option} selected={selected} variant="compact" />
-                        </button>
+                        </label>
                       );
                     })}
                     {errors.projectType && (
-                      <p className="col-span-full text-sm font-medium text-red-600">
+                      <p id={projectErrorId} className="col-span-full text-sm font-medium text-red-600">
                         {errors.projectType}
                       </p>
                     )}
                   </div>
-                </section>
+                </fieldset>
               )}
-
-              <RoofTypeChoices
-                value={form.roofType}
-                onChange={(value) => setField('roofType', value)}
-              />
-
-              <RoofAgeChoices
-                value={form.roofAge}
-                onChange={(value) => setField('roofAge', value)}
-                error={errors.roofAge}
-              />
 
               <section>
                 <label className="block">

@@ -1,8 +1,5 @@
-export type ProjectType = 'repair' | 'retail' | 'maintenance' | 'something-else';
-
-export function isProjectType(value: string | null | undefined): value is ProjectType {
-  return value === 'repair' || value === 'retail' || value === 'maintenance' || value === 'something-else';
-}
+import type { ProjectType } from '@/lib/lead-capture/project-type';
+export { isProjectType, type ProjectType } from '@/lib/lead-capture/project-type';
 
 export type ProjectOption = {
   value: ProjectType;
@@ -28,7 +25,7 @@ export const PROJECT_OPTIONS: readonly ProjectOption[] = [
     imageAlt: 'Example image of a tile roof replacement in Sarasota',
   },
   {
-    value: 'maintenance',
+    value: 'inspection',
     label: 'Roof Inspection',
     description: 'Tip-Top Roof Check-up',
     imageSrc: 'static:skylight-shingle-repair',
@@ -42,27 +39,3 @@ export const PROJECT_OPTIONS: readonly ProjectOption[] = [
     imageAlt: 'Homeowner talking with a roofing advisor',
   },
 ];
-
-export const STANDARD_ROOF_AGE_OPTIONS: readonly { value: string; label: string }[] = [
-  { value: '0-5-years', label: '0-5 yrs' },
-  { value: '5-10-years', label: '5-10 yrs' },
-  { value: '10-15-years', label: '10-15 yrs' },
-  { value: '15-20-years', label: '15-20 yrs' },
-  { value: '20-plus-years', label: '20+ yrs' },
-  { value: 'not-sure', label: 'Not sure' },
-];
-
-function formatFallbackLabel(value: string | null | undefined): string {
-  if (!value) return '';
-  return value
-    .split(/[-_\s]+/)
-    .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
-}
-
-export function getRoofAgeLabelForDisplay(roofAge: string): string | null {
-  if (!roofAge) return null;
-  const option = STANDARD_ROOF_AGE_OPTIONS.find((item) => item.value === roofAge);
-  return option?.label ?? (formatFallbackLabel(roofAge) || null);
-}

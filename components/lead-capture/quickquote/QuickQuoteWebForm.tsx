@@ -1,5 +1,7 @@
 'use client';
 
+import { LEAD_CONVERSION_VALUES } from '@/lib/lead-capture/conversion-values';
+
 import { useEffect, useState } from 'react';
 import QuickQuoteWebFormSkeleton from './QuickQuoteWebFormSkeleton';
 import {
@@ -261,10 +263,9 @@ function pushQuickQuoteConversionEvents(event: DataLayerEvent) {
     city: null,
     zip: null,
     form_location: '/instant-quote',
-    conversion_value: 1500,
+    conversion_value: LEAD_CONVERSION_VALUES.retail,
+    projectType: 'retail',
     currency: 'USD',
-    current_roof_type: null,
-    roof_age_bucket: null,
     lead_id: leadId,
     lead_type: 'roof_replacement',
   });

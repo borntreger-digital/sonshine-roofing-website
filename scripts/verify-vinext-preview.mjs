@@ -77,7 +77,7 @@ const payload = {
   version: 'v2', formType: 'contact-lead', sri_lead_id: 'sri_synthetic-hosted-preview',
   submittedAt: new Date().toISOString(), source: { page: '/contact-us', utm_source: 'synthetic-preview-check' },
   contact: { firstName: 'Synthetic', lastName: 'Preview', email: 'synthetic@example.com', phone: '9415550100' },
-  smsConsent: { projectSms: 'no', marketingSms: 'no' }, details: {},
+  smsConsent: { projectSms: 'no', marketingSms: 'no' }, details: { projectType: 'retail' },
   antiSpam: { cfToken: 'XXXX.DUMMY.TOKEN.XXXX' },
 };
 const send = (body, requestOrigin = origin) => get('/api/lead', {
