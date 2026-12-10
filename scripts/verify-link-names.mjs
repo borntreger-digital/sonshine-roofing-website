@@ -167,10 +167,10 @@ test('hero CTAs use their visible labels', () => {
   for (const link of doc.querySelectorAll('a')) assertNameIncludes(link, link.textContent);
 });
 
-test('trust review cards and badges retain all their displayed text', async () => {
+test('trust badges retain all their displayed text', async () => {
   const TrustBar = load('components/marketing/landing-page/HeroTrustBar.tsx');
-  const doc = documentFor(await TrustBar({ gbpUrl: 'https://reviews.test/profile' }));
-  assert.equal(doc.querySelectorAll('a').length, 9);
+  const doc = documentFor(await TrustBar());
+  assert.equal(doc.querySelectorAll('a').length, 4);
   for (const link of doc.querySelectorAll('a')) {
     for (const label of link.querySelectorAll('h3, p')) assertNameIncludes(link, label.textContent);
   }

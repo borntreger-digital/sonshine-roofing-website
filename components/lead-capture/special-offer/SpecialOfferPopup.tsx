@@ -146,21 +146,21 @@ export default function SpecialOfferPopup({ offer }: Props) {
     if (isBlacklisted || isSuppressed()) return undefined;
 
     let timer: number | undefined;
-    const attemptShow = () => {
-      // Wait for the focused mobile menu (or another native modal) to close
-      // before taking focus or acquiring a second body scroll lock.
-      if (document.querySelector('dialog[open][aria-modal="true"]')) {
-        timer = window.setTimeout(attemptShow, 300);
+    let frame: number | undefined;
+    const tryShow = () => {
+      if (isSuppressed()) { observer.disconnect(); return; }
+      if (document.querySelector('[aria-modal="true"]')) {
+        observer.observe(document.body, { childList: true, subtree: true });
         return;
       }
-      if (!isSuppressed()) setIsOpen(true);
+      observer.disconnect();
+      setIsOpen(true);
     };
-    const show = () => {
-      timer = window.setTimeout(attemptShow, 300);
-    };
+    const observer = new MutationObserver(tryShow);
+    const show = () => { timer = window.setTimeout(tryShow, 300); };
 
     if (document.readyState === "complete") {
-      window.requestAnimationFrame(show);
+      frame = window.requestAnimationFrame(show);
     } else {
       window.addEventListener("load", show, { once: true });
     }
@@ -168,6 +168,8 @@ export default function SpecialOfferPopup({ offer }: Props) {
     return () => {
       window.removeEventListener("load", show);
       if (timer) window.clearTimeout(timer);
+      if (frame) window.cancelAnimationFrame(frame);
+      observer.disconnect();
     };
   }, [isBlacklisted, offer.slug]);
 

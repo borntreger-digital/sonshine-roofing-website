@@ -467,15 +467,6 @@
   ::selection { background: color-mix(in oklab, var(--brand-blue) 20%, var(--brand-cyan)); color: #fff; }
 
   a {text-underline-offset: 2px; text-decoration-thickness: 1.5px;}
-  /* NOTE: Prose link styles are intentionally scoped; avoid adding unscoped `.prose a` rules elsewhere. */
-  /* Style links in prose, but NOT buttons or anything inside .not-prose blocks */
-  .prose :where(a):not(:where(.not-prose *), [data-button], .btn, .button, [data-ui-link]) {
-    color: var(--brand-blue);
-  }
-  .prose :where(a):not(:where(.not-prose *), [data-button], .btn, .button, [data-ui-link]):hover {
-    color: var(--link-hover);
-  }
-
 
   /* Headings */
   h1, h2, h3, h4 {
@@ -608,15 +599,28 @@
   /* ---------------------------------------
    Prose
 ----------------------------------------*/
+  /* Keep brand links in the Typography plugin's layer; utilities override base regardless of specificity. */
+  /* NOTE: Prose link styles are intentionally scoped; avoid adding unscoped `.prose a` rules elsewhere. */
+  /* Style links in prose, but NOT buttons or anything inside .not-prose blocks */
+  .prose :where(a):not(:where(.not-prose *), [data-button], .btn, .button, [data-ui-link]) {
+    color: var(--brand-blue);
+  }
+  .prose :where(a):not(:where(.not-prose *), [data-button], .btn, .button, [data-ui-link]):hover {
+    color: var(--link-hover);
+  }
+
   .prose {
     @apply text-slate-700;
   }
 
   .prose blockquote {
     border-left: 4px solid transparent;
+    border-top: 1px solid #fb9216;
+    border-bottom: 1px solid #fb9216;
+    border-right: 1px solid #fb9216;
     background:
-      linear-gradient(#ffffff, #ffffff) padding-box,
-      linear-gradient(180deg, var(--brand-blue), var(--brand-cyan)) border-box;
+      linear-gradient(#fff7ed, #fff7ed) padding-box,
+      var(--brand-orange) border-box;
     @apply rounded-xl p-4 text-slate-700;
   }
 
@@ -643,95 +647,6 @@
   }
   .prose img {
     @apply rounded-xl;
-  }
-  .prose :where(.blog-inline-lightbox-wrap) {
-    position: relative;
-    max-width: 100%;
-    line-height: 0;
-  }
-  .prose :where([data-blog-inline-lightbox-trigger]) {
-    position: relative;
-    max-width: 100%;
-    cursor: zoom-in;
-    @apply rounded-xl;
-    overflow: hidden;
-  }
-  .prose :where(.blog-inline-lightbox-image) {
-    transition: transform 500ms ease-out;
-  }
-  .prose
-    :where(
-      [data-blog-inline-lightbox-trigger]:is(:hover, :focus-visible, :active)
-        .blog-inline-lightbox-image
-    ) {
-    transform: scale(1.06);
-  }
-  .prose :where([data-blog-inline-lightbox-trigger]:focus-visible) {
-    outline: none;
-    box-shadow:
-      0 0 0 2px var(--brand-blue),
-      0 0 0 4px #fff;
-  }
-  .prose :where(.blog-inline-lightbox-overlay) {
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    opacity: 0;
-    background: linear-gradient(
-      to top,
-      rgb(0 0 0 / 0.5),
-      rgb(0 0 0 / 0.2),
-      transparent
-    );
-    transition: opacity 200ms ease-out;
-  }
-  .prose
-    :where(
-      [data-blog-inline-lightbox-trigger]:is(:hover, :focus-visible, :active)
-        .blog-inline-lightbox-overlay
-    ) {
-    opacity: 1;
-  }
-  .prose :where(.blog-inline-lightbox-icon) {
-    position: relative;
-    display: block;
-    width: 2.75rem;
-    height: 2.75rem;
-    @apply rounded-lg;
-    background: rgb(255 255 255 / 0.9);
-    box-shadow: 0 8px 24px rgb(15 23 42 / 0.3);
-    transition: transform 200ms ease-out;
-  }
-  .prose
-    :where(
-      [data-blog-inline-lightbox-trigger]:is(:hover, :focus-visible, :active)
-        .blog-inline-lightbox-icon
-    ) {
-    transform: scale(1.05);
-  }
-  .prose :where(.blog-inline-lightbox-icon)::before {
-    content: '';
-    position: absolute;
-    top: 0.8rem;
-    left: 0.8rem;
-    width: 0.85rem;
-    height: 0.85rem;
-    border: 2px solid rgb(15 23 42 / 0.95);
-    border-radius: 9999px;
-  }
-  .prose :where(.blog-inline-lightbox-icon)::after {
-    content: '';
-    position: absolute;
-    top: 1.6rem;
-    left: 1.55rem;
-    width: 0.55rem;
-    height: 2px;
-    border-radius: 9999px;
-    background: rgb(15 23 42 / 0.95);
-    transform: rotate(45deg);
-    transform-origin: left center;
   }
   .prose.prose-tight :where(h2, h3) {
     @apply mt-0;

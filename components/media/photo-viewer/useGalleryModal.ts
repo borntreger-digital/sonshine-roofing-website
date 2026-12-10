@@ -17,6 +17,8 @@ export function useGalleryModal(
     if (!dialog) return;
 
     const returnFocus = opener.current;
+    const returnContainer = returnFocus?.closest<HTMLElement>("article, section");
+    const openingUrl = window.location.href;
     const body = document.body;
     const scrollX = window.scrollX;
     const scrollY = window.scrollY;
@@ -84,8 +86,19 @@ export function useGalleryModal(
         if (value) body.style.setProperty(property, value, priority);
         else body.style.removeProperty(property);
       });
-      window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" });
-      if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
+      // A route change owns its own scroll/focus. Never restore the old article over it.
+      if (window.location.href !== openingUrl) return;
+      if (returnFocus?.isConnected || returnContainer?.isConnected) {
+        window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" });
+        if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
+        else if (returnContainer) {
+          const tabIndex = returnContainer.getAttribute("tabindex");
+          returnContainer.setAttribute("tabindex", "-1");
+          returnContainer.focus({ preventScroll: true });
+          if (tabIndex === null) returnContainer.removeAttribute("tabindex");
+          else returnContainer.setAttribute("tabindex", tabIndex);
+        }
+      }
     };
   }, [opener, onClose, onPrevious, onNext]);
 

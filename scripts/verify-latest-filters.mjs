@@ -19,7 +19,7 @@ const variants = [
   },
   {
     name: 'Projects', keys: ['tile', 'shingle', 'metal'], labels: ['Tile', 'Shingle', 'Metal'],
-    heading: 'Shingle, Metal & Tile Roof Replacement', highlight: 'Roof Replacement',
+    heading: 'Shingle, Metal & Tile Roof Replacement', highlight: 'Shingle, Metal & Tile',
     aria: 'Latest project filters', prompt: 'Filter by Material', margin: false,
   },
 ];
