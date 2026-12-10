@@ -67,7 +67,7 @@ export default async function FAQArchivePage() {
         <ResourceSearchField
           id="faq-search"
           label="Search FAQs"
-          placeholder="Search questions or topics…"
+          placeholder="Start typing here..."
           aria-describedby="faq-search-hint"
           disabled
           clearButton={

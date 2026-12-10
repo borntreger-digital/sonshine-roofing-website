@@ -8,7 +8,7 @@ import { listFaqs } from '@/lib/content/directus-faqs';
 import FaqInlineList from '@/components/dynamic-content/faq/FaqInlineList';
 import YouMayAlsoLike from '@/components/engagement/YouMayAlsoLike';
 import { Accordion } from '@/components/ui/Accordion';
-import { ShieldCheck, Layers, BadgeCheck, Wrench, ListChecks, Lightbulb, CircleCheckBig, Smartphone, ArrowDown, ArrowUpRight } from 'lucide-react';
+import { Lightbulb, CircleCheckBig, Smartphone, ArrowDown, ArrowUpRight } from 'lucide-react';
 import RepairVsReplace from '@/components/marketing/service-pages/RepairVsReplace';
 import type { Metadata } from 'next';
 import FinancingBand from '@/components/cta/FinancingBand';
@@ -171,8 +171,6 @@ export default async function Page() {
 
             <h2>What should you know before getting a roof replacement?</h2>
             <Accordion
-              icon={<ShieldCheck className="heading-icon" aria-hidden="true" />}
-              iconWrapperClassName="text-xl"
               summary={<h3 className="text-xl text-slate-800">Know your contractor</h3>}
               className="mb-4"
               radius="xl"
@@ -219,8 +217,6 @@ export default async function Page() {
             </Accordion>
 
             <Accordion
-              icon={<Layers className="heading-icon" aria-hidden="true" />}
-              iconWrapperClassName="text-xl"
               summary={<h3 className="text-xl text-slate-800">Know what materials you need</h3>}
               className="mb-4"
               radius="xl"
@@ -260,8 +256,6 @@ export default async function Page() {
             </Accordion>
 
             <Accordion
-              icon={<BadgeCheck className="heading-icon" aria-hidden="true" />}
-              iconWrapperClassName="text-xl"
               summary={
                 <h3 className="text-xl text-slate-800">
                   Know what warranties come with your new roof
@@ -328,8 +322,6 @@ export default async function Page() {
             </Accordion>
 
             <Accordion
-              icon={<Wrench className="heading-icon" aria-hidden="true" />}
-              iconWrapperClassName="text-xl"
               summary={
                 <h3 className="text-xl text-slate-800">Know the importance of roof maintenance</h3>
               }
@@ -390,8 +382,6 @@ export default async function Page() {
             </Accordion>
 
             <Accordion
-              icon={<ListChecks className="heading-icon" aria-hidden="true" />}
-              iconWrapperClassName="text-xl"
               summary={<h3 className="text-xl text-slate-800">Know what to expect</h3>}
               radius="xl"
               proseBody={false}

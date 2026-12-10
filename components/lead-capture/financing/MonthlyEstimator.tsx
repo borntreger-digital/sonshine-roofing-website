@@ -22,7 +22,6 @@ import {
   HandCoins,
   Wallet,
 } from 'lucide-react';
-import ProjectTestimonial from '@/components/dynamic-content/project/ProjectTestimonial';
 import Turnstile from '@/components/lead-capture/Turnstile';
 import LeadFormEnding from '@/components/lead-capture/shared/LeadFormEnding';
 import FormDisclosures from '@/components/lead-capture/shared/FormDisclosures';
@@ -355,7 +354,7 @@ const innerPanelBase = 'rounded-xl bg-white';
 const innerPanelLocked = `${innerPanelBase} overflow-hidden`;
 const innerPanelUnlocked = `${innerPanelBase} overflow-hidden`;
 const stepCardClass =
-  'space-y-4 rounded-xl border border-blue-200 bg-white/85 p-5 shadow-xs backdrop-blur-sm';
+  'space-y-4';
 const inputBaseClass =
   'mt-1 w-full rounded-lg border border-blue-100 bg-white px-3 py-2 text-base text-slate-900 shadow-xs focus:border-(--brand-blue) focus:ring-2 focus:ring-(--brand-blue)/20';
 
@@ -1413,30 +1412,7 @@ export default function MonthlyEstimator({ defaultAmount = 15000 }: { defaultAmo
                       },
                     } : undefined}
                   />
-
-                <div className="lg:hidden">
-                  <ProjectTestimonial
-                    className="mt-4"
-                    customerName="David B."
-                    formattedDate="Sep. 9, 2025"
-                    customerReview="Very professional from start to finish, from the first inspection to the final cleanup, they were great. And their communications were excellent, every day we got a text from Josh telling us what to expect. Can’t say enough good things about them."
-                    reviewUrl="https://maps.app.goo.gl/t6h2vXmDSigk9F3Y9"
-                    reviewPlatform="google"
-                  />
-                </div>
               </div>
-
-              <aside className="hidden lg:block">
-                {/* Placeholder review props; replace with real testimonial content */}
-                <ProjectTestimonial
-                  className="h-full"
-                  customerName="David B."
-                  formattedDate="Sep. 9, 2025"
-                  customerReview="Very professional from start to finish, from the first inspection to the final cleanup, they were great. And their communications were excellent, every day we got a text from Josh telling us what to expect. Can’t say enough good things about them."
-                  reviewUrl="https://maps.app.goo.gl/t6h2vXmDSigk9F3Y9"
-                  reviewPlatform="google"
-                />
-              </aside>
             </div>
           </div>
         </form>

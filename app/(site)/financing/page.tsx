@@ -1,11 +1,9 @@
 import copyStyles from '@/components/marketing/Copy.module.css';
 import SmartLink from "@/components/utils/SmartLink";
-import { ListChecks, ListOrdered, HelpCircle, Smartphone, CheckCircle, ArrowLeftRight, ChevronRight, ArrowRight } from 'lucide-react';
+import { Smartphone, CheckCircle, ArrowRight } from 'lucide-react';
 import ProgramCard from '@/components/marketing/financing/ProgramCard';
 import { FINANCING_TERMS, monthlyPayment } from '@/components/marketing/financing/financing-programs';
-import MonthlyEstimator from '@/components/lead-capture/financing/MonthlyEstimator';
 import type { Metadata } from 'next';
-import { Suspense } from "react";
 import StaticImage from "@/components/media/StaticImage";
 import FaqInlineList from "@/components/dynamic-content/faq/FaqInlineList";
 import { listFaqs } from "@/lib/content/directus-faqs";
@@ -39,14 +37,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const h2 = `${copyStyles.heading} ${copyStyles.sectionHeading} text-center`;
-const h2Icon = "heading-icon inline mr-4 text-(--brand-blue)";
 const h3 = `${copyStyles.subheading} flex items-center`;
 
 const checkList = "flex items-start gap-2";
 const checkIconYgrene = 'mt-0.5 h-4 w-4 text-(--brand-orange) flex-none';
 const checkIconServiceFinance = 'mt-0.5 h-4 w-4 text-(--brand-cyan) flex-none';
 // Icon style for section headings (fits me / expect / questions)
-const sectionIcon = 'heading-icon inline mr-2 text-(--brand-blue)';
 const ctaSecondary = 'btn w-full btn-brand-blue btn-lg phone-affordance';
 
 export default async function FinancingPage() {
@@ -137,24 +133,8 @@ export default async function FinancingPage() {
       </Hero>
 
       <section className="mx-auto max-w-8xl">
-        <div className="container-edge py-10 md:py-16">
-          <h2 id="get-started" className={`${copyStyles.heading} mb-4 md:mb-5 text-center`}>
-            Free <span className="text-(--brand-blue)">Roof Financing</span> Monthly Payment Estimator
-          </h2>
-          <p className={`${copyStyles.body} ${copyStyles.beforeWidget} text-center mx-auto max-w-3xl`}>Get flexible roof financing with clear, no-nonsense numbers. After taking a short quiz, use our free roof financing monthly payment calculator to estimate costs, compare options, and finance your roof replacement or roof repair with confidence.</p>
-          <Suspense
-            fallback={
-              <div className="rounded-xl border border-blue-100 bg-white/90 p-6 text-center text-sm text-slate-600 shadow-xs">
-                Loading estimator...
-              </div>
-            }
-          >
-            <MonthlyEstimator />
-          </Suspense>
-
-          {/* Two programs (plan cards) */}
+        <div className="container-edge">
           <h2 className={h2} id="pick-a-plan">
-            <ArrowLeftRight className={h2Icon} aria-hidden="true" />
             Choose a Roof Financing Plan
           </h2>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -201,11 +181,10 @@ export default async function FinancingPage() {
           </div>
 
           {/* Comparison / how it works (custom panels with icons) */}
-          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="my-12 grid grid-cols-1 gap-6 lg:grid-cols-2">
             {/* Which Option Fits Me? */}
-            <section className="rounded-xl shadow-xs border border-blue-300 bg-white p-4">
+            <section>
               <h3 className={h3}>
-                <ListChecks className={sectionIcon} aria-hidden="true" />
                 Which Option Fits Me?
               </h3>
               <ul className={`${copyStyles.secondary} mt-3 md:mt-4 list-disc pl-5 space-y-2`}>
@@ -224,50 +203,16 @@ export default async function FinancingPage() {
               </ul>
             </section>
 
-            {/* What&rsquo;s Next */}
-            <section id="whats-next" className="rounded-xl border shadow-xs border-blue-300 bg-white p-4">
-              <h3 className={h3}>
-                <ListOrdered className={sectionIcon} aria-hidden="true" />
-                What&rsquo;s Next?
-              </h3>
-              <ol className={`${copyStyles.secondary} mt-3 md:mt-4 list-decimal pl-5 space-y-2`}>
-                <li>
-                  <SmartLink
-                    href="#get-started"
-                    className="text-(--brand-blue)"
-                    data-icon-affordance="right"
-                    proseGuard
-                  >
-                    Take our free Roof Financing Quiz to discover the ideal plan for you.
-                    <ChevronRight className="icon-affordance h-4 w-4 inline ml-1 text-slate-600" />
-                  </SmartLink>
-                </li>
-                <li>
-                  <SmartLink
-                    href="/contact-us#book-an-appointment"
-                    className="text-(--brand-blue)"
-                    data-icon-affordance="right"
-                    proseGuard
-                  >
-                    Know what documents you&rsquo;ll need
-                    <ChevronRight className="icon-affordance h-4 w-4 inline ml-1 text-slate-600" />
-                  </SmartLink>
-                </li>
-                <li>We&rsquo;ll reach out same day or next (if after hours) and schedule a time to meet. Check your email after taking the quiz for additional personalized resources.</li>
-              </ol>
-            </section>
-
             {/* Questions? */}
-            <section className="rounded-xl border shadow-xs border-blue-300 bg-white p-4 h-full flex flex-col">
+            <section>
               <h3 className={h3}>
-                <HelpCircle className={sectionIcon} aria-hidden="true" />
                 Questions?
               </h3>
               <p className={`${copyStyles.secondary} mt-3 md:mt-4 flex-1`}>
                 Our team has helped Sarasota homeowners finance roofs for decades. We’ll walk you
                 through monthly payments, timelines, and total costs — candidly and clearly. Just give us a call and we&rsquo;ll sort it out.
               </p>
-              <div className="pt-2">
+              <div className="my-6">
                 <SmartLink
                   href="/contact-us"
                   className={ctaSecondary}
@@ -285,7 +230,6 @@ export default async function FinancingPage() {
 
           {/* Documents checklist (non-interactive) */}
           <h2 className={h2} id="docs">
-            <ListChecks className={h2Icon} aria-hidden="true" />
             Documents You&rsquo;ll Need
           </h2>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">

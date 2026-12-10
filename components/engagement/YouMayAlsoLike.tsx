@@ -4,7 +4,7 @@ import { CONTENT_PREVIEW_LIMIT } from "@/lib/content/preview-selection";
 import { BLOG_PREVIEW_GRID_CLASS, CONTENT_PREVIEW_IMAGE_SIZES, PROJECT_PREVIEW_GRID_CLASS } from "@/components/dynamic-content/card-utils";
 import type { PostCard } from "@/lib/content/content-types";
 import type { ProjectSummary } from "@/lib/content/project-types";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import SmartLink from "@/components/utils/SmartLink";
 
 const lessFatCta = "btn btn-ghost btn-sm md:btn-md w-auto";
@@ -70,7 +70,6 @@ export default function YouMayAlsoLike(props: Props) {
       <section className={baseClassName} aria-labelledby="ymal-heading">
         <div className="flex flex-col md:justify-between mt-16 mb-4">
           <h2 id="ymal-heading" className="text-3xl md:text-4xl">
-            <Sparkles className="heading-icon inline text-(--brand-blue) mr-3" aria-hidden="true" />
             {finalHeading}
           </h2>
           <div className="text-right">
@@ -113,7 +112,6 @@ export default function YouMayAlsoLike(props: Props) {
     <section className={baseClassName} aria-labelledby="ymal-heading">
       <div className="grid mt-36 mb-4">
         <h2 id="ymal-heading" className="text-3xl md:text-4xl">
-          <Sparkles className="heading-icon inline text-(--brand-blue) mr-3" aria-hidden="true" />
           {finalHeading}
         </h2>
         <div className="text-right">

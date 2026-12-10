@@ -48,7 +48,7 @@ export default function GlossaryQuickSearch({ terms }: { terms: GlossaryItem[] }
             label="Search glossary terms"
             value={q}
             onChange={(event) => setQ(event.target.value)}
-            placeholder="Search roofing terms…"
+            placeholder="Start typing here..."
             clearButton={
               q ? (
                 <button

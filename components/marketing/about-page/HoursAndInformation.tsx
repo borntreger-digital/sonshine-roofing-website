@@ -58,8 +58,6 @@ export async function HoursAndInformation() {
 
       <div className={pillarsGrid}>
         <Accordion
-          icon={<Clock className="heading-icon" aria-hidden="true" />}
-          iconWrapperClassName="text-2xl"
           summary={<h3 className="text-2xl">Hours of Operation</h3>}
           radius="xl"
           proseBody={false}
@@ -79,8 +77,6 @@ export async function HoursAndInformation() {
         </Accordion>
 
         <Accordion
-          icon={<MapPin className="heading-icon" aria-hidden="true" />}
-          iconWrapperClassName="text-2xl"
           summary={<h3 className="text-2xl">Service Areas</h3>}
           radius="xl"
           proseBody={false}
@@ -90,8 +86,6 @@ export async function HoursAndInformation() {
         </Accordion>
 
         <Accordion
-          icon={<Tag className="heading-icon" aria-hidden="true" />}
-          iconWrapperClassName="text-2xl"
           summary={<h3 className="text-2xl">Brands</h3>}
           radius="xl"
           proseBody={false}
@@ -101,8 +95,6 @@ export async function HoursAndInformation() {
         </Accordion>
 
         <Accordion
-          icon={<Users className="heading-icon" aria-hidden="true" />}
-          iconWrapperClassName="text-2xl"
           summary={<h3 className="text-2xl">Associations</h3>}
           radius="xl"
           proseBody={false}
@@ -112,8 +104,6 @@ export async function HoursAndInformation() {
         </Accordion>
 
         <Accordion
-          icon={<CreditCard className="heading-icon" aria-hidden="true" />}
-          iconWrapperClassName="text-2xl"
           summary={<h3 className="text-2xl">Payment Types</h3>}
           radius="xl"
           proseBody={false}
@@ -123,8 +113,6 @@ export async function HoursAndInformation() {
         </Accordion>
 
         <Accordion
-          icon={<Hammer className="heading-icon" aria-hidden="true" />}
-          iconWrapperClassName="text-2xl"
           summary={<h3 className="text-2xl">Roofing Services</h3>}
           radius="xl"
           proseBody={false}
@@ -134,8 +122,6 @@ export async function HoursAndInformation() {
         </Accordion>
 
         <Accordion
-          icon={<Languages className="heading-icon" aria-hidden="true" />}
-          iconWrapperClassName="text-2xl"
           summary={<h3 className="text-2xl">Languages</h3>}
           radius="xl"
           proseBody={false}
@@ -149,8 +135,6 @@ export async function HoursAndInformation() {
         </Accordion>
 
         <Accordion
-          icon={<BadgePercent className="heading-icon" aria-hidden="true" />}
-          iconWrapperClassName="text-2xl"
           summary={<h3 className="text-2xl">Discounts</h3>}
           radius="xl"
           proseBody={false}

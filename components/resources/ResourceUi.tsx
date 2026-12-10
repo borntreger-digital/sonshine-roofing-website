@@ -1,10 +1,9 @@
 import type { InputHTMLAttributes, ReactNode } from 'react';
-import { Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function ResourceSearchPanel({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-xl border border-blue-200 bg-white p-4 shadow-xs md:p-5">
+    <div>
       {children}
     </div>
   );
@@ -25,16 +24,12 @@ export function ResourceSearchField({
         {label}
       </label>
       <div className="relative">
-        <Search
-          className="pointer-events-none absolute left-3.5 top-3.5 h-5 w-5 text-slate-500"
-          aria-hidden="true"
-        />
         <input
           type="search"
           autoComplete="off"
           {...input}
           className={cn(
-            'h-12 w-full min-w-0 rounded-lg border border-blue-200 bg-white pl-11 pr-12 text-base text-slate-800 placeholder:text-slate-500 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--brand-blue) [&::-webkit-search-cancel-button]:appearance-none',
+            'h-12 w-full min-w-0 rounded-lg border border-blue-200 bg-white pl-4 text-base text-slate-800 placeholder:text-slate-500 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--brand-blue) [&::-webkit-search-cancel-button]:appearance-none',
             input.className,
           )}
         />

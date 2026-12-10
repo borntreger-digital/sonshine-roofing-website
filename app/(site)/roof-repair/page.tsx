@@ -8,7 +8,7 @@ import { listFaqs } from '@/lib/content/directus-faqs';
 import FaqInlineList from '@/components/dynamic-content/faq/FaqInlineList';
 import YouMayAlsoLike from '@/components/engagement/YouMayAlsoLike';
 import { Accordion } from '@/components/ui/Accordion';
-import { Layers, Droplets, Bug, Hammer, PanelRight, CircleCheckBig, ArrowDown, Smartphone } from 'lucide-react';
+import { CircleCheckBig, ArrowDown, Smartphone } from 'lucide-react';
 import RepairVsReplace from '@/components/marketing/service-pages/RepairVsReplace';
 import type { Metadata } from 'next';
 import FinancingBand from '@/components/cta/FinancingBand';
@@ -169,8 +169,6 @@ export default async function Page() {
 
             <h2>Common Roof Repairs</h2>
             <Accordion
-              icon={<Layers className="heading-icon" aria-hidden="true" />}
-              iconWrapperClassName="text-xl"
               summary={<h3 className={ACCORDION_TITLE}>Curling Shingles</h3>}
               className="mb-4"
               radius="xl"
@@ -210,8 +208,6 @@ export default async function Page() {
               </p>
             </Accordion>
             <Accordion
-              icon={<Droplets className="heading-icon" aria-hidden="true" />}
-              iconWrapperClassName="text-xl"
               summary={<h3 className={ACCORDION_TITLE}>Water Damage</h3>}
               className="mb-4"
               radius="xl"
@@ -244,8 +240,6 @@ export default async function Page() {
               </p>
             </Accordion>
             <Accordion
-              icon={<Bug className="heading-icon" aria-hidden="true" />}
-              iconWrapperClassName="text-xl"
               summary={<h3 className={ACCORDION_TITLE}>Insect Damage</h3>}
               className="mb-4"
               radius="xl"
@@ -281,8 +275,6 @@ export default async function Page() {
               </p>
             </Accordion>
             <Accordion
-              icon={<Hammer className="heading-icon" aria-hidden="true" />}
-              iconWrapperClassName="text-xl"
               summary={<h3 className={ACCORDION_TITLE}>Worn Out or Damaged Flashings</h3>}
               className="mb-4"
               radius="xl"
@@ -323,8 +315,6 @@ export default async function Page() {
               </p>
             </Accordion>
             <Accordion
-              icon={<PanelRight className="heading-icon" aria-hidden="true" />}
-              iconWrapperClassName="text-xl"
               summary={<h3 className={ACCORDION_TITLE}>Rotting Fascia</h3>}
               className="mb-6"
               radius="xl"

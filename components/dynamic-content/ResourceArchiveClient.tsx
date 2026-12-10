@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ArrowUp, ChevronDown, Search } from 'lucide-react';
+import { ArrowUp, ChevronDown } from 'lucide-react';
 import type { FacetGroup } from '@/lib/content/project-types';
 import type { PageResult, ResourceKind } from '@/lib/ui/pagination';
 import {
@@ -217,16 +217,12 @@ export default function ResourceArchiveClient<Item>({
     <div>
       <div
         ref={filtersRef}
-        className="scroll-mt-28 rounded-xl border border-blue-300 bg-white p-4 shadow-md md:p-6"
+        className="scroll-mt-28"
         role="search"
         aria-label={`Search ${labels.itemPlural}`}
       >
-        <h2 className="text-2xl">
-          <Search
-            className="heading-icon mr-2 inline text-(--brand-blue)"
-            aria-hidden="true"
-          />
-          Search {labels.itemPlural}
+        <h2 className="text-3xl">
+          Filter {labels.itemPlural}
         </h2>
         <form
           className="mt-4 grid gap-4"

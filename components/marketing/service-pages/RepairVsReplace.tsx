@@ -1,8 +1,6 @@
 import copyStyles from '@/components/marketing/Copy.module.css';
 import { Accordion } from "@/components/ui/Accordion";
-import { Hammer, House, ArrowLeftRight } from "lucide-react";
 
-const iconStyles = "h-5 w-5 text-(--brand-blue)";
 const cardStyles = "rounded-xl border border-blue-200 bg-white p-4 h-fit";
 
 const accordionDefaults = {
@@ -17,7 +15,6 @@ const accordionDefaults = {
 const decisionSections = [
     {
         id: "repair",
-        icon: Hammer,
         heading: "Repair when...",
         items: [
             {
@@ -49,7 +46,6 @@ const decisionSections = [
     },
     {
         id: "replace",
-        icon: House,
         heading: "Replace when...",
         items: [
             {
@@ -85,14 +81,12 @@ export default async function RepairVsReplace() {
     return (
         <>
             <h2 id="repair-vs-replace" className={`${copyStyles.heading} ${copyStyles.sectionHeading} scroll-mt-28`}>
-                <ArrowLeftRight className="heading-icon mr-2 inline text-(--brand-blue)" aria-hidden="true" />
                 Repair vs. Replace
             </h2>
             <div className="grid md:grid-cols-2 gap-4">
-                {decisionSections.map(({ id, icon: Icon, heading, items }) => (
+                {decisionSections.map(({ id, heading, items }) => (
                     <div key={id} className={cardStyles}>
                         <span className="flex items-center gap-2">
-                            <Icon className={iconStyles} aria-hidden="true" />
                             <h3 className="m-0 not-prose text-xl">{heading}</h3>
                         </span>
                         <div className="mt-2 space-y-2">
