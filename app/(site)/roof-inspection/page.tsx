@@ -15,7 +15,7 @@ import { breadcrumbSchema, howToSchema, serviceSchema, webPageSchema } from '@/l
 import { getServicePageConfig } from '@/lib/seo/service-pages';
 import { SITE_ORIGIN } from '@/lib/seo/site';
 import Hero from '@/components/ui/Hero';
-import { HelpCircle, ArrowDown, InfoIcon } from 'lucide-react';
+import { ArrowDown, InfoIcon } from 'lucide-react';
 import { Suspense } from 'react';
 import ContactLeadForm from '@/components/lead-capture/lead-form/ContactLeadForm';
 import { getPersonProfileImage } from '@/lib/content/persons';
@@ -211,10 +211,6 @@ export default async function Page() {
 
             <div className={`${copyStyles.section} not-prose flex flex-row justify-between`}>
               <h2 className={`${copyStyles.heading} mb-4 md:mb-5`}>
-                <HelpCircle
-                  className="heading-icon text-(--brand-blue) inline mr-2"
-                  aria-hidden="true"
-                />
                 Why do I need a roof inspection?
               </h2>
             </div>

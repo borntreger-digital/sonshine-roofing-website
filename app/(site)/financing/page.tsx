@@ -210,7 +210,7 @@ export default async function FinancingPage() {
               </h3>
               <p className={`${copyStyles.secondary} mt-3 md:mt-4 flex-1`}>
                 Our team has helped Sarasota homeowners finance roofs for decades. We’ll walk you
-                through monthly payments, timelines, and total costs — candidly and clearly. Just give us a call and we&rsquo;ll sort it out.
+                through monthly payments, timelines, and total costs candidly and clearly. Just give us a call and we&rsquo;ll sort it out.
               </p>
               <div className="my-6">
                 <SmartLink

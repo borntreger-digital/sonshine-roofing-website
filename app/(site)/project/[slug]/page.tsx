@@ -20,7 +20,6 @@ import { buildArticleMetadata } from "@/lib/seo/meta";
 import { JsonLd } from "@/lib/seo/json-ld";
 import { projectReviewSchema, serviceSchema, videoObjectSchema } from "@/lib/seo/schema";
 import { SITE_ORIGIN } from "@/lib/seo/site";
-import { List } from "lucide-react";
 import BackToProjectsButton from "@/components/dynamic-content/project/BackToProjectsButton";
 import Hero from "@/components/ui/Hero";
 
@@ -301,7 +300,6 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               <>
                 <div className="rounded-b-xl px-6 border-t border-blue-200 overflow-hidden bg-blue-50">
                   <h4 className="mt-4 mb-2 text-xl text-slate-600">
-                    <List className="heading-icon text-(--brand-blue) mr-2 inline" aria-hidden="true" />
                     Products Used
                   </h4>
                   <ul className="pl-5 list-disc mb-6">

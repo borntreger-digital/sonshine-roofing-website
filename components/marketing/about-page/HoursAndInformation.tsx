@@ -4,16 +4,6 @@ import SmartLink from '@/components/utils/SmartLink';
 import { Accordion } from '@/components/ui/Accordion';
 import { OFFICE_HOURS_LONG, PHONE_HOURS_LABEL } from '@/lib/contact-hours';
 import { getSiteSettings, type SiteSettingsLink } from '@/lib/content/directus-site';
-import {
-  BadgePercent,
-  Clock,
-  CreditCard,
-  Hammer,
-  Languages,
-  MapPin,
-  Tag,
-  Users,
-} from 'lucide-react';
 
 const h2Styles = `${copyStyles.heading} ${copyStyles.sectionHeading}`;
 const pillarsGrid = 'mt-4 grid grid-cols-1 gap-4 items-stretch';
