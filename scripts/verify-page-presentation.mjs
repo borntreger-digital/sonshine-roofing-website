@@ -80,7 +80,7 @@ try {
   await check('financing FAQ headings and structured data preserve sentence-case CMS questions', async () => {
     const doc = await render(Financing);
     const headings = [...doc.querySelectorAll('h1,h2,h3,h4,h5,h6')].map((node) => node.textContent.trim());
-    for (const expected of ['Choose a Roof Financing Plan', 'Which Option Fits Me?', 'Documents You’ll Need', 'Financing FAQs']) {
+    for (const expected of ['Choose a Roof Financing Plan', 'Which Option Fits Me?', 'Questions?', 'Financing FAQs']) {
       assert.ok(headings.includes(expected), `Expected heading: ${expected}`);
     }
     const schema = [...doc.querySelectorAll('script[type="application/ld+json"]')]
