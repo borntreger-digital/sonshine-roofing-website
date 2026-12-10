@@ -77,7 +77,7 @@ try {
   assert.match(dialog().textContent, /\(941\) 555-0123/);
   const allRoutes = new Set([...dialog().querySelectorAll("a")].map((node) => node.getAttribute("href")));
   assert.deepEqual([...document.querySelectorAll('#mobile-nav-content > div > ul > li')].map((item) => item.textContent.trim()), [
-    "Home", "About", "Roofing Services", "Project Gallery", "Resources", "Financing", "Contact",
+    "Home", "Roofing Services", "Resources", "About", "Project Gallery", "Financing", "Contact",
   ]);
   assert.equal(document.querySelectorAll('#mobile-nav-content a[href="/project"]').length, 1);
   for (const group of ["Roofing Services", "Resources"]) {

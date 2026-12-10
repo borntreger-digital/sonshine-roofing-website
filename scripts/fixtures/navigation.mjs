@@ -1,13 +1,11 @@
-// Expected published tree after the staged CMS navigation update.
+// Expected header presentation for both existing and migrated CMS navigation.
 export const plannedNavigation = [
-  { label: 'About', href: '/about-sonshine-roofing' },
   { label: 'Roofing Services', children: [
     { label: 'Roof Replacement', href: '/roof-replacement-sarasota-fl' },
     { label: 'Roof Repair', href: '/roof-repair' },
     { label: 'Roof Inspection', href: '/roof-inspection' },
     { label: 'Roof Maintenance', href: '/roof-maintenance' },
   ] },
-  { label: 'Project Gallery', href: '/project' },
   { label: 'Resources', children: [
     { label: 'Video Library', href: '/video-library' },
     { label: 'Blog', href: '/blog' },
@@ -15,6 +13,8 @@ export const plannedNavigation = [
     { label: 'FAQ', href: '/faq' },
     { label: 'Referral Program', href: '/homeowner-referral-program' },
   ] },
+  { label: 'About', href: '/about-sonshine-roofing' },
+  { label: 'Project Gallery', href: '/project' },
   { label: 'Financing', href: '/financing' },
   { label: 'Contact', href: '/contact-us' },
 ];

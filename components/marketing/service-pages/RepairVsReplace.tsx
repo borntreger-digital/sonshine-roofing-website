@@ -73,7 +73,7 @@ export default async function RepairVsReplace() {
             <h2 id="repair-vs-replace" className={`${copyStyles.heading} ${copyStyles.sectionHeading} scroll-mt-28`}>
                 Repair vs. Replace
             </h2>
-            <div className="grid items-start gap-4 md:grid-cols-2">
+            <div className="grid items-start gap-4">
                 {decisionSections.map(({ id, heading, items }) => (
                     <AccordionGroup key={id} title={heading} headingLevel={3} headingId={`decision-${id}`} className="not-prose">
                         {items.map(({ summary, description }) => (

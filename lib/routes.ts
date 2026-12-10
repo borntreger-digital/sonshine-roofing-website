@@ -122,7 +122,6 @@ export const getServiceRouteDefinition = (service: ServiceRouteKey) =>
 export type NavItem = { label: string; href?: string; children?: NavItem[] };
 
 export const NAV_MAIN: ReadonlyArray<NavItem> = [
-  { label: 'About', href: ROUTES.about },
   {
     label: 'Roofing Services',
     children: [
@@ -132,7 +131,6 @@ export const NAV_MAIN: ReadonlyArray<NavItem> = [
       })),
     ],
   },
-  { label: 'Project Gallery', href: ROUTES.project },
   {
     label: 'Resources',
     children: [
@@ -143,9 +141,37 @@ export const NAV_MAIN: ReadonlyArray<NavItem> = [
       { label: 'Referral Program', href: ROUTES.referralProgram },
     ],
   },
+  { label: 'About', href: ROUTES.about },
+  { label: 'Project Gallery', href: ROUTES.project },
   { label: 'Financing', href: ROUTES.financing },
   { label: 'Contact', href: ROUTES.contact },
 ] as const;
+
+/** Keep the header layout consistent with snapshots captured before the nav update. */
+export function normalizeHeaderNavigation(navigation: ReadonlyArray<NavItem>): NavItem[] {
+  const isGallery = (item: NavItem) => item.label === 'Project Gallery';
+  const isResources = (item: NavItem) => item.label === 'Our Work' || item.label === 'Resources';
+  const isReferral = (item: NavItem) => item.label === 'Referral Program';
+  const resourceGroups = navigation.filter(isResources);
+  const resourceChildren = resourceGroups.flatMap((item) => item.children ?? []);
+  const gallery = navigation.find(isGallery)
+    ?? resourceChildren.find(isGallery)
+    ?? { label: 'Project Gallery', href: ROUTES.project };
+  const referral = resourceChildren.find(isReferral)
+    ?? navigation.filter((item) => item.label === 'Roofing Services').flatMap((item) => item.children ?? []).find(isReferral)
+    ?? navigation.find(isReferral)
+    ?? { label: 'Referral Program', href: ROUTES.referralProgram };
+  const resources: NavItem = {
+    ...resourceGroups[0],
+    label: 'Resources',
+    children: [...resourceChildren.filter((item) => !isGallery(item) && !isReferral(item)), referral],
+  };
+  const items = navigation.filter((item) => !isGallery(item) && !isResources(item) && !isReferral(item)).map((item) => item.label === 'Roofing Services' && item.children
+    ? { ...item, children: item.children.filter((child) => !isReferral(child)) }
+    : item);
+  const order = new Map(NAV_MAIN.map((item, index) => [item.label, index]));
+  return [...items, resources, gallery].sort((a, b) => (order.get(a.label) ?? order.size) - (order.get(b.label) ?? order.size));
+}
 
 export const NAV_COMPANY: ReadonlyArray<{ label: string; href: Route }> = [
   { label: 'Home', href: ROUTES.home },

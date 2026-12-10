@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowRight, ArrowUp, HelpCircle } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp } from "lucide-react";
 import { Accordion, accordionTitleClass, faqAnswerClass } from "@/components/ui/Accordion";
 import { AccordionGroup } from "@/components/ui/AccordionGroup";
 import { renderHighlight } from "@/components/utils/renderHighlight";
@@ -78,10 +78,6 @@ export default function FaqInlineListClient({ heading, highlightText, descriptio
       <div className="flex flex-col items-center justify-center gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start justify-start gap-4">
           <h2 className="flex items-center gap-2 text-2xl font-semibold text-slate-800 md:text-4xl">
-            <HelpCircle
-              className="heading-icon mr-1 hidden sm:inline text-(--brand-blue)"
-              aria-hidden="true"
-            />
             <span>{renderHighlight(heading, highlightText)}</span>
           </h2>
           <div className="text-right">

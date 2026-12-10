@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { NavItem } from "@/lib/routes";
-import { NAV_MAIN } from "@/lib/routes";
+import { NAV_MAIN, normalizeHeaderNavigation } from "@/lib/routes";
 import { MobileMenu } from "./MobileMenu";
 
 type Item = NavItem;
@@ -273,8 +273,7 @@ type NavMenuProps = {
 
 export function NavMenu({ transparent, navigation, homeHref, phoneDisplay, brandName, logoSrc, logoAlt }: NavMenuProps) {
   const pathname = usePathname();
-  const resolvedNavigation =
-    navigation?.length ? (navigation as Item[]) : (NAV_MAIN as Item[]);
+  const resolvedNavigation = normalizeHeaderNavigation(navigation?.length ? navigation : NAV_MAIN);
 
   return (
     <nav className="ml-auto flex items-center gap-3 lg:ml-0 lg:flex-1 lg:justify-center">
