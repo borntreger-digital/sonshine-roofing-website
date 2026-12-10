@@ -1,7 +1,6 @@
 "use client";
 import SmartLink from "@/components/utils/SmartLink";
 import { useRef, useState, useEffect } from "react";
-import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import {
   ChevronDown,
@@ -25,8 +24,8 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { NavItem } from "@/lib/routes";
-import { NAV_MAIN, ROUTES } from "@/lib/routes";
-import { InstantQuoteCTA } from "./InstantQuoteCTA";
+import { NAV_MAIN } from "@/lib/routes";
+import { MobileMenu } from "./MobileMenu";
 
 type Item = NavItem;
 
@@ -56,36 +55,6 @@ const CHILD_CHEVRON_CLASS = "icon-affordance h-4 w-4 text-slate-500";
 const ENTRY_MOTION_CLASS =
   "transition-all duration-150 ease-out motion-reduce:transform-none motion-reduce:translate-none motion-reduce:rotate-none motion-reduce:scale-none motion-reduce:opacity-100 motion-reduce:transition-none";
 
-function MenuToggleIcon({ open }: { open: boolean }) {
-  const barClassName =
-    "absolute h-[1.5px] w-full rounded-full bg-white transition-[transform,translate,rotate,scale,opacity] duration-160 ease-[cubic-bezier(0.32,0,0.67,1)] motion-reduce:transition-none";
-
-  return (
-    <span className="relative flex h-4 w-4 items-center justify-center" aria-hidden="true">
-      <span
-        className={cn(
-          barClassName,
-          "origin-center",
-          open ? "translate-y-0 rotate-45" : "-translate-y-1 rotate-0"
-        )}
-      />
-      <span
-        className={cn(
-          barClassName,
-          open ? "scale-x-[0.4] opacity-0" : "scale-x-100 opacity-100"
-        )}
-      />
-      <span
-        className={cn(
-          barClassName,
-          "origin-center",
-          open ? "translate-y-0 -rotate-45" : "translate-y-1 rotate-0"
-        )}
-      />
-    </span>
-  );
-}
-
 function LabelWithIcon({ label, iconClassName }: { label: string; iconClassName?: string }) {
   const Icon = NAV_ICONS[label];
   return (
@@ -112,9 +81,6 @@ const CARET_DURATION_MS = 200;
 const ITEM_STAGGER_BASE_MS = 70; // first item delay
 const ITEM_STAGGER_STEP_MS = 50; // per-item additional delay
 const LEVEL_BONUS_MS = 20;       // extra delay per nested level (deeper = later)
-// Mobile-only: top-level staggering and CTA offsets
-const MOBILE_TOP_STAGGER_BASE_MS = 70;
-const MOBILE_CTA1_DELAY_MS = 70;  // "QuickQuote"
 
 /* ===== Desktop (fixed) ===== */
 function DesktopMenu({
@@ -404,352 +370,25 @@ function MenuLevel({ items, level, parentLabel }: { items: Item[]; level: number
   );
 }
 
-/* ===== Mobile ===== */
-function MobileMenu({ navigation }: { navigation: Item[] }) {
-  const [open, setOpen] = useState(false);
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  const [entered, setEntered] = useState<Record<string, boolean>>({});
-  const [enteredTop, setEnteredTop] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const scrollYRef = useRef(0);
-  const previouslyFocused = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Close on click outside or ESC
-  useEffect(() => {
-    if (!open) return;
-
-    const handleClickOutside = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (
-        panelRef.current &&
-        !panelRef.current.contains(target) &&
-        buttonRef.current &&
-        !buttonRef.current.contains(target)
-      ) {
-        setOpen(false);
-      }
-    };
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleEscape);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [open]);
-
-  useEffect(() => {
-    if (open) {
-      setEnteredTop(false);
-      const id = requestAnimationFrame(() => setEnteredTop(true));
-      return () => cancelAnimationFrame(id);
-    }
-    setEnteredTop(false);
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return undefined;
-
-    const root = document.documentElement;
-    const body = document.body;
-
-    scrollYRef.current = window.scrollY || document.documentElement.scrollTop || 0;
-    previouslyFocused.current = document.activeElement as HTMLElement | null;
-
-    const prevBody = {
-      position: body.style.position,
-      top: body.style.top,
-      left: body.style.left,
-      right: body.style.right,
-      width: body.style.width,
-      overflow: body.style.overflow,
-      paddingRight: body.style.paddingRight,
-    };
-
-    const prevRoot = {
-      scrollBehavior: root.style.scrollBehavior,
-      scrollLock: root.dataset.scrollLock,
-      scrollLockOffset: root.style.getPropertyValue("--scroll-lock-offset"),
-    };
-    const restoreFocusTarget = buttonRef.current;
-
-    const scrollbar = window.innerWidth - root.clientWidth;
-
-    body.style.position = "fixed";
-    body.style.top = `-${scrollYRef.current}px`;
-    body.style.left = "0";
-    body.style.right = "0";
-    body.style.width = "100%";
-    body.style.overflow = "hidden";
-    if (scrollbar > 0) body.style.paddingRight = `${scrollbar}px`;
-
-    root.dataset.scrollLock = "true";
-    root.style.setProperty("--scroll-lock-offset", `${scrollbar}px`);
-
-    return () => {
-      body.style.position = prevBody.position;
-      body.style.top = prevBody.top;
-      body.style.left = prevBody.left;
-      body.style.right = prevBody.right;
-      body.style.width = prevBody.width;
-      body.style.overflow = prevBody.overflow;
-      body.style.paddingRight = prevBody.paddingRight;
-
-      if (prevRoot.scrollLock) {
-        root.dataset.scrollLock = prevRoot.scrollLock;
-      } else {
-        delete root.dataset.scrollLock;
-      }
-
-      if (prevRoot.scrollLockOffset) {
-        root.style.setProperty("--scroll-lock-offset", prevRoot.scrollLockOffset);
-      } else {
-        root.style.removeProperty("--scroll-lock-offset");
-      }
-
-      const y = scrollYRef.current || 0;
-      root.style.scrollBehavior = "auto";
-      requestAnimationFrame(() => {
-        window.scrollTo({ top: y, left: 0 });
-        root.style.scrollBehavior = prevRoot.scrollBehavior;
-        const focusTarget = restoreFocusTarget ?? previouslyFocused.current;
-        if (focusTarget) {
-          try {
-            focusTarget.focus({ preventScroll: true });
-          } catch {
-            focusTarget.focus();
-          }
-        }
-        previouslyFocused.current = null;
-      });
-    };
-  }, [open]);
-
-  const toggle = (key: string) =>
-    setExpanded((s) => {
-      const next = { ...s, [key]: !s[key] };
-      if (!s[key] && !entered[key]) {
-        requestAnimationFrame(() =>
-          setEntered((e) => ({ ...e, [key]: true }))
-        );
-      }
-      if (s[key]) {
-        // collapsing: remove entered to allow re-animate next time
-        setEntered((e) => {
-          const { [key]: removedEntry, ...rest } = e;
-          void removedEntry;
-          return rest;
-        });
-      }
-      return next;
-    });
-
-  const menuOverlay = open ? (
-    <div className="fixed inset-0 z-60">
-      {/* backdrop */}
-      <button
-        type="button"
-        aria-label="Close menu"
-        className="absolute inset-0"
-        onClick={() => setOpen(false)}
-      />
-
-      {/* floating panel */}
-      <div
-        id="mobile-nav"
-        ref={panelRef}
-        role="menu"
-        aria-label="Main"
-        className="fixed left-2 right-2 z-61
-                   rounded-xl border border-blue-200 bg-white shadow-xl p-2
-                   top-[calc(var(--header-h,56px)+8px)]
-                   max-h-[calc(100vh-var(--header-h,56px)-24px)] overflow-auto overscroll-contain"
-      >
-        <ul className="space-y-1">
-          <li
-            className={cn(
-              ENTRY_MOTION_CLASS,
-              enteredTop ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1"
-            )}
-            // ANIM: Mobile Home item stagger — base
-            style={{ transitionDelay: `${MOBILE_TOP_STAGGER_BASE_MS}ms` }}
-          >
-            <SmartLink
-              href={ROUTES.home}
-              className="flex w-full px-3 py-2 rounded-lg text-slate-800 hover:bg-slate-200"
-              onClick={() => setOpen(false)}
-            >
-              <LabelWithIcon label="Home" />
-            </SmartLink>
-          </li>
-          <hr className="my-1 border-blue-100" />
-          {navigation.map((item, i) => {
-            const k = `lv1-${i}`;
-            const hasChildren = !!item.children?.length;
-            return (
-              <li
-                key={k}
-                className={cn(
-                  ENTRY_MOTION_CLASS,
-                  enteredTop ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1"
-                )}
-                // ANIM: Mobile top-level stagger — base + per-item step
-                style={{ transitionDelay: `${Math.min(300, MOBILE_TOP_STAGGER_BASE_MS + i * ITEM_STAGGER_STEP_MS)}ms` }}
-              >
-                {!hasChildren && item.href ? (
-                  <SmartLink
-                    href={item.href}
-                    className="flex w-full items-center justify-between px-3 py-2 rounded-lg text-slate-800 hover:bg-slate-200"
-                    onClick={() => setOpen(false)}
-                  >
-                    <LabelWithIcon label={item.label} />
-                  </SmartLink>
-                ) : (
-                  <div className="flex items-center justify-between">
-                    {item.href ? (
-                      <SmartLink
-                        href={item.href}
-                        className="block flex-1 min-w-0 text-left px-3 py-2 rounded-lg text-slate-800 hover:bg-slate-200"
-                        onClick={() => setOpen(false)}
-                      >
-                        <LabelWithIcon label={item.label} />
-                      </SmartLink>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => toggle(k)}
-                        aria-expanded={!!expanded[k]}
-                        aria-controls={`section-${k}`}
-                        className="px-3 py-2 rounded-lg text-slate-800 hover:bg-slate-200 text-left flex-1"
-                      >
-                        <LabelWithIcon label={item.label} />
-                      </button>
-                    )}
-                    {hasChildren && (
-                      <button
-                        type="button"
-                        onClick={() => toggle(k)}
-                        aria-expanded={!!expanded[k]}
-                        aria-controls={`section-${k}`}
-                        className="p-2"
-                      >
-                        <ChevronDown
-                          className={cn(
-                            "h-4 w-4 transition-transform duration-200",
-                            expanded[k] ? "rotate-180" : "rotate-0"
-                          )}
-                          aria-hidden="true"
-                        />
-                      </button>
-                    )}
-                  </div>
-                )}
-
-                {hasChildren && expanded[k] && (
-                  <ul id={`section-${k}`} className="ml-2 border-l pl-3 py-1 group" data-open={!!expanded[k]}>
-                    {item.children!.map((c, j) => {
-                      const ck = `lv2-${i}-${j}`;
-                      const childHasKids = !!c.children?.length;
-                      const showChevron = !childHasKids && TARGET_CHILD_PARENTS.has(item.label);
-                      return (
-                        <li
-                          key={ck}
-                          className={cn(
-                            "py-1",
-                            ENTRY_MOTION_CLASS,
-                            entered[k] ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1"
-                          )}
-                          // ANIM: Mobile child stagger — base + per-item step
-                          style={{ transitionDelay: `${Math.min(300, ITEM_STAGGER_BASE_MS + j * ITEM_STAGGER_STEP_MS)}ms` }}
-                        >
-                          {c.href ? (
-                            <SmartLink
-                              href={c.href}
-                              className="flex w-full items-center justify-between px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-200"
-                              data-icon-affordance={showChevron ? "right" : undefined}
-                              onClick={() => setOpen(false)}
-                            >
-                              <LabelWithIcon label={c.label} />
-                              {showChevron ? (
-                                <ChevronRight className={CHILD_CHEVRON_CLASS} aria-hidden="true" />
-                              ) : null}
-                            </SmartLink>
-                          ) : (
-                            <span className="block px-3 py-2 text-slate-700">
-                              <LabelWithIcon label={c.label} />
-                            </span>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </li>
-            );
-          })}
-          <li
-            className={cn(
-              ENTRY_MOTION_CLASS,
-              enteredTop ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1"
-            )}
-            // ANIM: Mobile CTA1 stagger — base + NAV length step
-            style={{ transitionDelay: `${Math.min(380, MOBILE_CTA1_DELAY_MS + navigation.length * ITEM_STAGGER_STEP_MS)}ms` }}
-          >
-            <InstantQuoteCTA
-              className="mt-4 w-full justify-center gap-x-2 font-sans font-semibold"
-              onClick={() => setOpen(false)}
-            />
-          </li>
-        </ul>
-      </div>
-    </div>
-  ) : null;
-
-  return (
-    <div className="lg:hidden ml-auto">
-      <button
-        type="button"
-        ref={buttonRef}
-        className="flex items-center gap-2 rounded-lg border px-4 py-2 text-white bg-(--brand-blue)"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-controls="mobile-nav"
-        aria-haspopup="menu"
-        aria-label={open ? "Close menu" : "Open menu"}
-        data-open={open}
-      >
-
-        <MenuToggleIcon open={open} />
-      </button>
-      {mounted && menuOverlay ? createPortal(menuOverlay, document.body) : null}
-    </div>
-  );
-}
-
 type NavMenuProps = {
   transparent: boolean;
   navigation?: NavItem[];
+  homeHref: string;
+  phoneDisplay: string;
+  brandName: string;
+  logoSrc: string;
+  logoAlt: string;
 };
 
-export function NavMenu({ transparent, navigation }: NavMenuProps) {
+export function NavMenu({ transparent, navigation, homeHref, phoneDisplay, brandName, logoSrc, logoAlt }: NavMenuProps) {
   const pathname = usePathname();
   const resolvedNavigation =
     navigation?.length ? (navigation as Item[]) : (NAV_MAIN as Item[]);
 
   return (
     <nav className="ml-auto flex items-center gap-3 lg:ml-0 lg:flex-1 lg:justify-center">
-      <DesktopMenu key={pathname} transparent={transparent} navigation={resolvedNavigation} />
-      <MobileMenu navigation={resolvedNavigation} />
+      <DesktopMenu key={`desktop:${pathname}`} transparent={transparent} navigation={resolvedNavigation} />
+      <MobileMenu key={`mobile:${pathname}`} pathname={pathname} navigation={resolvedNavigation} homeHref={homeHref} phoneDisplay={phoneDisplay} brandName={brandName} logoSrc={logoSrc} logoAlt={logoAlt} transparent={transparent} />
     </nav>
   );
 }

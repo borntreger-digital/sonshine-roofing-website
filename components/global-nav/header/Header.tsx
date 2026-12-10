@@ -9,7 +9,6 @@ import { useSelectedLayoutSegments } from 'next/navigation';
 import { NavMenu } from './NavMenu';
 import { InstantQuoteCTA } from './InstantQuoteCTA';
 import { cn } from '@/lib/utils';
-import { Smartphone } from 'lucide-react';
 import type { NavItem } from '@/lib/routes';
 import { useSiteSettings } from '@/lib/content/site-settings-context';
 
@@ -145,6 +144,7 @@ export default function Header({
       ? (collapsedLogoAlt ?? `${brandName} logo`)
       : (expandedLogoAlt ?? `${brandName} logo`);
 
+
   return (
     <header
       ref={ref}
@@ -168,7 +168,7 @@ export default function Header({
       <div className={cn('hidden w-full', UTILITY_BREAKPOINT_CLASS)}></div>
       <div
         className={cn(
-          'mx-auto flex max-w-7xl items-center flex-row gap-4 px-4 transition-all duration-300 ease-in-out',
+          'mx-auto flex max-w-7xl items-center flex-row flex-wrap gap-1 px-2 min-[360px]:px-3 min-[480px]:gap-2 min-[480px]:px-4 lg:flex-nowrap lg:gap-4 transition-all duration-300 ease-in-out',
           collapsed ? 'py-0.5' : 'py-[0.4rem]',
         )}
       >
@@ -192,13 +192,18 @@ export default function Header({
             className="h-10"
           />
         </SmartLink>
-        <SmartLink className="align-baseline phone-affordance text-right md:hidden" href={phoneHref}>
-          <div className="btn-brand-orange transition-colors border shadow-xs border-white text-sm font-medium rounded-lg px-3 py-1 phone">
-            <Smartphone className="hidden phone-affordance-icon sm:inline h-3 w-3 mr-1" />
+        <SmartLink
+          href={phoneHref}
+          className={cn(
+            'align-baseline text-right md:hidden transition-colors duration-200',
+            isTransparent ? 'text-white text-lg' : 'text-(--brand-blue) text-base',
+          )}
+        >
+          <div className="font-semibold px-3 py-1">
             {phoneDisplay}
           </div>
         </SmartLink>
-        <NavMenu transparent={isTransparent} navigation={navigation} />
+        <NavMenu transparent={isTransparent} navigation={navigation} homeHref={logoHref} phoneDisplay={phoneDisplay} brandName={brandName} logoSrc={expandedLogo} logoAlt={expandedLogoAlt ?? `${brandName} logo`} />
         <div className="hidden lg:block lg:shrink-0">
           <InstantQuoteCTA className="font-sans font-semibold" />
         </div>
