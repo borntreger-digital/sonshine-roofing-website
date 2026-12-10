@@ -175,6 +175,7 @@ try {
   pass("Arbitrary CMS depth, parent overview links and current-page state");
 
   await clean();
+  globalThis.MutationObserver = window.MutationObserver;
   globalThis.requestAnimationFrame = window.requestAnimationFrame.bind(window);
   globalThis.cancelAnimationFrame = window.cancelAnimationFrame.bind(window);
   const { NavMenu } = load("components/global-nav/header/NavMenu.tsx");
@@ -204,6 +205,7 @@ try {
 
   await clean();
   pathname = "/fixture";
+  globalThis.MutationObserver = window.MutationObserver;
   globalThis.requestAnimationFrame = window.requestAnimationFrame.bind(window);
   globalThis.cancelAnimationFrame = window.cancelAnimationFrame.bind(window);
   const Popup = load("components/lead-capture/special-offer/SpecialOfferPopup.tsx").default;
