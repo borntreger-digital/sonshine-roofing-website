@@ -4,7 +4,6 @@ import { FormEvent, useEffect, useEffectEvent, useId, useRef, useState } from 'r
 import { usePathname } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
 import {
-  DEFAULT_PREFERRED_CONTACT,
   buildContactLeadForwardPayload,
   buildContactLeadSuccessPayload,
   formatPhoneExample,
@@ -282,7 +281,6 @@ export default function EstimateRequestForm() {
         smsMarketingConsent: draft.smsMarketingConsent,
       },
       details: { projectType: draft.projectType },
-      preferredContact: DEFAULT_PREFERRED_CONTACT,
       formVariant: 'heroEmbedded',
       antiSpam: {
         cfToken,
@@ -296,7 +294,6 @@ export default function EstimateRequestForm() {
       gtmEvent: {
         event: 'lead_form_submitted',
         projectType: draft.projectType,
-        helpTopics: '',
         intent: 'free-estimate',
       },
       metaPixelEvents: ['Lead', 'Contact'],

@@ -1,5 +1,6 @@
 import type { Post, ContentImage } from './content-types';
 import type { PersonSeo } from './person-seo';
+import type { SpecialOfferProjectType } from '../lead-capture/project-type';
 export type NormalizedBlogPost = Post & {
   featured?: boolean;
 };
@@ -113,7 +114,7 @@ export type SpecialOffer = {
   featuredImage: SpecialOfferImage | null;
   offerCode: string | null;
   discount: string | null;
-  conversionValue: number;
+  projectType: SpecialOfferProjectType;
   expirationDate: string | null;
   legalDisclaimer: string | null;
   featured: boolean;

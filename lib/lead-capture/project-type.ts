@@ -1,6 +1,11 @@
-import { LEAD_CONVERSION_VALUES } from './conversion-values';
+import { LEAD_CONVERSION_VALUES } from './conversion-values.ts';
 
 export type ProjectType = keyof typeof LEAD_CONVERSION_VALUES;
+export type SpecialOfferProjectType = Exclude<ProjectType, 'something-else'>;
+
+export function isSpecialOfferProjectType(value: unknown): value is SpecialOfferProjectType {
+  return value === 'retail' || value === 'repair' || value === 'inspection';
+}
 
 export function isProjectType(value: unknown): value is ProjectType {
   return typeof value === 'string' && Object.hasOwn(LEAD_CONVERSION_VALUES, value);

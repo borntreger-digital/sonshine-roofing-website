@@ -22,15 +22,12 @@ export const LEAD_SUCCESS_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 
 export type LeadSuccessCookiePayload = {
   projectType: string;
-  helpTopics?: string[];
-  helpTopicLabels?: string[];
   notes?: string;
   timestamp?: string;
 };
 
 export interface SuccessMeta {
   projectType: string;
-  helpTopicLabels: string[];
   notes: string | null;
 }
 
@@ -43,15 +40,6 @@ export type ContactLeadResourceLink = {
 
 const STATE_REGEX = /^[A-Za-z]{2}$/;
 const ZIP_REGEX = /^\d{5}$/;
-
-export const PREFERRED_CONTACT_VALUES = ['phone-call', 'email'] as const;
-export type PreferredContactValue = (typeof PREFERRED_CONTACT_VALUES)[number];
-
-export const DEFAULT_PREFERRED_CONTACT: PreferredContactValue = 'phone-call';
-
-export function normalizePreferredContact(value?: string | null): PreferredContactValue {
-  return value === 'email' ? 'email' : DEFAULT_PREFERRED_CONTACT;
-}
 
 export function normalizeState(value: string): string {
   return value.trim().slice(0, 2).toUpperCase();
@@ -205,22 +193,18 @@ type BuildContactLeadForwardPayloadInput = {
   details?: Record<string, unknown>;
   antiSpam: BuildN8nLeadPayloadInput['antiSpam'];
   intent?: string;
-  preferredContact?: PreferredContactValue;
   placeholder?: string;
   formVariant?: ContactLeadFormVariant;
 };
 
 type BuildContactLeadSuccessPayloadInput = {
   projectType?: string;
-  helpTopics?: string[];
-  helpTopicLabels?: string[];
   notes?: string;
   timestamp?: string;
 };
 
 export type ContactLeadRoutingPlaceholderOptions = {
   intent: string;
-  preferredContact?: PreferredContactValue;
   placeholder?: string;
 };
 
@@ -233,12 +217,7 @@ export type ContactLeadRoutingPlaceholders = {
   details: {
     intent: string;
     projectType: string;
-    helpTopics: string[];
-    helpSummary: string;
     notes: string;
-    preferredContact: PreferredContactValue;
-    bestTime: string;
-    bestTimeLabel: string;
   };
 };
 
@@ -260,12 +239,7 @@ export function buildContactLeadRoutingPlaceholders(
     details: {
       intent: options.intent,
       projectType: placeholder,
-      helpTopics: [placeholder],
-      helpSummary: placeholder,
       notes: placeholder,
-      preferredContact: normalizePreferredContact(options.preferredContact),
-      bestTime: placeholder,
-      bestTimeLabel: placeholder,
     },
   };
 }
@@ -372,7 +346,6 @@ export function buildN8nLeadPayload(input: BuildN8nLeadPayloadInput): N8nLeadPay
 export function buildContactLeadForwardPayload(input: BuildContactLeadForwardPayloadInput): N8nLeadPayloadV2 {
   const routingPlaceholders = buildContactLeadRoutingPlaceholders({
     intent: input.intent || 'free-estimate',
-    preferredContact: input.preferredContact,
     placeholder: input.placeholder,
   });
   const details = compactRecord(input.details || {});
@@ -485,13 +458,6 @@ export function buildContactLeadSuccessPayload(input: BuildContactLeadSuccessPay
     timestamp: cleanString(input.timestamp) || new Date().toISOString(),
   };
 
-  if (input.helpTopics) {
-    payload.helpTopics = input.helpTopics.filter((value): value is string => typeof value === 'string');
-  }
-  if (input.helpTopicLabels) {
-    payload.helpTopicLabels = input.helpTopicLabels.filter((value): value is string => typeof value === 'string');
-  }
-
   const notes = cleanString(input.notes);
   if (notes) payload.notes = notes;
 
@@ -519,14 +485,6 @@ export function parseLeadSuccessCookie(rawCookie?: string | null): LeadSuccessCo
     const payload: LeadSuccessCookiePayload = {
       projectType: parsed.projectType,
     };
-
-    if (Array.isArray(parsed.helpTopics)) {
-      payload.helpTopics = parsed.helpTopics.filter((value): value is string => typeof value === 'string');
-    }
-
-    if (Array.isArray(parsed.helpTopicLabels)) {
-      payload.helpTopicLabels = parsed.helpTopicLabels.filter((value): value is string => typeof value === 'string');
-    }
 
     if (typeof parsed.notes === 'string') {
       payload.notes = parsed.notes;

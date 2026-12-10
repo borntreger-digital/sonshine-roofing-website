@@ -1,6 +1,6 @@
 import type { SpecialOffer, SpecialOfferImage } from '../editorial-types';
 import { sanitizeOfferHtml, offerHtmlToPlainText } from '../directus-offer-html.ts';
-import { normalizeSpecialOfferConversionValue } from '../../lead-capture/special-offer-conversion.ts';
+import { isSpecialOfferProjectType } from '../../lead-capture/project-type.ts';
 export type UnknownRecord = Record<string, unknown>;
 
 export type DirectusFileValue =
@@ -22,7 +22,7 @@ export type DirectusSpecialOfferItem = {
   featured_image?: DirectusFileValue;
   offer_code?: unknown;
   discount?: unknown;
-  conversion_value?: unknown;
+  project_type?: unknown;
   description?: unknown;
   expiration_date?: unknown;
   legal_disclaimer?: unknown;
@@ -57,7 +57,7 @@ export const SPECIAL_OFFER_FIELDS = [
   'featured_image.height',
   'offer_code',
   'discount',
-  'conversion_value',
+  'project_type',
   'description',
   'expiration_date',
   'legal_disclaimer',
@@ -145,9 +145,9 @@ export function mapSpecialOffer(
     throw new Error(`Published Directus special_offers hero copy is incomplete for ${slug}.`);
   }
   const descriptionHtml = sanitizeOfferHtml(readString(item.description) ?? '');
-  const conversionValue = normalizeSpecialOfferConversionValue(item.conversion_value);
-  if (conversionValue === null) {
-    throw new Error(`Published Directus special_offers conversion_value is required and must be a nonnegative integer for ${slug}.`);
+  const projectType = item.project_type;
+  if (!isSpecialOfferProjectType(projectType)) {
+    throw new Error(`Published Directus special_offers project_type is required and must be retail, repair, or inspection for ${slug}.`);
   }
 
   const noindex = readBoolean(item.noindex);
@@ -171,7 +171,7 @@ export function mapSpecialOffer(
     featuredImage: mapFeaturedImage(item.featured_image ?? null, config),
     offerCode: readString(item.offer_code),
     discount: readString(item.discount),
-    conversionValue,
+    projectType,
     expirationDate: readString(item.expiration_date),
     legalDisclaimer: readString(item.legal_disclaimer),
     featured: readBoolean(item.featured),

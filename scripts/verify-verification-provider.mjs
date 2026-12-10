@@ -171,11 +171,11 @@ for (const mode of ['fetch-timeout', 'body-timeout']) {
 }
 for (const projectType of ['repair', 'retail', 'inspection', 'something-else', 'maintenance']) {
   const fixture = scenario('pass');
-  const response = await fixture.send({ ...payload, details: { projectType, notes: 'Synthetic note', roofAge: '20-plus-years', roofType: 'tile', amount: 50000, quizSummary: 'Retired', scores: {} } });
+  const response = await fixture.send({ ...payload, details: { projectType, notes: 'Synthetic note', roofAge: '20-plus-years', roofType: 'tile', amount: 50000, quizSummary: 'Retired', scores: {}, helpTopics: ['Retired'], helpTopicLabels: ['Retired'], helpSummary: 'Retired', preferredContact: 'email', bestTime: 'morning', bestTimeLabel: 'Morning' } });
   assert.equal(response.status, 200);
   assert.equal(fixture.forwarded[0].details.projectType, projectType === 'maintenance' ? 'inspection' : projectType);
   assert.equal(fixture.forwarded[0].details.notes, 'Synthetic note');
-  for (const key of ['roofAge', 'roofAgeLabel', 'roofType', 'roofTypeLabel', 'amount', 'quizSummary', 'scores']) {
+  for (const key of ['roofAge', 'roofAgeLabel', 'roofType', 'roofTypeLabel', 'amount', 'quizSummary', 'scores', 'helpTopics', 'helpTopicLabels', 'helpSummary', 'preferredContact', 'bestTime', 'bestTimeLabel']) {
     assert.equal(key in fixture.forwarded[0].details, false);
   }
 }

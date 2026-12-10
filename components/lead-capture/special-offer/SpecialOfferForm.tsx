@@ -18,6 +18,7 @@ import {
   submitLead,
 } from '@/lib/lead-capture/contact-lead';
 import { redirectToThankYou } from '@/lib/lead-capture/thank-you';
+import type { SpecialOfferProjectType } from '@/lib/lead-capture/project-type';
 import { endOfDay, parseSpecialOfferDate } from '@/lib/lead-capture/specialOfferDates';
 import { cn } from '@/lib/utils';
 import { pushToDataLayer } from '@/lib/telemetry/gtm';
@@ -28,7 +29,7 @@ import { useVerificationRecovery } from '@/components/lead-capture/shared/useVer
 type Props = {
   offerCode: string;
   offerSlug: string;
-  offerConversionValue: number;
+  offerProjectType: SpecialOfferProjectType;
   offerTitle?: string | null;
   offerDiscount?: string | null;
   offerExpiration?: string | null;
@@ -95,7 +96,7 @@ function readOfferCookie(name: string): { code: string; exp?: string } | null {
 export default function SpecialOfferForm({
   offerCode,
   offerSlug,
-  offerConversionValue,
+  offerProjectType,
   offerTitle,
   offerDiscount,
   offerExpiration,
@@ -302,7 +303,7 @@ export default function SpecialOfferForm({
 
     setGlobalError(null);
     writeOfferCookie(cookieName, offerCode, offerExpiration);
-    redirectToThankYou(payload, offerConversionValue);
+    redirectToThankYou(payload, offerProjectType);
   };
 
   return (

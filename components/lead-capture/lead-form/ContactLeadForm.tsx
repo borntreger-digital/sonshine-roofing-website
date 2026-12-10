@@ -4,7 +4,6 @@ import dynamic from 'next/dynamic';
 import { FormEvent, useId, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import {
-  DEFAULT_PREFERRED_CONTACT,
   buildContactLeadForwardPayload,
   buildContactLeadSuccessPayload,
   formatPhoneExample,
@@ -182,7 +181,6 @@ export default function ContactLeadForm({
     setGlobalError(null);
 
     const notes = form.notes.trim();
-    const preferredContact = DEFAULT_PREFERRED_CONTACT;
     const payload = buildContactLeadForwardPayload({
       submittedAt: new Date().toISOString(),
       source: {
@@ -211,10 +209,7 @@ export default function ContactLeadForm({
       details: {
         projectType: form.projectType,
         notes,
-        preferredContact,
-        bestTime: 'No preference',
       },
-      preferredContact,
       antiSpam: {
         cfToken,
         hp_field: honeypot || undefined,
@@ -225,7 +220,6 @@ export default function ContactLeadForm({
       gtmEvent: {
         event: 'lead_form_submitted',
         projectType: form.projectType,
-        helpTopics: '',
       },
       metaPixelEvents: ['Lead', 'Contact'],
     });
@@ -248,8 +242,6 @@ export default function ContactLeadForm({
 
     const successPayload = buildContactLeadSuccessPayload({
       projectType: form.projectType,
-      helpTopics: [],
-      helpTopicLabels: [],
       notes,
     });
     persistLeadSuccessCookie(successPayload);

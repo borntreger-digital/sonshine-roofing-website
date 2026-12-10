@@ -11,11 +11,11 @@ Google Ads processing.
 Edit **`lib/lead-capture/conversion-values.ts`** to change the four USD amounts,
 then run `npm run verify:landing-conversions` and the relevant checks before
 building and deploying the site. This is the sole numeric value configuration
-for ordinary forms, replacement referrals and QuickQuote. Values must be finite,
+for ordinary forms, replacement referrals, special offers and QuickQuote. Values must be finite,
 nonnegative numbers with at most two decimal places; zero is valid.
 
-`projectType` is the only valuation input for ordinary forms, referrals and QuickQuote.
-Special offers use their own captured Directus value as described below. Roof age, roof material, page,
+`projectType` is the only valuation input for every eligible form.
+Special offers capture their type from Directus as described below. Roof age, roof material, page,
 form variant, attribution and financing amount do not change it. The API and
 owned browser forms use these exact values:
 
@@ -63,15 +63,15 @@ thank-you context contains project type rather than roof qualification fields.
 
 The shared event still requires an eligible successful submission. Its ordinary
 form types are `contact-lead` and `referral`; special offers are eligible with
-their captured offer value. `feedback` and the retired `financing-calculator`
+their captured offer project type. `feedback` and the retired `financing-calculator`
 are excluded. Missing/unsupported project types do not produce an ordinary Ads
 event. API failures produce no success event or redirect.
 The existing honeypot behavior is unchanged.
 
 ## First-pass compatibility and deferred account work
 
-This branch changes website code only. The last observed published GTM container
-(version 38, rechecked December 10, 2026) has repair and replacement form tags on
+The website routing remains compatible with the last observed published GTM
+container (version 38, rechecked December 10, 2026). It has repair and replacement form tags on
 `ads_lead_submit`, filtered by `lead_type`. Both read `conversion_value` and
 `lead_id`; repair reads `currency`, while replacement uses literal USD.
 
@@ -83,22 +83,23 @@ has no matching existing Ads tag.
 
 The second pass is planned to add dedicated **Primary** inspection and Something
 Else actions and publish four mutually exclusive GTM triggers using canonical
-`projectType`. Existing repair/replacement actions remain. A temporary legacy
-fallback, if needed, must require `projectType` to be absent before testing old
-`lead_type`; otherwise an inspection could fire both actions. No account settings,
-n8n workflow or Resend email bodies were changed in this website pass.
+`projectType`. Existing repair/replacement actions remain. GTM/Ads changes remain
+a separate pass. The owner manages n8n and its Resend email bodies separately.
 
 The n8n route accepts the new contact details and routes on `formType`. Its
-SonShine email HTML is stored in n8n's Resend nodes. Existing emails may display
-"Not provided" roof rows until the separately authorized cleanup. n8n does not
-calculate or upload this browser conversion value.
+SonShine email HTML is stored in n8n's Resend nodes. The owner manages that
+workflow and its email bodies separately; these source changes do not update
+either. n8n does not calculate or upload this browser conversion value.
 
 ## Legacy context and duplicate handling
 
 Old `maintenance` input normalizes to `inspection` at the API and browser-context
 boundaries; no new producer emits `maintenance`. The API drops retired roof and
-calculator detail keys. Old replacement referrals missing project type are
-normalized to `retail`. Unrecognized stored project values fail closed, and
+calculator detail keys, plus help topics, preferred contact and best-time
+fields. Contact/hero producers, events and success cookies no longer manufacture
+those uncollected parameters; notes, address, attribution and SMS consent remain.
+Old replacement referrals missing project type are normalized to `retail`.
+Unrecognized stored project values fail closed, and
 retired calculator submissions/contexts are rejected/excluded rather than
 reclassified.
 
@@ -142,24 +143,26 @@ messages. Views/starts reset when a different offer form mounts. A failed
 request does not emit `special_offer_claimed`; an accepted request is not proof
 of email delivery. The existing Meta `Lead` event remains.
 
-Directus `special_offers.conversion_value` owns each offer's integer USD base
-value. Every published client offer included in the build needs an explicit,
-nonnegative integer, including expired, non-featured and `noindex` records.
-Zero is valid. Fresh CMS capture and sealed/cached snapshot reads reject a
-missing or invalid value. Editors must supply the amounts; no default amount is
-invented. Changes become public only after a successful build and deployment.
+Directus `special_offers.project_type` owns each offer's classification. Its
+single-choice dropdown permits exactly `retail`, `repair` and `inspection`,
+with a CMS default of `repair`. Every published client offer included in the
+build must have a valid type, including expired, non-featured and `noindex`
+records. Fresh CMS capture and sealed/cached snapshot reads reject missing or
+invalid types. The shared website value config supplies the amount; Directus
+has no per-offer conversion-value field. CMS type changes require a new site
+build/deployment; value-config changes use the same deployment boundary.
 
-After API acceptance, the form stores the captured value with its offer slug
-and code in browser-only thank-you context. The API/n8n payload remains
-unchanged. `/thank-you` emits this separate classification through the existing
-lead-ID dedupe and GTM queue:
+After API acceptance, the form stores the captured type with its offer slug and
+code in browser-only thank-you context. The API/n8n offer payload remains
+unchanged. `/thank-you` emits the same project classification and value as an
+ordinary lead, through the existing lead-ID dedupe and GTM queue:
 
 ```ts
 {
   event: 'ads_lead_submit',
-  lead_type: 'special_offer',
-  projectType: null,
-  conversion_value: offer.conversionValue,
+  lead_type: 'roof_repair',
+  projectType: 'repair',
+  conversion_value: LEAD_CONVERSION_VALUES.repair,
   currency: 'USD',
   lead_id: 'sri_...',
   form_location: '/special-offers/example-offer',
@@ -170,13 +173,15 @@ lead-ID dedupe and GTM queue:
 }
 ```
 
-`projectType: null` explicitly clears a previous project's GTM data-model value.
-An offer is not classified as repair, replacement, inspection or Something Else.
-Existing repair/replacement tags therefore do not match it; an offer-specific
-GTM trigger/action is separate account work. No contact PII is added to this
-event or thank-you context. Click IDs do not gate the event. Invalid or old
-browser context without the captured value emits nothing, rather than inventing
-zero. Changing a value does not replay a converted lead ID.
+Repair and retail offers match the existing repair and replacement tags.
+Inspection offers temporarily use the repair tag, exactly like ordinary
+inspection leads; the later canonical `projectType` trigger separates them.
+There is no separate `special_offer` Ads classification or offer-only action.
+The `offer_slug` and `offer_code` fields remain useful business context.
+No contact PII is added. Click IDs do not gate emission. Invalid stored context
+without a supported offer project type emits nothing; no type or amount is
+invented. Changing a type or the shared value config does not replay a converted
+lead ID.
 
 Use accepted requests divided by form views for completion rate, and accepted
 requests divided by starts for form completion. Segment by `offer_slug` and the
@@ -192,9 +197,9 @@ Use the repository's pinned Node/npm versions. Local checks include:
 - `npm run verify:landing-conversions`: all four config-driven values across page
   contexts, legacy normalization, missing/unsupported/excluded contexts, delayed
   GTM, storage fallback, and no duplicate/replayed leads.
-- `npm run verify:special-offer-flow`: required CMS and re-sealed snapshot values,
-  route-to-form propagation, browser-only metadata, configured and zero values,
-  no click-ID requirement, distinct classification, no PII and duplicate suppression.
+- `npm run verify:special-offer-flow`: required CMS and re-sealed snapshot project types,
+  route-to-form propagation, browser-only metadata, shared config values including
+  zero, normal tag routing, no click-ID requirement, no PII and duplicate suppression.
 - `npm run verify:project-choices`: rendered contact/hero choices, required
   selection, payloads, validation focus, retries, and the direct QuickQuote bridge.
 - `npm run verify:verification-provider`: actual API normalization, field errors,

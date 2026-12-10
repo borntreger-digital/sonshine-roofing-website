@@ -151,7 +151,10 @@ function validateLeadForwardPayload(input: unknown):
     }
     // Ignore retired fields from an older open form; never forward them again.
     details = { ...details };
-    for (const key of ['roofAge', 'roofAgeLabel', 'roofType', 'roofTypeLabel', 'amount', 'quizSummary', 'scores']) {
+    for (const key of [
+      'roofAge', 'roofAgeLabel', 'roofType', 'roofTypeLabel', 'amount', 'quizSummary', 'scores',
+      'helpTopics', 'helpTopicLabels', 'helpSummary', 'preferredContact', 'bestTime', 'bestTimeLabel',
+    ]) {
       delete details[key];
     }
   }

@@ -3,8 +3,7 @@ import { readCookie, writeCookie } from '@/lib/telemetry/client-cookies';
 import { pushToDataLayer } from '@/lib/telemetry/gtm';
 import { CLICK_ID_FIELDS } from '@/lib/lead-capture/attribution';
 import { LEAD_CONVERSION_VALUES } from './conversion-values';
-import { getLegacyLeadType, normalizeProjectType, type ProjectType } from './project-type';
-import { normalizeSpecialOfferConversionValue } from './special-offer-conversion';
+import { getLegacyLeadType, isSpecialOfferProjectType, normalizeProjectType, type ProjectType, type SpecialOfferProjectType } from './project-type';
 
 export const THANK_YOU_CONTEXT_KEY = 'ss_lead_thank_you_context_v1';
 export const THANK_YOU_CONVERTED_KEY = 'ss_lead_converted_ids_v1';
@@ -17,7 +16,7 @@ const ADS_LEAD_ELIGIBLE_FORM_TYPES = new Set<N8nLeadFormType>([
   'special-offer',
 ]);
 
-export type LeadType = 'roof_replacement' | 'roof_repair' | 'other' | 'special_offer';
+export type LeadType = 'roof_replacement' | 'roof_repair' | 'other';
 
 export type ThankYouSource = {
   page: string;
@@ -47,7 +46,7 @@ export type ThankYouLeadContext = {
   offer?: {
     slug: string;
     code?: string;
-    conversionValue: number;
+    projectType: SpecialOfferProjectType;
   };
   submittedAt: string;
 };
@@ -61,7 +60,7 @@ export type AdsLeadDataLayerEvent = {
   currency: 'USD';
   lead_id: string;
   lead_type: LeadType;
-  projectType: ProjectType | null;
+  projectType: ProjectType;
   offer_slug?: string;
   offer_code?: string | null;
 };
@@ -122,15 +121,15 @@ function extractDetails(details: Record<string, unknown>): ThankYouLeadContext['
 function extractOffer(value: unknown): ThankYouLeadContext['offer'] {
   if (!isRecord(value)) return undefined;
   const slug = cleanValue(value.slug);
-  const conversionValue = normalizeSpecialOfferConversionValue(value.conversionValue);
-  if (!slug || conversionValue === null) return undefined;
+  const projectType = value.projectType;
+  if (!slug || !isSpecialOfferProjectType(projectType)) return undefined;
   const code = cleanValue(value.code);
-  return { slug, ...(code ? { code } : {}), conversionValue };
+  return { slug, ...(code ? { code } : {}), projectType };
 }
 
 export function buildThankYouContext(
   payload: N8nLeadPayloadV2,
-  specialOfferConversionValue?: number,
+  specialOfferProjectType?: SpecialOfferProjectType,
 ): ThankYouLeadContext {
   const source: ThankYouSource = {
     page: cleanValue(payload.source.page) || '/',
@@ -152,7 +151,7 @@ export function buildThankYouContext(
     ? extractOffer({
         slug: payload.details?.offerSlug,
         code: payload.details?.offerCode,
-        conversionValue: specialOfferConversionValue,
+        projectType: specialOfferProjectType,
       })
     : undefined;
 
@@ -167,8 +166,8 @@ export function buildThankYouContext(
   };
 }
 
-export function persistThankYouContext(payload: N8nLeadPayloadV2, specialOfferConversionValue?: number) {
-  const context = buildThankYouContext(payload, specialOfferConversionValue);
+export function persistThankYouContext(payload: N8nLeadPayloadV2, specialOfferProjectType?: SpecialOfferProjectType) {
+  const context = buildThankYouContext(payload, specialOfferProjectType);
   const record = readJsonRecord(THANK_YOU_CONTEXT_KEY) ?? {};
   record[context.sri_lead_id] = context;
   writeJson(THANK_YOU_CONTEXT_KEY, record);
@@ -249,8 +248,8 @@ export function buildThankYouUrl(payload: N8nLeadPayloadV2): string {
   return `/thank-you?${params.toString()}`;
 }
 
-export function redirectToThankYou(payload: N8nLeadPayloadV2, specialOfferConversionValue?: number): void {
-  persistThankYouContext(payload, specialOfferConversionValue);
+export function redirectToThankYou(payload: N8nLeadPayloadV2, specialOfferProjectType?: SpecialOfferProjectType): void {
+  persistThankYouContext(payload, specialOfferProjectType);
   if (typeof window !== 'undefined') {
     window.location.assign(buildThankYouUrl(payload));
   }
@@ -273,10 +272,9 @@ export function buildAdsLeadDataLayerEvent(context: ThankYouLeadContext): AdsLea
     if (!offer) return null;
     return {
       ...base,
-      conversion_value: offer.conversionValue,
-      lead_type: 'special_offer',
-      // Explicitly clear an earlier project's dataLayer value for GTM's data model.
-      projectType: null,
+      conversion_value: LEAD_CONVERSION_VALUES[offer.projectType],
+      lead_type: getLegacyLeadType(offer.projectType),
+      projectType: offer.projectType,
       offer_slug: offer.slug,
       offer_code: offer.code ?? null,
     };

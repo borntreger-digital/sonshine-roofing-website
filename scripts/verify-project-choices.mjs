@@ -98,7 +98,7 @@ try {
     assert.equal(submissions.length, 1);
     const { payload, options } = submissions[0];
     assert.equal(payload.details.projectType, projectType);
-    for (const key of ['roofAge', 'roofAgeLabel', 'roofType', 'roofTypeLabel']) assert.equal(key in payload.details, false);
+    for (const key of ['roofAge', 'roofAgeLabel', 'roofType', 'roofTypeLabel', 'helpTopics', 'helpTopicLabels', 'helpSummary', 'preferredContact', 'bestTime', 'bestTimeLabel']) assert.equal(key in payload.details, false);
     assert.equal(payload.details.notes, 'Synthetic notes');
     assert.equal(payload.source.page, props.sourcePage);
     assert.equal(payload.source.gclid, 'synthetic-click');
@@ -107,6 +107,9 @@ try {
     assert.equal(payload.address.state, 'FL');
     assert.equal(payload.smsConsent.projectSms, 'yes'); assert.equal(payload.smsConsent.marketingSms, 'no');
     assert.equal(options.gtmEvent.projectType, projectType);
+    assert.equal('helpTopics' in options.gtmEvent, false);
+    assert.equal('helpTopics' in successes[0], false);
+    assert.equal('helpTopicLabels' in successes[0], false);
     assert.deepEqual(options.metaPixelEvents, ['Lead', 'Contact']);
     assert.equal(successes[0].projectType, projectType); assert.deepEqual(redirects, [payload]);
     checks++;
@@ -143,9 +146,12 @@ try {
     await submit(); assert.equal(submissions.length, 1);
     const { payload, options } = submissions[0];
     assert.equal(payload.details.projectType, projectType); assert.equal(options.gtmEvent.projectType, projectType);
+    assert.equal('helpTopics' in options.gtmEvent, false);
+    assert.equal('helpTopics' in successes[0], false);
+    assert.equal('helpTopicLabels' in successes[0], false);
     assert.equal(successes[0].projectType, projectType);
     assert.deepEqual(payload.address, { address1: 'Not provided', city: 'Not provided', state: 'Not provided', zip: 'Not provided' });
-    for (const key of ['roofAge', 'roofType', 'amount']) assert.equal(key in payload.details, false);
+    for (const key of ['roofAge', 'roofType', 'amount', 'helpTopics', 'helpTopicLabels', 'helpSummary', 'preferredContact', 'bestTime', 'bestTimeLabel']) assert.equal(key in payload.details, false);
     assert.deepEqual(redirects, [payload]); checks++;
   }
   resetResults(); await mount(Hero); await fillContact(false); await choose('repair');
