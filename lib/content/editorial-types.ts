@@ -113,6 +113,7 @@ export type SpecialOffer = {
   featuredImage: SpecialOfferImage | null;
   offerCode: string | null;
   discount: string | null;
+  conversionValue: number;
   expirationDate: string | null;
   legalDisclaimer: string | null;
   featured: boolean;

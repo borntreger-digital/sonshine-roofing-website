@@ -28,6 +28,7 @@ import { useVerificationRecovery } from '@/components/lead-capture/shared/useVer
 type Props = {
   offerCode: string;
   offerSlug: string;
+  offerConversionValue: number;
   offerTitle?: string | null;
   offerDiscount?: string | null;
   offerExpiration?: string | null;
@@ -94,6 +95,7 @@ function readOfferCookie(name: string): { code: string; exp?: string } | null {
 export default function SpecialOfferForm({
   offerCode,
   offerSlug,
+  offerConversionValue,
   offerTitle,
   offerDiscount,
   offerExpiration,
@@ -300,7 +302,7 @@ export default function SpecialOfferForm({
 
     setGlobalError(null);
     writeOfferCookie(cookieName, offerCode, offerExpiration);
-    redirectToThankYou(payload);
+    redirectToThankYou(payload, offerConversionValue);
   };
 
   return (

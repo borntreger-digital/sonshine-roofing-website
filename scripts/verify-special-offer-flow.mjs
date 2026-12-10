@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
+import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { resolve, dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import ts from 'typescript';
 import { JSDOM } from 'jsdom';
 import { mapSpecialOffer, SPECIAL_OFFER_FIELDS } from '../lib/content/build/offers.ts';
+import { SNAPSHOT_FILES, snapshotHash, verifyDeploymentSnapshot } from '../lib/content/deployment-snapshot.mjs';
 
 const require = createRequire(import.meta.url);
 const root = resolve(new URL('../', import.meta.url).pathname);
@@ -111,9 +113,62 @@ const raw = {
   offer_code: 'SYNTHETIC',
   expiration_date: '2099-01-01',
   discount: '$10 off',
+  conversion_value: 123,
   featured_image: { id: 'fixture-image' },
 };
 const normalized = mapSpecialOffer(raw, config);
+assert.ok(SPECIAL_OFFER_FIELDS.includes('conversion_value'));
+assert.equal(normalized.conversionValue, raw.conversion_value);
+assert.equal(mapSpecialOffer({ ...raw, conversion_value: 0 }, config).conversionValue, 0);
+for (const value of [undefined, null, '', '123', -1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+  assert.throws(() => mapSpecialOffer({ ...raw, conversion_value: value }, config), /conversion_value.*fixture/);
+}
+
+// Re-sealing an old/invalid snapshot must not bypass the required CMS value.
+const snapshotRoot = mkdtempSync(join(tmpdir(), 'sonshine-offer-value-'));
+try {
+  const clientSlug = 'sonshine-roofing';
+  const projects = { version: 3, clientSlug };
+  const snapshots = {
+    'projects.json': projects,
+    'locations.json': { version: 1, clientSlug, projectSnapshotHash: snapshotHash(JSON.stringify(projects)) },
+    'static-media.json': { version: 1, clientSlug },
+    'editorial.json': {
+      version: 1, clientSlug, assetOrigin: 'https://cms.example.test',
+      posts: [], topics: [], persons: [], glossary: [], websitePages: [], sponsors: [], reviews: [],
+      redirects: [], legacyMediaRedirects: [], routeOwners: [], offers: [],
+      legalCopy: { privacyPolicyHtml: 'Synthetic', termsOfUseHtml: 'Synthetic' },
+      reviewsCarousel: {}, buildSettings: { contentSecurityPolicy: "default-src 'self'" },
+    },
+  };
+  mkdirSync(join(snapshotRoot, '.generated'), { recursive: true });
+  mkdirSync(join(snapshotRoot, 'public/__sitemaps'), { recursive: true });
+  writeFileSync(join(snapshotRoot, 'public/__sitemaps/static-routes.json'), '{}');
+  const seal = (value) => {
+    snapshots['editorial.json'].offers = [{ slug: 'fixture', conversionValue: value }];
+    const files = {};
+    for (const name of SNAPSHOT_FILES) {
+      const bytes = JSON.stringify(snapshots[name]);
+      writeFileSync(join(snapshotRoot, '.generated', name), bytes);
+      files[`.generated/${name}`] = snapshotHash(bytes);
+    }
+    files['public/__sitemaps/static-routes.json'] = snapshotHash('{}');
+    files['public/llms.txt'] = null;
+    writeFileSync(join(snapshotRoot, '.generated/content-manifest.json'), JSON.stringify({
+      version: 1, clientSlug, files, digest: snapshotHash(JSON.stringify(files)),
+    }));
+  };
+  for (const value of [0, 123]) {
+    seal(value);
+    assert.equal(verifyDeploymentSnapshot(snapshotRoot).snapshots['editorial.json'].offers[0].conversionValue, value);
+  }
+  for (const value of [undefined, null, '', '123', -1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+    seal(value);
+    assert.throws(() => verifyDeploymentSnapshot(snapshotRoot), /conversion_value.*fixture/);
+  }
+} finally {
+  rmSync(snapshotRoot, { recursive: true, force: true });
+}
 assert.equal(normalized.introduction, introduction.trim());
 assert.match(normalized.descriptionHtml, /<strong>savings<\/strong>/);
 assert.match(normalized.descriptionHtml, /<ul><li>Residential only<\/li><\/ul>/);
@@ -130,6 +185,7 @@ for (const field of ['eyebrow', 'introduction']) {
 }
 
 let currentOffer = normalized;
+let renderedOfferProps = null;
 const settings = { phone: '555-0100', phoneHref: 'tel:+15550100' };
 const routeLoad = loader({
   'next/navigation': {
@@ -151,13 +207,17 @@ const routeLoad = loader({
   },
   '@/components/lead-capture/special-offer/SpecialOfferForm': {
     __esModule: true,
-    default: () => React.createElement('form', null, 'Coupon form fixture'),
+    default: (props) => {
+      renderedOfferProps = props;
+      return React.createElement('form', null, 'Coupon form fixture');
+    },
   },
 });
 const route = routeLoad('app/(site)/special-offers/[slug]/page.tsx');
 const pageInput = { params: Promise.resolve({ slug: 'fixture' }) };
 const pageHtml = renderToStaticMarkup(await route.default(pageInput));
 const page = new JSDOM(pageHtml).window.document;
+assert.equal(renderedOfferProps.offerConversionValue, normalized.conversionValue);
 assert.ok(pageHtml.indexOf('Fixture savings') < pageHtml.indexOf('<h1'));
 assert.ok(
   page.body.textContent.includes(introduction.trim()),
@@ -202,6 +262,7 @@ const events = [];
 const requests = [];
 let response = { ok: false, status: 503, body: { ok: false, error: 'Synthetic failure' } };
 let redirected = null;
+let redirectedValue;
 let token = 'synthetic-token';
 const query = new URLSearchParams('utm_source=fixture');
 const overrides = {
@@ -223,8 +284,9 @@ const load = loader(overrides);
 const thankYou = load('lib/lead-capture/thank-you.ts');
 overrides['@/lib/lead-capture/thank-you'] = {
   ...thankYou,
-  redirectToThankYou: (payload) => {
+  redirectToThankYou: (payload, value) => {
     redirected = payload;
+    redirectedValue = value;
   },
 };
 const Form = load('components/lead-capture/special-offer/SpecialOfferForm.tsx').default;
@@ -237,6 +299,7 @@ let mounted;
 const props = {
   offerCode: 'SYNTHETIC',
   offerSlug: 'fixture',
+  offerConversionValue: normalized.conversionValue,
   offerTitle: 'Fixture offer',
   offerDiscount: '$10 off',
   offerExpiration: '2099-01-01',
@@ -311,14 +374,34 @@ assert.equal(events.filter((event) => event.event === 'special_offer_claimed').l
 response = { ok: true, status: 200, body: { ok: true } };
 await submit();
 assert.equal(redirected.formType, 'special-offer');
+assert.equal(redirectedValue, normalized.conversionValue);
+assert.deepEqual(Object.keys(redirected.details).sort(), ['discount', 'offerCode', 'offerSlug', 'offerTitle']);
 assert.equal(events.filter((event) => event.event === 'special_offer_form_start').length, 1);
 assert.equal(events.filter((event) => event.event === 'special_offer_claimed').length, 1);
-const context = thankYou.buildThankYouContext(redirected);
-assert.equal(
-  thankYou.fireAdsLeadSubmitOnce(context),
-  null,
-  'Coupon requests must not become qualified Ads leads',
-);
+thankYou.persistThankYouContext(redirected, redirectedValue);
+const context = thankYou.readThankYouContext(redirected.sri_lead_id);
+const conversion = thankYou.fireAdsLeadSubmitOnce(context);
+assert.equal(conversion.conversion_value, normalized.conversionValue);
+assert.equal(conversion.lead_type, 'special_offer');
+assert.equal(conversion.projectType, null);
+assert.equal(conversion.offer_slug, 'fixture');
+assert.equal(conversion.offer_code, 'SYNTHETIC');
+assert.equal(conversion.currency, 'USD');
+assert.equal(conversion.lead_id, redirected.sri_lead_id);
+assert.equal(context.source.gclid, undefined, 'No click ID is needed for offer conversions');
+assert.equal(thankYou.fireAdsLeadSubmitOnce(context), null, 'Refresh must not duplicate an offer conversion');
+assert.equal(thankYou.fireAdsLeadSubmitOnce({ ...context, offer: { ...context.offer, conversionValue: 456 } }), null, 'Changed values must not replay converted IDs');
+const gtmModel = { projectType: 'retail', lead_type: 'roof_replacement', ...conversion };
+assert.equal(gtmModel.projectType, null, 'The offer event must clear earlier canonical project classification');
+assert.ok(!['roof_repair', 'roof_replacement'].includes(gtmModel.lead_type), 'Existing Ads tags must not match the special-offer event');
+for (const source of [{ page: '/special-offers/fixture' }, { page: '/special-offers/fixture', gclid: 'synthetic-click' }]) {
+  const zero = thankYou.buildAdsLeadDataLayerEvent(thankYou.buildThankYouContext({ ...redirected, source }, 0));
+  assert.equal(zero.conversion_value, 0);
+}
+for (const value of [undefined, null, '', '123', -1, 1.5, NaN, Infinity]) {
+  assert.equal(thankYou.buildAdsLeadDataLayerEvent(thankYou.buildThankYouContext(redirected, value)), null, 'Malformed browser context must not invent a value');
+}
+assert.equal(thankYou.buildAdsLeadDataLayerEvent({ ...context, offer: undefined }), null);
 assert.doesNotMatch(
   JSON.stringify(events),
   /coupon@example|Synthetic failure|9415550100|"firstName":"Synthetic"/,

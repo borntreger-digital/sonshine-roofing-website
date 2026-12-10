@@ -79,7 +79,7 @@ const baseContext = {
   sri_lead_id: 'sri_legacy_synthetic', formType: 'contact-lead',
   submittedAt: new Date().toISOString(), source: { page: '/unrelated-page' },
 };
-for (const formType of ['financing-calculator', 'special-offer', 'feedback']) {
+for (const formType of ['financing-calculator', 'feedback']) {
   assert.equal(thankYou.buildAdsLeadDataLayerEvent({ ...baseContext, formType, details: { projectType: 'retail' } }), null);
 }
 for (const projectType of [undefined, '', 'Not provided', 'unknown', 'toString']) {

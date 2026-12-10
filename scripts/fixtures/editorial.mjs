@@ -73,6 +73,7 @@ export function editorialFixture(count = 3, revision = 'A') {
         eyebrow: 'Synthetic offer savings',
         introduction: `Deployment ${revision} offer introduction`,
         description: '<p>Synthetic offer</p>',
+        conversion_value: revision === 'A' ? 100 : 200,
         noindex: i === count - 1,
         featured: false,
         primary_focus_keyword: 'roofing',

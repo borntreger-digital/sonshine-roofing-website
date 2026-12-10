@@ -19,6 +19,15 @@ assert.doesNotMatch(
   /synthetic-token|synthetic-google-identity|scope_key|external_id/,
 );
 assert.equal(editorial.posts.filter((post) => post.noindex).length, 1);
+fixture.special_offers[0].conversion_value = 0;
+assert.equal((await capture()).editorial.offers.find((offer) => offer.slug === 'fixture-offer-0').conversionValue, 0);
+const finalOffer = fixture.special_offers.at(-1);
+finalOffer.expiration_date = '2000-01-01';
+for (const value of [undefined, null, -1, 1.5, '100']) {
+  finalOffer.conversion_value = value;
+  await assert.rejects(capture(), /conversion_value.*fixture-offer-502/);
+}
+finalOffer.conversion_value = 100;
 fixture.blog_posts[1].date_created = '2026-01-02T12:00:00Z';
 assert.equal((await capture()).editorial.posts[0].slug, 'fixture-post-1');
 for (const [alter, error] of [

@@ -1,8 +1,8 @@
 # GTM dataLayer reference
 
 The website emits `ads_lead_submit` through two paths. Contact and replacement
-referral forms emit it from `/thank-you` after `/api/lead` accepts an eligible
-request. QuickQuote emits it directly when its vendor reports success. Webhook
+referral forms and special-offer coupon forms emit it from `/thank-you` after
+`/api/lead` accepts an eligible request. QuickQuote emits it directly when its vendor reports success. Webhook
 acceptance is not independent confirmation of CRM creation, email delivery or
 Google Ads processing.
 
@@ -14,7 +14,8 @@ building and deploying the site. This is the sole numeric value configuration
 for ordinary forms, replacement referrals and QuickQuote. Values must be finite,
 nonnegative numbers with at most two decimal places; zero is valid.
 
-`projectType` is the only valuation input. Roof age, roof material, page,
+`projectType` is the only valuation input for ordinary forms, referrals and QuickQuote.
+Special offers use their own captured Directus value as described below. Roof age, roof material, page,
 form variant, attribution and financing amount do not change it. The API and
 owned browser forms use these exact values:
 
@@ -61,9 +62,10 @@ value. `current_roof_type` and `roof_age_bucket` have been removed. New stored
 thank-you context contains project type rather than roof qualification fields.
 
 The shared event still requires an eligible successful submission. Its ordinary
-form types are `contact-lead` and `referral`; `special-offer`, `feedback`, and the
-retired `financing-calculator` are excluded. Missing/unsupported project types
-do not produce an Ads event. API failures produce no success event or redirect.
+form types are `contact-lead` and `referral`; special offers are eligible with
+their captured offer value. `feedback` and the retired `financing-calculator`
+are excluded. Missing/unsupported project types do not produce an ordinary Ads
+event. API failures produce no success event or redirect.
 The existing honeypot behavior is unchanged.
 
 ## First-pass compatibility and deferred account work
@@ -138,8 +140,43 @@ Offer forms emit the following custom events through the existing GTM queue:
 `error_fields` contains only allowlisted field names, never values or error
 messages. Views/starts reset when a different offer form mounts. A failed
 request does not emit `special_offer_claimed`; an accepted request is not proof
-of email delivery. The existing Meta `Lead` event remains, and coupon requests
-remain excluded from `ads_lead_submit`.
+of email delivery. The existing Meta `Lead` event remains.
+
+Directus `special_offers.conversion_value` owns each offer's integer USD base
+value. Every published client offer included in the build needs an explicit,
+nonnegative integer, including expired, non-featured and `noindex` records.
+Zero is valid. Fresh CMS capture and sealed/cached snapshot reads reject a
+missing or invalid value. Editors must supply the amounts; no default amount is
+invented. Changes become public only after a successful build and deployment.
+
+After API acceptance, the form stores the captured value with its offer slug
+and code in browser-only thank-you context. The API/n8n payload remains
+unchanged. `/thank-you` emits this separate classification through the existing
+lead-ID dedupe and GTM queue:
+
+```ts
+{
+  event: 'ads_lead_submit',
+  lead_type: 'special_offer',
+  projectType: null,
+  conversion_value: offer.conversionValue,
+  currency: 'USD',
+  lead_id: 'sri_...',
+  form_location: '/special-offers/example-offer',
+  offer_slug: 'example-offer',
+  offer_code: 'EXAMPLE',
+  city: null,
+  zip: null
+}
+```
+
+`projectType: null` explicitly clears a previous project's GTM data-model value.
+An offer is not classified as repair, replacement, inspection or Something Else.
+Existing repair/replacement tags therefore do not match it; an offer-specific
+GTM trigger/action is separate account work. No contact PII is added to this
+event or thank-you context. Click IDs do not gate the event. Invalid or old
+browser context without the captured value emits nothing, rather than inventing
+zero. Changing a value does not replay a converted lead ID.
 
 Use accepted requests divided by form views for completion rate, and accepted
 requests divided by starts for form completion. Segment by `offer_slug` and the
@@ -155,6 +192,9 @@ Use the repository's pinned Node/npm versions. Local checks include:
 - `npm run verify:landing-conversions`: all four config-driven values across page
   contexts, legacy normalization, missing/unsupported/excluded contexts, delayed
   GTM, storage fallback, and no duplicate/replayed leads.
+- `npm run verify:special-offer-flow`: required CMS and re-sealed snapshot values,
+  route-to-form propagation, browser-only metadata, configured and zero values,
+  no click-ID requirement, distinct classification, no PII and duplicate suppression.
 - `npm run verify:project-choices`: rendered contact/hero choices, required
   selection, payloads, validation focus, retries, and the direct QuickQuote bridge.
 - `npm run verify:verification-provider`: actual API normalization, field errors,

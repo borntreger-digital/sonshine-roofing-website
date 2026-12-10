@@ -202,6 +202,7 @@ export default async function SpecialOfferPage({ params }: { params: Promise<{ s
                   key={offer.slug}
                   offerCode={offer.offerCode}
                   offerSlug={offer.slug}
+                  offerConversionValue={offer.conversionValue}
                   offerTitle={offer.title}
                   offerDiscount={offer.discount ?? null}
                   offerExpiration={offer.expirationDate ?? null}
