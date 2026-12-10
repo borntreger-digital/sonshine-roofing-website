@@ -2,14 +2,15 @@ import ResourcePage from '@/components/resources/ResourcePage';
 import {
   ResourceSearchPanel,
   ResourceSearchField,
-  ResourceGroupHeading,
   resourceClearButtonClass,
 } from '@/components/resources/ResourceUi';
 import SmartLink from '@/components/utils/SmartLink';
+import { Accordion, accordionTitleClass, faqAnswerClass } from '@/components/ui/Accordion';
+import { AccordionGroup } from '@/components/ui/AccordionGroup';
 import { groupFaqsForArchive, listAllFaqs } from '@/lib/content/directus-faqs';
 import type { Metadata } from 'next';
 import FaqSearchController from '@/components/dynamic-content/faq/FaqSearchController';
-import { ArrowDown, ArrowUp, ArrowRight, ChevronDown, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowRight, X } from 'lucide-react';
 import FaqBulkToggleClient from '@/components/dynamic-content/faq/FaqBulkToggleClient';
 import { JsonLd } from '@/lib/seo/json-ld';
 import { breadcrumbSchema, faqSchema } from '@/lib/seo/schema';
@@ -118,46 +119,32 @@ export default async function FAQArchivePage() {
         </div>
       </div>
       <div className="mt-6 space-y-6" id="faq-topics">
-        {groups.map(({ key, title, items: list }, groupIndex) =>
+        {groups.map(({ key, title, items: list }) =>
           list.length ? (
-            <section
+            <AccordionGroup
               key={key}
               id={`topic-${key}`}
-              aria-labelledby={`topic-heading-${key}`}
-              className="faq-topic overflow-hidden rounded-xl border border-blue-200 bg-white shadow-xs"
+              title={title}
+              headingId={`topic-heading-${key}`}
+              count={list.length}
+              countClassName="faq-count"
+              className="faq-topic"
             >
-              <ResourceGroupHeading
-                title={title}
-                count={list.length}
-                id={`topic-heading-${key}`}
-                countClassName="faq-count"
-              />
-              <div className="divide-y divide-blue-100 px-4 md:px-5">
-                {list.map((f, index) => (
-                  <details
-                    key={f.id}
-                    id={`faq-${f.id}`}
-                    open={groupIndex === 0 && index === 0}
-                    className="faq-item group/answer scroll-mt-28"
-                    data-title={f.title}
-                    data-topic={title}
-                    data-excerpt=""
-                  >
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg py-4 text-slate-800 hover:text-(--brand-blue) focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--brand-blue) group-open/answer:text-(--brand-blue) [&::-webkit-details-marker]:hidden">
-                      <h3 className="text-base font-semibold leading-relaxed">{f.title}</h3>
-                      <ChevronDown
-                        className="h-5 w-5 shrink-0 text-(--brand-blue) transition-transform group-open/answer:rotate-180 motion-reduce:transition-none"
-                        aria-hidden="true"
-                      />
-                    </summary>
-                    <div
-                      className="faq-answer prose prose-slate max-w-none pb-5 text-base leading-relaxed prose-p:my-3 prose-p:text-base prose-li:text-base prose-a:text-(--brand-blue)"
-                      dangerouslySetInnerHTML={{ __html: f.contentHtml || '' }}
-                    />
-                  </details>
-                ))}
-              </div>
-            </section>
+              {list.map((f) => (
+                <Accordion
+                  key={f.id}
+                  id={`faq-${f.id}`}
+                  className="faq-item"
+                  data-title={f.title}
+                  data-topic={title}
+                  data-excerpt=""
+                  summary={<h3 className={accordionTitleClass}>{f.title}</h3>}
+                  proseBody={false}
+                >
+                  <div className={faqAnswerClass} dangerouslySetInnerHTML={{ __html: f.contentHtml || '' }} />
+                </Accordion>
+              ))}
+            </AccordionGroup>
           ) : null,
         )}
       </div>

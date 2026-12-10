@@ -2,26 +2,7 @@
 import SmartLink from "@/components/utils/SmartLink";
 import { useRef, useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
-import {
-  ChevronDown,
-  ChevronRight,
-  Smartphone,
-  UserSearch,
-  HandCoins,
-  Hammer,
-  Wrench,
-  Search,
-  ShieldCheck,
-  PlayCircle,
-  Newspaper,
-  BookOpen,
-  HelpCircle,
-  Eye,
-  Home as HomeIcon,
-  Image as ImageIcon,
-  HardHat,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { NavItem } from "@/lib/routes";
 import { NAV_MAIN } from "@/lib/routes";
@@ -29,44 +10,23 @@ import { MobileMenu } from "./MobileMenu";
 
 type Item = NavItem;
 
-const NAV_ICONS: Record<string, LucideIcon> = {
-  About: UserSearch,
-  Financing: HandCoins,
-  "Roofing Services": HardHat,
-  "Roof Replacement": Hammer,
-  "Roof Repair": Wrench,
-  "Roof Inspection": Search,
-  "Roof Maintenance": ShieldCheck,
-  "Referral Program": HandCoins,
-  "Our Work": Eye,
-  "Project Gallery": ImageIcon,
-  "Video Library": PlayCircle,
-  Blog: Newspaper,
-  "Roofing Glossary": BookOpen,
-  FAQ: HelpCircle,
-  Home: HomeIcon,
-  Contact: Smartphone,
-  "Contact Us": Smartphone,
-};
-
-const TARGET_CHILD_PARENTS = new Set(["Roofing Services", "Our Work"]);
-const CONTACT_LABELS = new Set(["Contact", "Contact Us"]);
-const CHILD_CHEVRON_CLASS = "icon-affordance h-4 w-4 text-slate-500";
+const LABEL_CLASS = "inline-flex items-center font-display font-semibold uppercase";
+const TOP_LEVEL_CLASS = "relative flex items-center whitespace-nowrap px-2 py-2 transition-colors duration-200";
+const SUBMENU_LINK_CLASS = "flex items-center justify-between gap-2 px-3 py-2 text-slate-700 hover:bg-[#0045d7]/5 hover:text-(--brand-blue)";
 const ENTRY_MOTION_CLASS =
   "transition-all duration-150 ease-out motion-reduce:transform-none motion-reduce:translate-none motion-reduce:rotate-none motion-reduce:scale-none motion-reduce:opacity-100 motion-reduce:transition-none";
 
-function LabelWithIcon({ label, iconClassName }: { label: string; iconClassName?: string }) {
-  const Icon = NAV_ICONS[label];
+function DropdownChevron({ open, nested = false, transparent = false }: { open: boolean; nested?: boolean; transparent?: boolean }) {
   return (
-    <span className="inline-flex font-display uppercase font-semibold items-center">
-      {Icon && (
-        <Icon
-          className={cn("h-4 w-4 inline mr-2", iconClassName ?? "text-(--brand-blue)")}
-          aria-hidden="true"
-        />
+    <ChevronDown
+      className={cn(
+        "pointer-events-none h-4 w-4 opacity-70 transition-transform duration-200 motion-reduce:transition-none",
+        nested
+          ? (open ? "rotate-90" : "-rotate-90")
+          : ["absolute right-1 top-1/2 -translate-y-1/2", open ? "rotate-180" : "rotate-0", transparent ? "text-white" : "text-slate-400"],
       )}
-      {label}
-    </span>
+      aria-hidden="true"
+    />
   );
 }
 
@@ -75,8 +35,6 @@ function LabelWithIcon({ label, iconClassName }: { label: string; iconClassName?
 const HOVER_CLOSE_DELAY_MS = 120;
 // Container fade+lift duration for dropdown/flyout panels
 const PANEL_DURATION_MS = 150;
-// Chevron/caret rotation duration
-const CARET_DURATION_MS = 200;
 // Stagger timings for list items
 const ITEM_STAGGER_BASE_MS = 70; // first item delay
 const ITEM_STAGGER_STEP_MS = 50; // per-item additional delay
@@ -128,7 +86,7 @@ function DesktopMenu({
     <>
       <ul
         ref={menuRef}
-        className="hidden lg:flex items-center gap-4"
+        className="hidden lg:flex items-center gap-2 xl:gap-4"
         onPointerDownCapture={() => { keyboardInteraction.current = false; }}
         onKeyDownCapture={() => {
           keyboardInteraction.current = true;
@@ -160,39 +118,19 @@ function DesktopMenu({
               <SmartLink
                 href={item.href}
                 className={cn(
-                  "relative flex items-center whitespace-nowrap px-2 py-2 transition-colors duration-200",
+                  TOP_LEVEL_CLASS,
                   item.children && "pr-5",
-                  transparent ? "text-white hover:text-white/80" : "text-slate-700 hover:text-(--brand-blue)",
-                  CONTACT_LABELS.has(item.label) && "phone-affordance"
+                  transparent ? "text-white hover:text-white/80" : "text-slate-700 hover:text-(--brand-blue)"
                 )}
               >
-                <LabelWithIcon
-                  label={item.label}
-                  iconClassName={cn(
-                    transparent ? "text-(--brand-orange)" : "text-(--brand-blue)",
-                    CONTACT_LABELS.has(item.label) && "phone-affordance-icon"
-                  )}
-                />
-                {item.children && (
-                  <>
-                    {/* ANIM: Caret rotation speed — edit CARET_DURATION_MS (and/or Tailwind duration class) */}
-                    <ChevronDown
-                      className={cn(
-                        "pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 h-4 w-4 opacity-70 transition-transform duration-200",
-                        openIndex === i ? "rotate-180" : "rotate-0",
-                        transparent ? "text-white" : "text-slate-400"
-                      )}
-                      style={{ transitionDuration: `${CARET_DURATION_MS}ms` }}
-                      aria-hidden="true"
-                    />
-                  </>
-                )}
+                <span className={LABEL_CLASS}>{item.label}</span>
+                {item.children && <DropdownChevron open={openIndex === i} transparent={transparent} />}
               </SmartLink>
             ) : (
               <button
                 type="button"
                 className={cn(
-                  "relative flex items-center whitespace-nowrap px-2 py-2 transition-colors duration-200",
+                  TOP_LEVEL_CLASS,
                   item.children && "pr-5",
                   transparent ? "text-white hover:text-white/80" : "text-slate-700 hover:text-(--brand-blue)"
                 )}
@@ -200,24 +138,8 @@ function DesktopMenu({
                 aria-expanded={item.children ? openIndex === i : undefined}
                 onClick={item.children ? () => holdOpen(i) : undefined}
               >
-                <LabelWithIcon
-                  label={item.label}
-                  iconClassName={transparent ? "text-(--brand-orange)" : "text-(--brand-blue)"}
-                />
-                {item.children && (
-                  <>
-                    {/* ANIM: Caret rotation speed — edit CARET_DURATION_MS (and/or Tailwind duration class) */}
-                    <ChevronDown
-                      className={cn(
-                        "pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 h-4 w-4 opacity-70 transition-transform duration-200",
-                        openIndex === i ? "rotate-180" : "rotate-0",
-                        transparent ? "text-white" : "text-slate-400"
-                      )}
-                      style={{ transitionDuration: `${CARET_DURATION_MS}ms` }}
-                      aria-hidden="true"
-                    />
-                  </>
-                )}
+                <span className={LABEL_CLASS}>{item.label}</span>
+                {item.children && <DropdownChevron open={openIndex === i} transparent={transparent} />}
               </button>
             )}
 
@@ -234,7 +156,7 @@ function DesktopMenu({
                   onMouseEnter={() => holdOpen(i)}
                   onMouseLeave={() => scheduleClose(i)}
                 >
-                  <MenuLevel items={item.children} level={1} parentLabel={item.label} />
+                  <MenuLevel items={item.children} level={1} />
                 </div>
               </>
             )}
@@ -246,7 +168,7 @@ function DesktopMenu({
 }
 
 /* ===== Nested menu list (scoped hover) ===== */
-function MenuLevel({ items, level, parentLabel }: { items: Item[]; level: number; parentLabel?: string }) {
+function MenuLevel({ items, level }: { items: Item[]; level: number }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [entered, setEntered] = useState(false);
@@ -271,7 +193,6 @@ function MenuLevel({ items, level, parentLabel }: { items: Item[]; level: number
     <ul className={cn("py-2", level > 1 && "px-2")}>
       {items.map((child, i) => {
         const hasKids = !!child.children?.length;
-        const showChevron = !hasKids && TARGET_CHILD_PARENTS.has(parentLabel ?? "");
 
         return (
           <li
@@ -288,27 +209,10 @@ function MenuLevel({ items, level, parentLabel }: { items: Item[]; level: number
             {child.href ? (
               <SmartLink
                 href={child.href}
-                className="flex items-center justify-between gap-2 px-3 py-2 text-slate-700 hover:bg-[#0045d7]/5 hover:text-(--brand-blue)"
-                data-icon-affordance={showChevron ? "right" : undefined}
+                className={SUBMENU_LINK_CLASS}
               >
-                <LabelWithIcon label={child.label} />
-                {hasKids ? (
-                  <>
-                    {/* ANIM: Nested caret rotation — edit CARET_DURATION_MS */}
-                    <ChevronDown
-                      className={cn(
-                        "h-4 w-4 opacity-70 transition-transform duration-200",
-                        openIndex === i ? "rotate-90" : "-rotate-90"
-                      )}
-                      style={{ transitionDuration: `${CARET_DURATION_MS}ms` }}
-                      aria-hidden="true"
-                    />
-                  </>
-                ) : (
-                  showChevron ? (
-                    <ChevronRight className={CHILD_CHEVRON_CLASS} aria-hidden="true" />
-                  ) : null
-                )}
+                <span className={LABEL_CLASS}>{child.label}</span>
+                {hasKids && <DropdownChevron open={openIndex === i} nested />}
               </SmartLink>
             ) : (
               <button
@@ -318,20 +222,8 @@ function MenuLevel({ items, level, parentLabel }: { items: Item[]; level: number
                 aria-expanded={openIndex === i || undefined}
                 onClick={() => holdOpen(i)}
               >
-                <LabelWithIcon label={child.label} />
-                {hasKids && (
-                  <>
-                    {/* ANIM: Nested caret rotation — edit CARET_DURATION_MS */}
-                    <ChevronDown
-                      className={cn(
-                        "h-4 w-4 opacity-70 transition-transform duration-200",
-                        openIndex === i ? "rotate-90" : "-rotate-90"
-                      )}
-                      style={{ transitionDuration: `${CARET_DURATION_MS}ms` }}
-                      aria-hidden="true"
-                    />
-                  </>
-                )}
+                <span className={LABEL_CLASS}>{child.label}</span>
+                {hasKids && <DropdownChevron open={openIndex === i} nested />}
               </button>
             )}
 
@@ -357,7 +249,6 @@ function MenuLevel({ items, level, parentLabel }: { items: Item[]; level: number
                     <MenuLevel
                       items={child.children!}
                       level={level + 1}
-                      parentLabel={child.label}
                     />
                   </div>
                 </div>

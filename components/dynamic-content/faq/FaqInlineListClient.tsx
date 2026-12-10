@@ -1,8 +1,9 @@
 "use client";
 
-import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowRight, ArrowUp, HelpCircle } from "lucide-react";
-import { Accordion } from "@/components/ui/Accordion";
+import { Accordion, accordionTitleClass, faqAnswerClass } from "@/components/ui/Accordion";
+import { AccordionGroup } from "@/components/ui/AccordionGroup";
 import { renderHighlight } from "@/components/utils/renderHighlight";
 import SmartLink from "../../utils/SmartLink";
 
@@ -117,42 +118,18 @@ export default function FaqInlineListClient({ heading, highlightText, descriptio
 
       {description ? <p className="mt-4 max-w-3xl text-lg text-slate-600">{description}</p> : null}
 
-      <div className="mt-12 grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+      <AccordionGroup className="mt-12">
         {safeItems.map((faq, idx) => (
-          <FaqItem
+          <Accordion
             key={faq.id}
             ref={assignRef(idx)}
-            title={faq.title}
-            contentHtml={faq.contentHtml}
-          />
+            summary={<h3 className={accordionTitleClass}>{faq.title}</h3>}
+            proseBody={false}
+          >
+            <div className={faqAnswerClass} dangerouslySetInnerHTML={{ __html: faq.contentHtml || "" }} />
+          </Accordion>
         ))}
-      </div>
+      </AccordionGroup>
     </div>
   );
 }
-
-type FaqItemProps = {
-  title: string;
-  contentHtml: string;
-};
-
-const FaqItem = forwardRef<HTMLDetailsElement, FaqItemProps>(function FaqItem(
-  { title, contentHtml },
-  ref,
-) {
-  return (
-    <Accordion
-      ref={ref}
-      summary={<h3 className="text-base md:text-xl font-semibold text-slate-800">{title}</h3>}
-      size="md"
-      tone="soft"
-      radius="xl"
-      proseBody={false}
-    >
-      <div
-        dangerouslySetInnerHTML={{ __html: contentHtml || "" }}
-        className="faq-answer text-[1rem] leading-loose text-slate-700"
-      />
-    </Accordion>
-  );
-});

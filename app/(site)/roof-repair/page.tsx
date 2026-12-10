@@ -7,7 +7,8 @@ import { listRelatedPosts } from '@/lib/content/blog';
 import { listFaqs } from '@/lib/content/directus-faqs';
 import FaqInlineList from '@/components/dynamic-content/faq/FaqInlineList';
 import YouMayAlsoLike from '@/components/engagement/YouMayAlsoLike';
-import { Accordion } from '@/components/ui/Accordion';
+import { Accordion, accordionTitleClass } from '@/components/ui/Accordion';
+import { AccordionGroup } from '@/components/ui/AccordionGroup';
 import { CircleCheckBig, ArrowDown, Smartphone } from 'lucide-react';
 import RepairVsReplace from '@/components/marketing/service-pages/RepairVsReplace';
 import type { Metadata } from 'next';
@@ -23,7 +24,6 @@ import ContactLeadForm from '@/components/lead-capture/lead-form/ContactLeadForm
 import { Suspense } from 'react';
 
 const figureStyles = `${copyStyles.media} not-prose`;
-const ACCORDION_TITLE = 'text-xl';
 const SERVICE_PATH = '/roof-repair';
 const SERVICE_CONFIG = getServicePageConfig(SERVICE_PATH);
 
@@ -167,14 +167,11 @@ export default async function Page() {
               />
             </Suspense>
 
-            <h2>Common Roof Repairs</h2>
+            <AccordionGroup title="Common Roof Repairs" className="not-prose my-8">
             <Accordion
-              summary={<h3 className={ACCORDION_TITLE}>Curling Shingles</h3>}
-              className="mb-4"
-              radius="xl"
+              summary={<h3 className={accordionTitleClass}>Curling Shingles</h3>}
               proseBody={false}
               contentClassName={copyStyles.flow}
-              defaultOpen
             >
               <p>
                 When shingles begin to curl, fall off, or show signs of discoloration, it’s time to
@@ -208,9 +205,7 @@ export default async function Page() {
               </p>
             </Accordion>
             <Accordion
-              summary={<h3 className={ACCORDION_TITLE}>Water Damage</h3>}
-              className="mb-4"
-              radius="xl"
+              summary={<h3 className={accordionTitleClass}>Water Damage</h3>}
               proseBody={false}
               contentClassName={copyStyles.flow}
             >
@@ -240,9 +235,7 @@ export default async function Page() {
               </p>
             </Accordion>
             <Accordion
-              summary={<h3 className={ACCORDION_TITLE}>Insect Damage</h3>}
-              className="mb-4"
-              radius="xl"
+              summary={<h3 className={accordionTitleClass}>Insect Damage</h3>}
               proseBody={false}
               contentClassName={copyStyles.flow}
             >
@@ -275,9 +268,7 @@ export default async function Page() {
               </p>
             </Accordion>
             <Accordion
-              summary={<h3 className={ACCORDION_TITLE}>Worn Out or Damaged Flashings</h3>}
-              className="mb-4"
-              radius="xl"
+              summary={<h3 className={accordionTitleClass}>Worn Out or Damaged Flashings</h3>}
               proseBody={false}
               contentClassName={copyStyles.flow}
             >
@@ -315,9 +306,8 @@ export default async function Page() {
               </p>
             </Accordion>
             <Accordion
-              summary={<h3 className={ACCORDION_TITLE}>Rotting Fascia</h3>}
+              summary={<h3 className={accordionTitleClass}>Rotting Fascia</h3>}
               className="mb-6"
-              radius="xl"
               proseBody={false}
               contentClassName={copyStyles.flow}
             >
@@ -351,6 +341,7 @@ export default async function Page() {
                 before they escalate.
               </p>
             </Accordion>
+            </AccordionGroup>
 
             <RepairVsReplace />
 

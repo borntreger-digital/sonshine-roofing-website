@@ -12,7 +12,6 @@ type AccordionRadius = "lg" | "xl" | "2xl" | "3xl";
 export type AccordionProps = BaseDetailsProps & {
   children: ReactNode;
   summary: ReactNode;
-  icon?: ReactNode;
   meta?: ReactNode;
   /**
    * Keeps the disclosure open by default when uncontrolled.
@@ -22,6 +21,7 @@ export type AccordionProps = BaseDetailsProps & {
    * Sets the disclosure state explicitly (no event handlers are wired to keep this component server-compatible).
    */
   open?: boolean;
+  variant?: "card" | "grouped";
   size?: AccordionSize;
   tone?: AccordionTone;
   radius?: AccordionRadius;
@@ -29,7 +29,6 @@ export type AccordionProps = BaseDetailsProps & {
   id?: string;
   className?: string;
   summaryClassName?: string;
-  iconWrapperClassName?: string;
   metaClassName?: string;
   chevronClassName?: string;
   contentClassName?: string;
@@ -66,19 +65,26 @@ const RADIUS_MAP: Record<AccordionRadius, string> = {
   "3xl": "rounded-3xl",
 };
 
-const ICON_WRAPPER_BASE = "inline-flex flex-none items-center justify-center text-(--brand-blue)";
 const META_BASE = "inline-flex flex-none items-center gap-2 text-xs font-medium text-slate-600";
 const CHEVRON_BASE =
   "h-5 w-5 flex-none transform transition-transform duration-200 ease-out group-open/accordion:rotate-180 group-open/accordion:scale-110";
+
+const GROUPED_SUMMARY =
+  "flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg py-4 text-slate-800 hover:text-(--brand-blue) focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--brand-blue) group-open/accordion:text-(--brand-blue) [&::-webkit-details-marker]:hidden";
+const GROUPED_CHEVRON =
+  "h-5 w-5 shrink-0 text-(--brand-blue) transition-transform group-open/accordion:rotate-180 motion-reduce:transition-none";
+export const accordionTitleClass = "text-base font-semibold leading-relaxed";
+export const faqAnswerClass =
+  "faq-answer prose prose-slate max-w-none text-base leading-relaxed prose-p:my-3 prose-p:text-base prose-li:text-base prose-a:text-(--brand-blue)";
 
 export const Accordion = forwardRef<HTMLDetailsElement, AccordionProps>(function Accordion(
   {
     children,
     summary,
-    icon,
     meta,
     defaultOpen,
     open,
+    variant = "card",
     size = "md",
     tone = "soft",
     radius = "xl",
@@ -86,7 +92,6 @@ export const Accordion = forwardRef<HTMLDetailsElement, AccordionProps>(function
     id,
     className,
     summaryClassName,
-    iconWrapperClassName,
     metaClassName,
     chevronClassName,
     contentClassName,
@@ -95,6 +100,7 @@ export const Accordion = forwardRef<HTMLDetailsElement, AccordionProps>(function
   ref,
 ) {
   const detailOpen = open ?? (defaultOpen ? true : undefined);
+  const grouped = variant === "grouped";
 
   return (
     <details
@@ -103,25 +109,20 @@ export const Accordion = forwardRef<HTMLDetailsElement, AccordionProps>(function
       ref={ref}
       {...rest}
       className={cn(
-        DETAIL_BASE,
-        RADIUS_MAP[radius],
-        TONE_BORDER[tone],
+        grouped ? "group/accordion scroll-mt-28" : DETAIL_BASE,
+        !grouped && RADIUS_MAP[radius],
+        !grouped && TONE_BORDER[tone],
         className,
       )}
     >
       <summary
         className={cn(
-          SUMMARY_BASE,
-          SUMMARY_SIZE[size],
+          grouped ? GROUPED_SUMMARY : SUMMARY_BASE,
+          !grouped && SUMMARY_SIZE[size],
           summaryClassName,
         )}
       >
         <span className="flex min-w-0 flex-1 items-center gap-3">
-          {icon ? (
-            <span className={cn(ICON_WRAPPER_BASE, iconWrapperClassName)}>
-              {icon}
-            </span>
-          ) : null}
           <span className="min-w-0 flex-1">{summary}</span>
         </span>
         <span className="flex items-center gap-3">
@@ -131,14 +132,14 @@ export const Accordion = forwardRef<HTMLDetailsElement, AccordionProps>(function
             </span>
           ) : null}
           <ChevronDown
-            className={cn(CHEVRON_BASE, chevronClassName)}
+            className={cn(grouped ? GROUPED_CHEVRON : CHEVRON_BASE, chevronClassName)}
             aria-hidden="true"
           />
         </span>
       </summary>
       <div
         className={cn(
-          BODY_PADDING[size],
+          grouped ? "pb-5 text-base leading-relaxed text-slate-700" : BODY_PADDING[size],
           proseBody ? "prose prose-sm" : null,
           contentClassName,
         )}
@@ -154,7 +155,6 @@ Example usage:
 
 <Accordion
   summary={<h3 className="m-0 text-lg font-semibold">Know Your Contractor</h3>}
-  icon={<ShieldCheck className="h-5 w-5" aria-hidden="true" />}
   meta={<span className="text-xs uppercase tracking-wide text-slate-500">Required</span>}
   defaultOpen
   size="md"

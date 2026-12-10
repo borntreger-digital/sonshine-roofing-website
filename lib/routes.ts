@@ -130,17 +130,17 @@ export const NAV_MAIN: ReadonlyArray<NavItem> = [
         label,
         href: buildServiceHref(key) as Route, // widen when enabling location-scoped service variants
       })),
-      { label: 'Referral Program', href: ROUTES.referralProgram },
     ],
   },
+  { label: 'Project Gallery', href: ROUTES.project },
   {
-    label: 'Our Work',
+    label: 'Resources',
     children: [
-      { label: 'Project Gallery', href: ROUTES.project },
       { label: 'Video Library', href: ROUTES.videoLibrary },
       { label: 'Blog', href: ROUTES.blog },
       { label: 'Roofing Glossary', href: ROUTES.roofingGlossary },
       { label: 'FAQ', href: ROUTES.faq },
+      { label: 'Referral Program', href: ROUTES.referralProgram },
     ],
   },
   { label: 'Financing', href: ROUTES.financing },
@@ -151,7 +151,6 @@ export const NAV_COMPANY: ReadonlyArray<{ label: string; href: Route }> = [
   { label: 'Home', href: ROUTES.home },
   { label: 'About', href: ROUTES.about },
   { label: 'Contact', href: ROUTES.contact },
-  { label: 'Financing', href: ROUTES.financing },
 ];
 
 export const NAV_SERVICES: ReadonlyArray<{ label: string; href: Route }> = [
@@ -159,15 +158,16 @@ export const NAV_SERVICES: ReadonlyArray<{ label: string; href: Route }> = [
     label,
     href: buildServiceHref(key) as Route, // widen when enabling location-scoped service variants
   })),
-  { label: 'Referral Program', href: ROUTES.referralProgram },
 ] as const;
 
 export const NAV_RESOURCES: ReadonlyArray<{ label: string; href: Route }> = [
   { label: 'Project Gallery', href: ROUTES.project },
   { label: 'Video Library', href: ROUTES.videoLibrary },
-  { label: 'Roofing Glossary', href: ROUTES.roofingGlossary },
   { label: 'Blog', href: ROUTES.blog },
+  { label: 'Roofing Glossary', href: ROUTES.roofingGlossary },
   { label: 'FAQ', href: ROUTES.faq },
+  { label: 'Referral Program', href: ROUTES.referralProgram },
+  { label: 'Financing', href: ROUTES.financing },
 ];
 
 export const normalizePathname = (input: string): string => {

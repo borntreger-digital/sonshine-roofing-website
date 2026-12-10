@@ -7,7 +7,8 @@ import { listRelatedPosts } from '@/lib/content/blog';
 import { listFaqs } from '@/lib/content/directus-faqs';
 import FaqInlineList from '@/components/dynamic-content/faq/FaqInlineList';
 import YouMayAlsoLike from '@/components/engagement/YouMayAlsoLike';
-import { Accordion } from '@/components/ui/Accordion';
+import { Accordion, accordionTitleClass } from '@/components/ui/Accordion';
+import { AccordionGroup } from '@/components/ui/AccordionGroup';
 import { Lightbulb, CircleCheckBig, Smartphone, ArrowDown, ArrowUpRight } from 'lucide-react';
 import RepairVsReplace from '@/components/marketing/service-pages/RepairVsReplace';
 import type { Metadata } from 'next';
@@ -169,14 +170,11 @@ export default async function Page() {
               />
             </Suspense>
 
-            <h2>What should you know before getting a roof replacement?</h2>
+            <AccordionGroup title="What should you know before getting a roof replacement?" className="not-prose my-8">
             <Accordion
-              summary={<h3 className="text-xl text-slate-800">Know your contractor</h3>}
-              className="mb-4"
-              radius="xl"
+              summary={<h3 className={accordionTitleClass}>Know your contractor</h3>}
               proseBody={false}
               contentClassName={copyStyles.flow}
-              open
             >
               <p>
                 SonShine Roofing is licensed by the State of Florida as a roofing contractor and is
@@ -217,9 +215,7 @@ export default async function Page() {
             </Accordion>
 
             <Accordion
-              summary={<h3 className="text-xl text-slate-800">Know what materials you need</h3>}
-              className="mb-4"
-              radius="xl"
+              summary={<h3 className={accordionTitleClass}>Know what materials you need</h3>}
               proseBody={false}
               contentClassName={copyStyles.flow}
             >
@@ -257,12 +253,10 @@ export default async function Page() {
 
             <Accordion
               summary={
-                <h3 className="text-xl text-slate-800">
+                <h3 className={accordionTitleClass}>
                   Know what warranties come with your new roof
                 </h3>
               }
-              className="mb-4"
-              radius="xl"
               proseBody={false}
               contentClassName={copyStyles.flow}
             >
@@ -323,10 +317,8 @@ export default async function Page() {
 
             <Accordion
               summary={
-                <h3 className="text-xl text-slate-800">Know the importance of roof maintenance</h3>
+                <h3 className={accordionTitleClass}>Know the importance of roof maintenance</h3>
               }
-              className="mb-4"
-              radius="xl"
               proseBody={false}
               contentClassName={copyStyles.flow}
             >
@@ -382,8 +374,7 @@ export default async function Page() {
             </Accordion>
 
             <Accordion
-              summary={<h3 className="text-xl text-slate-800">Know what to expect</h3>}
-              radius="xl"
+              summary={<h3 className={accordionTitleClass}>Know what to expect</h3>}
               proseBody={false}
               contentClassName={copyStyles.flow}
             >
@@ -432,6 +423,7 @@ export default async function Page() {
                 </li>
               </ol>
             </Accordion>
+            </AccordionGroup>
 
             <RepairVsReplace />
 

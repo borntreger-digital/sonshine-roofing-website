@@ -3,7 +3,7 @@ import StaticImage from "@/components/media/StaticImage";
 
 import { Accordion } from "@/components/ui/Accordion";
 import { cn } from "@/lib/utils";
-import { CheckCircle2, Percent, Landmark, HelpCircle, ArrowRight } from "lucide-react";
+import { CheckCircle2, Percent, Landmark, ArrowRight } from "lucide-react";
 import SmartLink from "@/components/utils/SmartLink";
 
 type CTA = { href: string; label: string; title?: string; className?: string };
@@ -171,21 +171,11 @@ export default function ProgramCard({
             <Accordion
               className="mt-4 rounded-xl border border-slate-300 bg-white"
               summary={<span className="inline-flex items-center gap-2">{eligibilityLabel || "How Eligibility Works"}</span>}
-              icon={
-                <HelpCircle
-                  className={cn(
-                    "h-4 w-4",
-                    isOrange ? "text-(--brand-orange)" : isCyan ? "text-cyan-600" : "text-(--brand-blue)",
-                  )}
-                  aria-hidden
-                />
-              }
               size="sm"
               tone="medium"
               radius="xl"
               proseBody={false}
               summaryClassName="px-3 py-2 text-sm font-medium text-slate-900"
-              iconWrapperClassName="inline-flex items-center justify-center"
               chevronClassName="h-4 w-4 text-slate-500"
               contentClassName="accordion-motion px-4 pb-3 pt-0 text-sm text-slate-700"
             >

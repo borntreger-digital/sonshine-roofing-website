@@ -1,6 +1,7 @@
 import copyStyles from '@/components/marketing/Copy.module.css';
 import clsx from 'clsx';
-import { Check } from 'lucide-react';
+import { Accordion, accordionTitleClass } from '@/components/ui/Accordion';
+import { AccordionGroup } from '@/components/ui/AccordionGroup';
 
 type RoofCheckupSection = {
   key: string;
@@ -122,39 +123,21 @@ export default function TipTopRoofCheckup({ className }: TipTopRoofCheckupProps)
       </h2>
       <p className="text-lg my-6">Our roof inspections consist of 18 detailed checkpoints, each with its own purpose detailed below.</p>
       {ROOF_CHECKUP_SECTIONS.map(({ key, title, items }) => (
-        <section
+        <AccordionGroup
           key={key}
           id={`checklist-${key}`}
-          aria-labelledby={`checklist-${key}-heading`}
-          className="border-t border-slate-200 py-6"
+          title={title}
+          headingId={`checklist-${key}-heading`}
+          headingLevel={3}
+          count={`${items.length} checkpoints`}
+          className="my-6"
         >
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <h3
-              id={`checklist-${key}-heading`}
-              className="m-0 text-2xl leading-tight text-slate-900"
-            >
-              {title}
-            </h3>
-            <span className="text-xs text-slate-600">{items.length} checkpoints</span>
-          </div>
-          <ul className="m-0 grid list-none gap-x-7 gap-y-6 p-0 @2xl:grid-cols-2">
-            {items.map(({ label, why }) => (
-              <li key={label} className="m-0 flex items-start gap-2.5 p-0">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-50 text-(--brand-blue)">
-                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <h4 className="m-0 font-sans text-sm leading-normal font-semibold text-slate-700">
-                    {label}
-                  </h4>
-                  <p className="m-0 mt-1.5 text-[0.8125rem] leading-relaxed text-slate-600">
-                    {why}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
+          {items.map(({ label, why }) => (
+            <Accordion key={label} summary={<h4 className={accordionTitleClass}>{label}</h4>} proseBody={false}>
+              <p>{why}</p>
+            </Accordion>
+          ))}
+        </AccordionGroup>
       ))}
     </section>
   );

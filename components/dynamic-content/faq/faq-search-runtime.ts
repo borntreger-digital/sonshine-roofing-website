@@ -91,7 +91,7 @@ export function mountFaqSearch({ ids, urlKeys, minQueryLen = 2 }: MountOptions) 
     notify();
   }
 
-  function openHash(initial = false) {
+  function openHash() {
     let id: string;
     try {
       id = decodeURIComponent(window.location.hash.slice(1));
@@ -106,10 +106,6 @@ export function mountFaqSearch({ ids, urlKeys, minQueryLen = 2 }: MountOptions) 
       input.value = '';
       filter();
     }
-    if (initial)
-      answers.forEach((item) => {
-        item.open = item === answer;
-      });
     answer.open = true;
     notify();
     cancelAnimationFrame(scrollFrame);
@@ -153,7 +149,7 @@ export function mountFaqSearch({ ids, urlKeys, minQueryLen = 2 }: MountOptions) 
   window.addEventListener('hashchange', onHash);
   window.addEventListener('popstate', onHistory);
   filter();
-  openHash(true);
+  openHash();
   return () => {
     cancelAnimationFrame(scrollFrame);
     input.removeEventListener('input', onInput);

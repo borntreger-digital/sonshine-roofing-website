@@ -69,27 +69,24 @@ export default function Footer({ settings, services = [], navigation = [], servi
     const directusItem = findNavigationItem(navigation, fallback.label);
     return { ...fallback, href: directusItem?.href ?? fallback.href };
   });
-  const roofingNavigation = findNavigationItem(navigation, 'Roofing Services');
-  const referralLink = roofingNavigation?.children?.find(
-    (item) => item.label === 'Referral Program',
-  );
   const serviceLinks: FooterLink[] = services.length
-    ? [
-        ...services.map((service) => ({
-          label: service.navLabel,
-          href: service.href,
-        })),
-        ...(referralLink?.href ? [{ label: referralLink.label, href: referralLink.href }] : []),
-      ]
+    ? services.map((service) => ({ label: service.navLabel, href: service.href }))
     : [...NAV_SERVICES];
-  const directusResources = findNavigationItem(navigation, 'Our Work')?.children;
+  const directusResources = findNavigationItem(navigation, 'Resources')?.children;
   const configuredResourceLinks: FooterLink[] =
     directusResources?.flatMap((item) =>
       item.href ? [{ label: item.label, href: item.href }] : [],
     ) ?? [];
-  const resourceLinks: FooterLink[] = configuredResourceLinks.length
-    ? configuredResourceLinks
+  const resourceCandidates: FooterLink[] = configuredResourceLinks.length
+    ? [
+        { label: 'Project Gallery', href: findNavigationItem(navigation, 'Project Gallery')?.href ?? ROUTES.project },
+        ...configuredResourceLinks,
+        { label: 'Financing', href: findNavigationItem(navigation, 'Financing')?.href ?? ROUTES.financing },
+      ]
     : [...NAV_RESOURCES];
+  const resourceLinks = resourceCandidates.filter(
+    (link, index, links) => links.findIndex((candidate) => candidate.href === link.href) === index,
+  );
   const openingHours = settings?.openingHours.length
     ? settings.openingHours
     : [OFFICE_HOURS_PREFIXED, PHONE_HOURS_PREFIXED];
@@ -214,7 +211,7 @@ export default function Footer({ settings, services = [], navigation = [], servi
 
             {/* Resources */}
             <div>
-              <h3 className={h3Styles}>Our Work</h3>
+              <h3 className={h3Styles}>Resources</h3>
               <ul className="mt-4 space-y-3 text-sm">
                 {resourceLinks.map((r) => (
                   <li key={r.href}>

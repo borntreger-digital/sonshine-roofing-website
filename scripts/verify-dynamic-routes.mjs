@@ -14,6 +14,12 @@ const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const NOT_FOUND = new Error('SYNTHETIC_NOT_FOUND');
 const component = ({ children }) => React.createElement('div', null, children);
+// The FAQ route now delegates its answer markup and classes to these shared primitives.
+const realComponents = new Set([
+  '@/components/ui/Accordion',
+  '@/components/ui/AccordionGroup',
+  '@/components/ui/GroupHeading',
+]);
 const site = { SITE_ORIGIN: 'https://example.test', sitemapEnabled: () => true, sitemapPreviewHeaders: () => ({}), isProdEnv: () => false };
 class NextResponse extends Response { static json(value, init) { return Response.json(value, init); } }
 function loader(overrides = {}) {
@@ -34,7 +40,7 @@ function loader(overrides = {}) {
       if (id === 'next/server') return { NextResponse };
       if (id === 'next/cache') return { unstable_cache: callback => callback };
       if (id === 'next/image' || id === 'next/link') return component;
-      if (id.startsWith('@/components/')) return new Proxy({}, { get: (_target, name) => name === '__esModule' ? true : component });
+      if (id.startsWith('@/components/') && !realComponents.has(id)) return new Proxy({}, { get: (_target, name) => name === '__esModule' ? true : component });
       if (id === '@/lib/seo/site') return site;
       if (id === '@/lib/seo/meta') return { buildBasicMetadata: value => ({ ...value }), buildArticleMetadata: value => ({ ...value }), buildProfileMetadata: value => ({ ...value }) };
       if (id === '@/lib/content/directus-site') return { getSiteSettings: async () => ({ defaultOgImage: { url: 'https://example.test/default.jpg' } }), getServices: async () => [], getWebsitePageMetadata: async value => value };
@@ -165,6 +171,12 @@ await check('FAQ archive schema describes all 70 displayed answers and preserves
   const schema = schemas.find(value => value['@type'] === 'FAQPage');
   assert.equal(schema.mainEntity.length, 70);
   assert.equal(doc.querySelectorAll('.faq-answer').length, 70);
+  const groups = [...doc.querySelectorAll('[data-accordion-group]')];
+  assert.equal(groups.length, 6);
+  for (const group of groups) {
+    const answers = [...group.querySelectorAll('details')];
+    assert.deepEqual(answers.map(answer => answer.open), answers.map((_, index) => index === 0));
+  }
   assert.deepEqual(schema.mainEntity.map(item => item.name), faqs.map(item => item.title));
 });
 await check('snapshot readers enumerate the complete inventory without network access', async () => {

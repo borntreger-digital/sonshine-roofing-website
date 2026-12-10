@@ -76,7 +76,11 @@ try {
   assert.equal(document.querySelector('dialog footer a[href="/contact-us"]').textContent.trim(), props.phoneDisplay);
   assert.match(dialog().textContent, /\(941\) 555-0123/);
   const allRoutes = new Set([...dialog().querySelectorAll("a")].map((node) => node.getAttribute("href")));
-  for (const group of ["Roofing Services", "Our Work"]) {
+  assert.deepEqual([...document.querySelectorAll('#mobile-nav-content > div > ul > li')].map((item) => item.textContent.trim()), [
+    "Home", "About", "Roofing Services", "Project Gallery", "Resources", "Financing", "Contact",
+  ]);
+  assert.equal(document.querySelectorAll('#mobile-nav-content a[href="/project"]').length, 1);
+  for (const group of ["Roofing Services", "Resources"]) {
     document.getElementById("mobile-nav-content").scrollTop = 72;
     await click(button(group));
     assert.equal(document.activeElement.id, "mobile-nav-title");

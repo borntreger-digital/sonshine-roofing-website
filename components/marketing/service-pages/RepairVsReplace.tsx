@@ -1,16 +1,6 @@
 import copyStyles from '@/components/marketing/Copy.module.css';
-import { Accordion } from "@/components/ui/Accordion";
-
-const cardStyles = "rounded-xl border border-blue-200 bg-white p-4 h-fit";
-
-const accordionDefaults = {
-    radius: "2xl" as const,
-    tone: "soft" as const,
-    size: "sm" as const,
-    proseBody: false,
-    contentClassName: copyStyles.flow,
-    summaryClassName: "text-[1rem]",
-};
+import { Accordion, accordionTitleClass } from "@/components/ui/Accordion";
+import { AccordionGroup } from "@/components/ui/AccordionGroup";
 
 const decisionSections = [
     {
@@ -83,20 +73,15 @@ export default async function RepairVsReplace() {
             <h2 id="repair-vs-replace" className={`${copyStyles.heading} ${copyStyles.sectionHeading} scroll-mt-28`}>
                 Repair vs. Replace
             </h2>
-            <div className="grid md:grid-cols-2 gap-4">
+            <div className="grid items-start gap-4 md:grid-cols-2">
                 {decisionSections.map(({ id, heading, items }) => (
-                    <div key={id} className={cardStyles}>
-                        <span className="flex items-center gap-2">
-                            <h3 className="m-0 not-prose text-xl">{heading}</h3>
-                        </span>
-                        <div className="mt-2 space-y-2">
-                            {items.map(({ summary, description }) => (
-                                <Accordion key={summary} summary={<h4 className="text-xl">{summary}</h4>} {...accordionDefaults}>
-                                    <p className="prose text-base text-slate-700 m-0">{description}</p>
-                                </Accordion>
-                            ))}
-                        </div>
-                    </div>
+                    <AccordionGroup key={id} title={heading} headingLevel={3} headingId={`decision-${id}`} className="not-prose">
+                        {items.map(({ summary, description }) => (
+                            <Accordion key={summary} summary={<h4 className={accordionTitleClass}>{summary}</h4>} proseBody={false}>
+                                <p>{description}</p>
+                            </Accordion>
+                        ))}
+                    </AccordionGroup>
                 ))}
             </div>
         </>

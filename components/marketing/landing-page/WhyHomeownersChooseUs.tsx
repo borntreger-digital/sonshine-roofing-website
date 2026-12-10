@@ -195,9 +195,14 @@ export default async function WhyHomeownersChooseUs({
             <div key={`${pillar.id}-mobile`} className={theme.frame}>
               <Accordion
                 className={`${ACCORDION_SHELL_BASE} ${theme.shell} border-0`}
-                summary={<h3 className={`${TITLE_BASE} ${theme.titleAccent}`}>{pillar.title}</h3>}
-                icon={<Icon className="w-5 h-5" aria-hidden="true" />}
-                iconWrapperClassName={`${ICON_BASE} ${theme.icon}`}
+                summary={
+                  <span className="flex min-w-0 items-center gap-3">
+                    <span className={`flex-none items-center justify-center ${ICON_BASE} ${theme.icon}`}>
+                      <Icon className="w-5 h-5" aria-hidden="true" />
+                    </span>
+                    <h3 className={`${TITLE_BASE} ${theme.titleAccent}`}>{pillar.title}</h3>
+                  </span>
+                }
                 chevronClassName={CHEVRON_BASE}
                 summaryClassName={`${CARD_SUMMARY_BASE} ${theme.summary}`}
                 contentClassName={`${CARD_BODY_BASE} ${theme.body}`}

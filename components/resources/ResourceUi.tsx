@@ -42,30 +42,4 @@ export function ResourceSearchField({
 export const resourceClearButtonClass =
   '[[hidden]]:hidden absolute right-1 top-1 inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-blue-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--brand-blue)';
 
-export function ResourceGroupHeading({
-  title,
-  count,
-  id,
-  countClassName,
-}: {
-  title: string;
-  count: number;
-  id?: string;
-  countClassName?: string;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-3 border-b border-blue-100 bg-blue-50/50 px-4 py-4 md:px-5">
-      <h2 id={id} className="min-w-0 text-2xl font-semibold leading-tight">
-        {title}
-      </h2>
-      <span
-        className={cn(
-          'shrink-0 rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs font-medium text-slate-600',
-          countClassName,
-        )}
-      >
-        {count}
-      </span>
-    </div>
-  );
-}
+export { GroupHeading as ResourceGroupHeading } from '@/components/ui/GroupHeading';

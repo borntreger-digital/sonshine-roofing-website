@@ -1,12 +1,10 @@
-import copyStyles from '@/components/marketing/Copy.module.css';
 import { listCoverageAreas } from '@/lib/content/locations';
 import SmartLink from '@/components/utils/SmartLink';
-import { Accordion } from '@/components/ui/Accordion';
+import { Accordion, accordionTitleClass } from '@/components/ui/Accordion';
+import { AccordionGroup } from '@/components/ui/AccordionGroup';
 import { OFFICE_HOURS_LONG, PHONE_HOURS_LABEL } from '@/lib/contact-hours';
 import { getSiteSettings, type SiteSettingsLink } from '@/lib/content/directus-site';
 
-const h2Styles = `${copyStyles.heading} ${copyStyles.sectionHeading}`;
-const pillarsGrid = 'mt-4 grid grid-cols-1 gap-4 items-stretch';
 const pStyles = 'text-lg list-disc pl-5 space-y-1 marker:text-slate-400';
 const linkStyles = 'text-(--brand-blue) icon-affordance';
 
@@ -39,20 +37,10 @@ export async function HoursAndInformation() {
   const settings = await getSiteSettings();
 
   return (
-    <div>
-      <div id="hours-and-information">
-        <h2 className={h2Styles}>
-          Hours and Information
-        </h2>
-      </div>
-
-      <div className={pillarsGrid}>
+    <AccordionGroup title="Hours and Information" headingId="hours-and-information" className="not-prose my-8">
         <Accordion
-          summary={<h3 className="text-2xl">Hours of Operation</h3>}
-          radius="xl"
+          summary={<h3 className={accordionTitleClass}>Hours of Operation</h3>}
           proseBody={false}
-          defaultOpen
-          tone="soft"
         >
           <div className="mt-2 space-y-4 text-lg text-slate-700">
             <div className="space-y-1">
@@ -67,55 +55,43 @@ export async function HoursAndInformation() {
         </Accordion>
 
         <Accordion
-          summary={<h3 className="text-2xl">Service Areas</h3>}
-          radius="xl"
+          summary={<h3 className={accordionTitleClass}>Service Areas</h3>}
           proseBody={false}
-          tone="soft"
         >
           <SettingsLinks items={listCoverageAreas().map(area => ({ label: area.name, href: area.href }))} />
         </Accordion>
 
         <Accordion
-          summary={<h3 className="text-2xl">Brands</h3>}
-          radius="xl"
+          summary={<h3 className={accordionTitleClass}>Brands</h3>}
           proseBody={false}
-          tone="soft"
         >
           <SettingsLinks items={settings?.brandsUsed ?? []} />
         </Accordion>
 
         <Accordion
-          summary={<h3 className="text-2xl">Associations</h3>}
-          radius="xl"
+          summary={<h3 className={accordionTitleClass}>Associations</h3>}
           proseBody={false}
-          tone="soft"
         >
           <SettingsLinks items={settings?.associations ?? []} />
         </Accordion>
 
         <Accordion
-          summary={<h3 className="text-2xl">Payment Types</h3>}
-          radius="xl"
+          summary={<h3 className={accordionTitleClass}>Payment Types</h3>}
           proseBody={false}
-          tone="soft"
         >
           <SettingsLinks items={settings?.paymentMethods ?? []} />
         </Accordion>
 
         <Accordion
-          summary={<h3 className="text-2xl">Roofing Services</h3>}
-          radius="xl"
+          summary={<h3 className={accordionTitleClass}>Roofing Services</h3>}
           proseBody={false}
-          tone="soft"
         >
           <SettingsLinks items={settings?.services ?? []} />
         </Accordion>
 
         <Accordion
-          summary={<h3 className="text-2xl">Languages</h3>}
-          radius="xl"
+          summary={<h3 className={accordionTitleClass}>Languages</h3>}
           proseBody={false}
-          tone="soft"
         >
           <ul className={pStyles}>
             {settings?.languagesServed.map((language) => (
@@ -125,14 +101,11 @@ export async function HoursAndInformation() {
         </Accordion>
 
         <Accordion
-          summary={<h3 className="text-2xl">Discounts</h3>}
-          radius="xl"
+          summary={<h3 className={accordionTitleClass}>Discounts</h3>}
           proseBody={false}
-          tone="soft"
         >
           <SettingsLinks items={settings?.discounts ?? []} />
         </Accordion>
-      </div>
-    </div>
+    </AccordionGroup>
   );
 }

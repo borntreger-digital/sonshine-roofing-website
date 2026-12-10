@@ -98,7 +98,7 @@ function mountFaq(url = '/faq') {
         <details class="faq-item" id="faq-two" data-title="Tile roof care" data-topic="Repairs"><summary>Tile roof care</summary><p>Second answer</p></details>
       </section>
       <section class="faq-topic"><span class="faq-count">1</span>
-        <details class="faq-item" id="faq-three" data-title="Storm warning" data-topic="Weather"><summary>Storm warning</summary><p>Third answer</p></details>
+        <details class="faq-item" id="faq-three" data-title="Storm warning" data-topic="Weather" open><summary>Storm warning</summary><p>Third answer</p></details>
       </section>
     </div>`;
   const bulk = mountFaqBulkToggle();
@@ -130,7 +130,7 @@ test('FAQ filters titles/topics, counts groups, and toggles only visible answers
   bulk().click();
   assert.equal(answer('one').open, true);
   assert.equal(answer('two').open, true);
-  assert.equal(answer('three').open, false);
+  assert.equal(answer('three').open, true, 'Bulk actions leave hidden group defaults unchanged');
   assert.equal(bulk().getAttribute('aria-expanded'), 'true');
   bulk().click();
   assert.equal(answer('one').open, false);
@@ -156,7 +156,7 @@ test('FAQ initial queries, conflicting deep links, history, and malformed hashes
   mountFaq('/faq?q=tile#faq-three');
   assert.equal(answer('three').open, true);
   assert.equal(answer('three').hidden, false);
-  assert.equal(answer('one').open, false);
+  assert.equal(answer('one').open, true, 'Initial deep links preserve other group defaults');
   assert.equal(window.location.search, '');
   window.history.replaceState(null, '', '/faq?q=storm');
   window.dispatchEvent(new Event('popstate'));
@@ -165,6 +165,13 @@ test('FAQ initial queries, conflicting deep links, history, and malformed hashes
   window.dispatchEvent(new Event('hashchange'));
   assert.equal(answer('two').open, true);
   assert.equal(answer('two').hidden, false);
+  assert.equal(answer('one').open, true, 'Later links preserve other open answers');
+  assert.equal(answer('three').open, true);
+  answer('one').open = false;
+  searchFaq('tile');
+  searchFaq('');
+  assert.equal(answer('one').open, false, 'Search does not reset user toggles');
+  assert.equal(answer('two').open, true);
   window.history.replaceState(null, '', '/faq#faq-%E0%A4%A');
   window.dispatchEvent(new Event('hashchange'));
 });
@@ -178,6 +185,7 @@ test('FAQ suggestions open a hidden answer, restore the full list, and clean up 
   assert.equal(window.location.hash, '#faq-one');
   assert.equal(answer('one').hidden, false);
   assert.equal(answer('one').open, true);
+  assert.equal(answer('three').open, true, 'Suggestions preserve other group defaults');
   assert.equal(document.getElementById('faq-result-count').textContent, '3');
   cleanup();
   searchFaq('storm');

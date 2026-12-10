@@ -3,7 +3,8 @@ import { ArrowDown, ArrowUp, CalendarDays, ClipboardList, Phone, ShieldCheck } f
 import StaticImage from '@/components/media/StaticImage';
 import SmartLink from '@/components/utils/SmartLink';
 import { renderHighlight } from '@/components/utils/renderHighlight';
-import { Accordion } from '@/components/ui/Accordion';
+import { Accordion, accordionTitleClass, faqAnswerClass } from '@/components/ui/Accordion';
+import { AccordionGroup } from '@/components/ui/AccordionGroup';
 import ReviewsCarouselView from '@/components/reviews-widget/ReviewsCarouselView';
 import ReviewSummary from '@/components/reviews-widget/ReviewSummary';
 import { reviewDate, safeReviewUrl } from '@/components/reviews-widget/review-presentation';
@@ -68,14 +69,13 @@ export function LandingTrust() {
 
 export function LandingFaq({ items }: { items: { question: string; answer: ReactNode }[] }) {
   return (
-    <div className="grid w-full grid-cols-1 gap-4 text-left" data-landing-faq>
+    <AccordionGroup className="w-full text-left" data-landing-faq>
       {items.map(({ question, answer }) => (
-        <Accordion key={question} summary={<h3 className="text-base font-normal text-slate-800 md:text-xl">{question}</h3>}
-          size="md" tone="soft" radius="xl" proseBody={false}>
-          <div className="faq-answer text-base leading-loose text-slate-700">{answer}</div>
+        <Accordion key={question} summary={<h3 className={accordionTitleClass}>{question}</h3>} proseBody={false}>
+          <div className={faqAnswerClass}>{answer}</div>
         </Accordion>
       ))}
-    </div>
+    </AccordionGroup>
   );
 }
 
