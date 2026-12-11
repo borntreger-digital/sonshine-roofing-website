@@ -85,7 +85,8 @@
     "verify:workers-build-output": "node scripts/verify-workers-build-output.mjs",
     "verify:page-presentation": "node scripts/verify-page-presentation.mjs",
     "verify:form-verification": "node scripts/verify-form-verification.mjs",
-    "verify:verification-provider": "node scripts/verify-verification-provider.mjs"
+    "verify:verification-provider": "node scripts/verify-verification-provider.mjs",
+    "verify:enhanced-conversions": "node scripts/verify-enhanced-conversions.mjs"
   },
   "dependencies": {
     "@tailwindcss/typography": "^0.5.20",
