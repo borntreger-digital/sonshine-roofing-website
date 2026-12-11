@@ -4,7 +4,8 @@ import { useEffect } from 'react';
 import { useHydrated } from '@/lib/ui/use-hydrated';
 import Script from 'next/script';
 import { isProdEnv, isSiteHost } from '@/lib/seo/site';
-import type { GtmWindow } from '@/lib/telemetry/gtm';
+import { flushQueuedEvents, type GtmWindow } from '@/lib/telemetry/gtm';
+export { flushQueuedEvents } from '@/lib/telemetry/gtm';
 
 const GTM = (process.env.NEXT_PUBLIC_GTM_ID || '').trim();
 const META_PIXEL_ID = (process.env.NEXT_PUBLIC_META_PIXEL_ID || '').trim();
@@ -24,21 +25,6 @@ function ensureGtmGlobals(win: GtmWindow) {
   win.__gtmQueue = win.__gtmQueue ?? [];
   if (typeof win.__gtmLoaded !== 'boolean') {
     win.__gtmLoaded = false;
-  }
-}
-
-export function flushQueuedEvents(win: GtmWindow) {
-  if (!win.dataLayer) {
-    win.dataLayer = [];
-  }
-  const queue = win.__gtmQueue;
-  if (!queue || queue.length === 0) return;
-
-  while (queue.length > 0) {
-    const event = queue.shift();
-    if (event) {
-      win.dataLayer.push(event);
-    }
   }
 }
 

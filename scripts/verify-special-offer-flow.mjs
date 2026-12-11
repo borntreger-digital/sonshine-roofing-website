@@ -470,3 +470,6 @@ assert.doesNotMatch(trust, /Older review|Do not show/);
 console.log(
   'Verified offer content, mandatory hero fields, HTML safety, layout, unavailable states, review selection, synthetic form errors/success, consent, attribution, analytics privacy, and confirmation.',
 );
+
+// Close browser timers, including pending enhanced-conversion expiry.
+dom.window.close();

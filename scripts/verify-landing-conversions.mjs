@@ -103,3 +103,6 @@ thankYou.persistThankYouContext(cookieContext);
 assert.equal(thankYou.fireAdsLeadSubmitOnce(thankYou.readThankYouContext(cookieContext.sri_lead_id)).conversion_value, values['something-else']);
 assert.equal(thankYou.fireAdsLeadSubmitOnce(cookieContext), null);
 console.log(`Verified ${index} config-driven value/page cases, canonical/legacy contexts, exclusion, attribution, queue and dedupe. No network requests.`);
+
+// Release browser expiry timers after the delayed-GTM assertions.
+dom.window.close();

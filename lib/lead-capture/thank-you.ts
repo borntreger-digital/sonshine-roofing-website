@@ -3,6 +3,7 @@ import { readCookie, writeCookie } from '@/lib/telemetry/client-cookies';
 import { pushToDataLayer } from '@/lib/telemetry/gtm';
 import { CLICK_ID_FIELDS } from '@/lib/lead-capture/attribution';
 import { LEAD_CONVERSION_VALUES } from './conversion-values';
+import { persistEnhancedConversionData, takeEnhancedConversionData } from './enhanced-conversions';
 import { isSpecialOfferProjectType, normalizeProjectType, type ProjectType, type SpecialOfferProjectType } from './project-type';
 
 export const THANK_YOU_CONTEXT_KEY = 'ss_lead_thank_you_context_v1';
@@ -94,8 +95,12 @@ function parseJsonRecord(raw: string | null): Record<string, unknown> | null {
 
 function readJsonRecord(key: string): Record<string, unknown> | null {
   const local = getStorage();
-  const localRecord = local ? parseJsonRecord(local.getItem(key)) : null;
-  if (localRecord) return localRecord;
+  try {
+    const localRecord = local ? parseJsonRecord(local.getItem(key)) : null;
+    if (localRecord) return localRecord;
+  } catch {
+    // Some browsers expose localStorage but deny individual reads.
+  }
   return parseJsonRecord(readCookie(key));
 }
 
@@ -167,6 +172,7 @@ export function persistThankYouContext(payload: N8nLeadPayloadV2) {
   const record = readJsonRecord(THANK_YOU_CONTEXT_KEY) ?? {};
   record[context.sri_lead_id] = context;
   writeJson(THANK_YOU_CONTEXT_KEY, record);
+  persistEnhancedConversionData(payload);
 }
 
 function parseThankYouLeadContext(value: unknown): ThankYouLeadContext | null {
@@ -296,13 +302,14 @@ function writeConvertedIds(ids: string[]) {
 }
 
 export function fireAdsLeadSubmitOnce(context: ThankYouLeadContext): AdsLeadDataLayerEvent | null {
+  const handoff = takeEnhancedConversionData(context.sri_lead_id);
   const event = buildAdsLeadDataLayerEvent(context);
   if (!event) return null;
 
   const convertedIds = readConvertedIds();
   if (convertedIds.includes(context.sri_lead_id)) return null;
 
-  pushToDataLayer(event);
+  pushToDataLayer(event, handoff);
   writeConvertedIds([...convertedIds, context.sri_lead_id]);
   return event;
 }
