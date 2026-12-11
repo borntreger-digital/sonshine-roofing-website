@@ -248,8 +248,7 @@ function pushQuickQuoteConversionEvents(event: DataLayerEvent) {
     form: 'quickquote_web_form',
     form_location: '/instant-quote',
     lead_id: leadId,
-    lead_type: 'roof_replacement',
-    projectType: 'retail',
+    project_type: 'retail',
     event_source: 'quickquote_bridge',
     quickquote_mode: mode,
     quickquote_lead_source: leadSource,
@@ -264,10 +263,9 @@ function pushQuickQuoteConversionEvents(event: DataLayerEvent) {
     zip: null,
     form_location: '/instant-quote',
     conversion_value: LEAD_CONVERSION_VALUES.retail,
-    projectType: 'retail',
+    project_type: 'retail',
     currency: 'USD',
     lead_id: leadId,
-    lead_type: 'roof_replacement',
   });
 }
 
@@ -344,7 +342,7 @@ function QuickQuoteLoadError() {
   return (
     <div
       role="alert"
-      className="mx-auto w-full max-w-[480px] rounded-xl border border-amber-200 bg-amber-50 px-5 pb-8 text-sm text-amber-950 shadow-[0_16px_36px_rgba(15,23,42,0.12)]"
+      className="mx-auto w-full max-w-120 rounded-xl border border-amber-200 bg-amber-50 px-5 pb-8 text-sm text-amber-950 shadow-[0_16px_36px_rgba(15,23,42,0.12)]"
     >
       The 60-sec quote form is taking longer than expected to load. Please refresh the page or call{' '}
       <SitePhoneLink className="font-semibold underline" />.
@@ -415,7 +413,7 @@ function LiveQuickQuoteWebForm() {
 
   return (
     <>
-      <div className="relative min-h-[720px] w-full overflow-hidden" aria-busy={isLoading}>
+      <div className="relative min-h-180 w-full overflow-hidden" aria-busy={isLoading}>
         {isLoading ? (
           <div className="pointer-events-none absolute inset-0 z-10 py-16">
             <QuickQuoteWebFormSkeleton />
@@ -431,7 +429,7 @@ function LiveQuickQuoteWebForm() {
         <div
           id={QUICKQUOTE_TARGET_ID}
           className={[
-            'min-h-[720px] w-full overflow-hidden py-16',
+            'min-h-180 w-full overflow-hidden py-16',
             isLoading || loadStatus === 'error' ? 'pointer-events-none opacity-0' : null,
           ]
             .filter(Boolean)

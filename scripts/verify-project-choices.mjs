@@ -105,8 +105,9 @@ try {
     assert.equal(payload.lead_source, 'google_ads');
     assert.equal(payload.antiSpam.cfToken, verificationToken);
     assert.equal(payload.address.state, 'FL');
+    assert.equal(payload.address.address2, 'Not provided');
     assert.equal(payload.smsConsent.projectSms, 'yes'); assert.equal(payload.smsConsent.marketingSms, 'no');
-    assert.equal(options.gtmEvent.projectType, projectType);
+    assert.equal(options.gtmEvent.project_type, projectType);
     assert.equal('helpTopics' in options.gtmEvent, false);
     assert.equal('helpTopics' in successes[0], false);
     assert.equal('helpTopicLabels' in successes[0], false);
@@ -145,13 +146,14 @@ try {
     document.querySelector(`[name="projectType"][value="${projectType}"]`).checked = true;
     await submit(); assert.equal(submissions.length, 1);
     const { payload, options } = submissions[0];
-    assert.equal(payload.details.projectType, projectType); assert.equal(options.gtmEvent.projectType, projectType);
+    assert.equal(payload.details.projectType, projectType); assert.equal(options.gtmEvent.project_type, projectType);
     assert.equal('helpTopics' in options.gtmEvent, false);
     assert.equal('helpTopics' in successes[0], false);
     assert.equal('helpTopicLabels' in successes[0], false);
     assert.equal(successes[0].projectType, projectType);
-    assert.deepEqual(payload.address, { address1: 'Not provided', city: 'Not provided', state: 'Not provided', zip: 'Not provided' });
+    assert.deepEqual(payload.address, { address1: 'Not provided', address2: 'Not provided', city: 'Not provided', state: 'Not provided', zip: 'Not provided' });
     for (const key of ['roofAge', 'roofType', 'amount', 'helpTopics', 'helpTopicLabels', 'helpSummary', 'preferredContact', 'bestTime', 'bestTimeLabel']) assert.equal(key in payload.details, false);
+    assert.equal(payload.details.notes, 'Not provided');
     assert.deepEqual(redirects, [payload]); checks++;
   }
   resetResults(); await mount(Hero); await fillContact(false); await choose('repair');
@@ -177,8 +179,8 @@ try {
   await mount(QuickQuote);
   await act(async () => window.dataLayer.push({ event: 'qq_form_submit_success', lead_id: 'synthetic-quote' }));
   const ads = bridgeEvents.filter(event => event.event === 'ads_lead_submit');
-  assert.equal(ads.length, 1); assert.equal(ads[0].projectType, 'retail');
-  assert.equal(ads[0].conversion_value, values.retail); assert.equal(ads[0].lead_type, 'roof_replacement');
+  assert.equal(ads.length, 1); assert.equal(ads[0].project_type, 'retail');
+  assert.equal(ads[0].conversion_value, values.retail);
   assert.equal('current_roof_type' in ads[0], false); assert.equal('roof_age_bucket' in ads[0], false);
   await act(async () => window.dataLayer.push({ event: 'qq_form_submit_success', lead_id: 'synthetic-quote' }));
   assert.equal(bridgeEvents.filter(event => event.event === 'ads_lead_submit').length, 1);

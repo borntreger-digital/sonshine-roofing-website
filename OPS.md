@@ -58,9 +58,9 @@ Additional validation:
 
 - Contact leads require `details.projectType`: `repair`, `retail`, `inspection`,
   or `something-else`. Both generic forms require an explicit service choice.
-- Referral supplies `details.projectType: retail`. An older replacement referral
-  with `details.project.type: full-roof-replacement` and no project type is
-  normalized to `retail`.
+- Referral requires `details.projectType: retail`; the submitter identity is
+  `contact`, the homeowner is `details.referredHomeowner`, and notes are
+  `details.notes`.
 - Old `maintenance` values normalize to `inspection`. Contact/referral payloads
   drop retired roof qualification and calculator detail keys. Missing/unsupported
   contact project types fail validation. The removed `financing-calculator`
@@ -70,8 +70,14 @@ Additional validation:
 - Feedback requires `details.message`.
 - Referral requires a complete US phone number at
   `details.referredHomeowner.phone`.
-- Referral forms submit both SMS choices as `no`; the root contact is the
-  referrer and `details.referredHomeowner` is the referred homeowner.
+- Referral forms require explicit SMS choices for the submitter, with no
+  preselected answer. Feedback retains no/no.
+- Contact/estimate notes and address2, and referral notes and homeowner
+  address2, normalize missing or blank values to `Not provided`.
+- Special offers require a slug and `details.projectType` matching the
+  deployed snapshot. The API rejects unknown slugs and mismatches before
+  verification/delivery and forwards that captured category without a live CMS
+  request. HTTP uses `details.projectType`; analytics uses `project_type`.
 
 ## Safety
 

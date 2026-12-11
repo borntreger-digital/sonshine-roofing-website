@@ -65,6 +65,10 @@ function scenario(mode, responseData = { success: true }, { missingSecret = fals
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
     }).outputText;
     const require = (id) => {
+      if (id === '@/lib/content/directus-special-offers') return { getSpecialOfferBySlug: async slug => {
+        const projectType = ['retail', 'repair', 'inspection'].find(type => slug === `fixture-${type}`);
+        return projectType ? { slug, projectType } : null;
+      } };
       if (id === 'next/server') return { NextRequest: Request, NextResponse: Response };
       if (id === '@/lib/seo/site') return { isProdEnv: () => true, requireEnv: (key) => env[key], SITE_ORIGIN: 'https://example.test' };
       assert.ok(id.startsWith('@/') || id.startsWith('.'), `Unexpected isolated route import: ${id}`);
@@ -194,19 +198,53 @@ pass('Missing or unsupported contact project types fail before provider and deli
   assert.equal(fixture.providerCalls, 0); assert.equal(fixture.forwards, 0);
   pass('Retired calculator submissions cannot enter active lead delivery');
 }
-for (const projectType of [undefined, 'retail']) {
+{
   const fixture = scenario('pass');
   assert.equal((await fixture.send({ ...payload, formType: 'referral', details: {
-    projectType, project: { type: 'full-roof-replacement' }, referredHomeowner: { phone: '2025550199' },
+    projectType: 'retail', referredHomeowner: { phone: '2025550199' },
   } })).status, 200);
   assert.equal(fixture.forwarded[0].details.projectType, 'retail');
   assert.equal(fixture.forwarded[0].details.referredHomeowner.phone, '12025550199');
+  assert.equal(fixture.forwarded[0].details.referredHomeowner.address2, 'Not provided');
+  assert.equal(fixture.forwarded[0].details.notes, 'Not provided');
 }
-pass('Current and old replacement-referral payloads normalize to retail while preserving homeowner phone handling');
-for (const [formType, details] of [['special-offer', {}], ['feedback', { message: 'Synthetic feedback' }]]) {
+pass('Replacement referrals preserve the canonical category and normalize homeowner phone and optional values');
+for (const projectType of ['retail', 'repair', 'inspection']) {
   const fixture = scenario('pass');
-  assert.equal((await fixture.send({ ...payload, formType, details })).status, 200);
-  assert.equal(fixture.forwarded[0].details.projectType, undefined);
+  assert.equal((await fixture.send({ ...payload, formType: 'special-offer', details: {
+    offerSlug: `fixture-${projectType}`, projectType,
+  } })).status, 200);
+  assert.equal(fixture.forwarded[0].details.projectType, projectType);
+  assert.deepEqual(Object.keys(fixture.forwarded[0].details).sort(), ['offerSlug', 'projectType']);
+  assert.equal(fixture.forwarded[0].address, undefined);
 }
-pass('Feedback and special-offer contracts do not require a project choice');
+pass('Each deployed offer category forwards without invented notes or address');
+for (const details of [
+  { offerSlug: 'unknown', projectType: 'repair' },
+  { offerSlug: 'fixture-retail', projectType: 'repair' },
+  { offerSlug: 'fixture-repair' },
+  { offerSlug: 'fixture-repair', projectType: 'something-else' },
+  { projectType: 'repair' },
+]) {
+  const fixture = scenario('pass');
+  assert.equal((await fixture.send({ ...payload, formType: 'special-offer', details })).status, 400);
+  assert.equal(fixture.providerCalls, 0); assert.equal(fixture.forwards, 0);
+}
+pass('Unknown offers and category mismatches fail before verification or delivery');
+for (const value of [undefined, '', '   ', ' Suite 2 ']) {
+  const fixture = scenario('pass');
+  const response = await fixture.send({ ...payload, address: { address1: '1 Example Street', address2: value }, details: { projectType: 'repair', notes: value } });
+  assert.equal(response.status, 200);
+  const expected = value?.trim() || 'Not provided';
+  assert.equal(fixture.forwarded[0].address.address2, expected);
+  assert.equal(fixture.forwarded[0].details.notes, expected);
+}
+pass('Contact optional values normalize omitted, blank and whitespace inputs and preserve entered text');
+{
+  const fixture = scenario('pass');
+  assert.equal((await fixture.send({ ...payload, formType: 'feedback', details: { message: 'Synthetic feedback' } })).status, 200);
+  assert.deepEqual(fixture.forwarded[0].details, { message: 'Synthetic feedback' });
+  assert.equal(fixture.forwarded[0].address, undefined);
+}
+pass('Feedback keeps its own required message contract without address or notes');
 console.log(`Verified ${checks} provider and API contracts with synthetic data and no network requests.`);

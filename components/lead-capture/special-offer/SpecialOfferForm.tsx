@@ -262,6 +262,7 @@ export default function SpecialOfferForm({
         smsMarketingConsent: values.smsMarketingConsent,
       },
       details: {
+        projectType: offerProjectType,
         offerCode,
         offerSlug,
         offerTitle: offerTitle ?? undefined,
@@ -278,6 +279,7 @@ export default function SpecialOfferForm({
     const result = await submitLead(payload, {
       gtmEvent: {
         event: 'special_offer_claimed',
+        project_type: offerProjectType,
         offer_slug: offerSlug,
         offer_code: offerCode,
       },
@@ -303,7 +305,7 @@ export default function SpecialOfferForm({
 
     setGlobalError(null);
     writeOfferCookie(cookieName, offerCode, offerExpiration);
-    redirectToThankYou(payload, offerProjectType);
+    redirectToThankYou(payload);
   };
 
   return (

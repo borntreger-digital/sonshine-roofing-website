@@ -29,6 +29,11 @@ async function input(name, value) {
   });
 }
 async function fill(values) { for (const [name, value] of Object.entries(values)) await input(name, value); }
+async function consent(projectSms = 'yes', marketingSms = 'no') {
+  for (const [name, value] of [['smsProjectConsent', projectSms], ['smsMarketingConsent', marketingSms]]) {
+    await act(async () => document.querySelector(`[name="${name}"][value="${value}"]`).click());
+  }
+}
 async function submit() { await act(async () => document.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))); }
 async function reset(Form) { submissions.length = redirects.length = routerVisits.length = 0; nextResult = { ok: true }; await mount(Form); }
 const referrer = { referrerFirstName: 'Synthetic', referrerLastName: 'Referrer', referrerEmail: 'referrer@example.test', referrerPhone: '2025550100', homeownerFirstName: 'Sample', homeownerLastName: 'Homeowner', homeownerPhone: '2025550199' };
@@ -45,13 +50,14 @@ function sharedPayload(payload) {
 let checks = 0;
 try {
   await reset(Referral);
-  assert.equal(document.querySelector('[data-form-card] h2').textContent, 'Submit a referral');
+  assert.equal(document.querySelector('[data-form-card] h2').textContent, 'Submit a Referral');
   assert.ok(document.querySelector('[data-form-card] h2').parentElement.classList.contains('bg-sky-50'));
   assert.equal(document.querySelector('[data-form-card] h2 svg'), null);
   await submit();
   assert.equal(submissions.length, 0);
   assert.match(document.body.textContent, /Enter the homeowner first name/);
   await fill(referrer);
+  await consent();
   document.querySelector('[name="cfToken"]').value = '';
   await submit();
   assert.equal(submissions.length, 0);
@@ -60,6 +66,7 @@ try {
 
   await reset(Referral);
   await fill(referrer);
+  await consent();
   nextResult = { ok: false, error: 'Synthetic unavailable service', fieldErrors: { 'contact.email': ['Synthetic email rejection'] } };
   await submit();
   assert.equal(redirects.length, 0);
@@ -75,19 +82,22 @@ try {
   assert.equal(referral.payload.details.projectType, 'retail');
   assert.equal(referral.payload.source.page, '/homeowner-referral-program');
   assert.equal(referral.payload.contact.firstName, 'Synthetic');
-  assert.equal(referral.payload.details.referrer.email, 'retry@example.test');
+  assert.equal(referral.payload.contact.email, 'retry@example.test');
+  assert.deepEqual(Object.keys(referral.payload.details).sort(), ['notes', 'projectType', 'referredHomeowner']);
+  assert.equal(referral.payload.details.notes, 'Not provided');
   assert.equal(referral.payload.details.referredHomeowner.firstName, 'Sample');
   assert.equal(referral.payload.details.referredHomeowner.lastName, 'Homeowner');
-  for (const key of ['address1', 'city', 'state', 'zip']) assert.equal(referral.payload.details.referredHomeowner[key], 'Not provided');
-  assert.equal(referral.payload.smsConsent.projectSms, 'no');
+  for (const key of ['address1', 'address2', 'city', 'state', 'zip']) assert.equal(referral.payload.details.referredHomeowner[key], 'Not provided');
+  assert.equal(referral.payload.smsConsent.projectSms, 'yes');
   assert.equal(referral.payload.smsConsent.marketingSms, 'no');
-  assert.deepEqual(referral.options, { contactReadyCookie: false, gtmEvent: { event: 'referral_submitted', page: '/homeowner-referral-program' }, metaPixelEvents: 'Lead' });
+  assert.deepEqual(referral.options, { contactReadyCookie: false, gtmEvent: { event: 'referral_submitted', project_type: 'retail', page: '/homeowner-referral-program' }, metaPixelEvents: 'Lead' });
   assert.deepEqual(redirects, [referral.payload]);
   assert.equal(document.querySelector('[data-action="referral"]')?.value, 'synthetic-token');
   checks++;
 
   await reset(Referral);
   await fill({ ...referrer, homeownerAddress1: '1 Example Street', homeownerAddress2: 'Unit A', homeownerCity: 'Sarasota', homeownerState: 'fl', homeownerZip: '34240', notes: 'Synthetic referral notes' });
+  await consent();
   await submit();
   const homeowner = submissions[0].payload.details.referredHomeowner;
   assert.equal(homeowner.address1, '1 Example Street');
@@ -97,6 +107,29 @@ try {
   assert.equal(homeowner.zip, '34240');
   assert.equal(submissions[0].payload.details.notes, 'Synthetic referral notes');
   checks++;
+
+  for (const projectSms of ['yes', 'no']) for (const marketingSms of ['yes', 'no']) {
+    await reset(Referral); await fill(referrer);
+    assert.equal(document.querySelectorAll('[name="smsProjectConsent"]:checked, [name="smsMarketingConsent"]:checked').length, 0);
+    await submit(); assert.equal(submissions.length, 0);
+    assert.equal(document.activeElement.name, 'smsProjectConsent');
+    await consent(projectSms, marketingSms);
+    await input('notes', '   '); await input('homeownerAddress2', '   ');
+    nextResult = { ok: false, error: 'Synthetic retry' }; await submit();
+    assert.equal(document.querySelector('[name="smsProjectConsent"]:checked').value, projectSms);
+    assert.equal(document.querySelector('[name="smsMarketingConsent"]:checked').value, marketingSms);
+    nextResult = { ok: true }; await submit();
+    assert.equal(submissions.at(-1).payload.smsConsent.projectSms, projectSms);
+    assert.equal(submissions.at(-1).payload.smsConsent.marketingSms, marketingSms);
+    assert.equal(submissions.at(-1).payload.details.notes, 'Not provided');
+    assert.equal(submissions.at(-1).payload.details.referredHomeowner.address2, 'Not provided');
+    const card = document.querySelector('[data-form-card]');
+    const disclosure = document.querySelector('[data-form-disclosures]');
+    assert.ok(disclosure && !card.contains(disclosure));
+    assert.ok(disclosure.querySelector('a[href="/sms-terms-and-conditions"]'));
+    assert.match(document.body.textContent, /messages about this referral/);
+    checks++;
+  }
 
   await reset(Feedback);
   assert.equal(document.querySelector('[name="smsProjectConsent"], [name="smsMarketingConsent"]'), null, 'Feedback has no SMS opt-in controls');

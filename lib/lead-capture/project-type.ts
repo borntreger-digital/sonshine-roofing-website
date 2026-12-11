@@ -21,10 +21,3 @@ export function normalizeProjectType(value: unknown): ProjectType | undefined {
 export function validateProjectTypeDraft(value: unknown): Record<string, string> {
   return isProjectType(value) ? {} : { projectType: 'Choose how we can help.' };
 }
-
-/** Temporary route compatibility with the existing GTM repair/replacement tags. */
-export function getLegacyLeadType(projectType: ProjectType): 'roof_replacement' | 'roof_repair' | 'other' {
-  if (projectType === 'retail') return 'roof_replacement';
-  if (projectType === 'repair' || projectType === 'inspection') return 'roof_repair';
-  return 'other';
-}

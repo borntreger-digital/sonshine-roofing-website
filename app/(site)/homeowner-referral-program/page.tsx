@@ -128,7 +128,7 @@ export default async function HomeownerReferralProgramPage() {
           <SmartLink
             href="#referral-form"
             className={`${HERO_ACTION} btn-brand-blue`}
-            aria-label="Submit a referral"
+            aria-label="Submit a Referral"
             proseGuard
             data-icon-affordance="down"
           >

@@ -5,6 +5,7 @@ import { normalizePhoneForSubmit, isUsPhoneComplete, stripToPhoneDigits } from '
 import { getLeadAttributionForSubmit } from '@/lib/lead-capture/attribution';
 import { generateSriLeadId } from '@/lib/lead-capture/lead-id';
 import { normalizeProjectType } from './project-type';
+import { NOT_PROVIDED, normalizeLeadDetails, textOrNotProvided } from './payload-fields';
 import { VERIFICATION_FAILURE_MESSAGE } from '@/lib/lead-capture/verification';
 
 export {
@@ -92,7 +93,7 @@ export function normalizeSmsConsent(value: SmsConsentFieldValue): SmsConsentChoi
 
 export type N8nLeadFormType = 'contact-lead' | 'special-offer' | 'feedback' | 'referral';
 export type N8nLeadSource = 'google_ads' | 'seo';
-export const CONTACT_LEAD_NOT_PROVIDED = 'Not provided';
+export const CONTACT_LEAD_NOT_PROVIDED = NOT_PROVIDED;
 export const CONTACT_LEAD_NOT_PROVIDED_EMAIL = 'notprovided@example.com';
 
 export type N8nLeadPayloadV2 = {
@@ -192,7 +193,6 @@ type BuildContactLeadForwardPayloadInput = {
   smsConsent: SmsConsentDraft;
   details?: Record<string, unknown>;
   antiSpam: BuildN8nLeadPayloadInput['antiSpam'];
-  intent?: string;
   placeholder?: string;
   formVariant?: ContactLeadFormVariant;
 };
@@ -204,7 +204,6 @@ type BuildContactLeadSuccessPayloadInput = {
 };
 
 export type ContactLeadRoutingPlaceholderOptions = {
-  intent: string;
   placeholder?: string;
 };
 
@@ -212,10 +211,8 @@ export type ContactLeadRoutingPlaceholders = {
   contact: {
     email: string;
   };
-  address: Required<Omit<NonNullable<BuildN8nLeadPayloadInput['address']>, 'address2'>> &
-    Pick<NonNullable<BuildN8nLeadPayloadInput['address']>, 'address2'>;
+  address: Required<NonNullable<BuildN8nLeadPayloadInput['address']>>;
   details: {
-    intent: string;
     projectType: string;
     notes: string;
   };
@@ -232,12 +229,12 @@ export function buildContactLeadRoutingPlaceholders(
     },
     address: {
       address1: placeholder,
+      address2: placeholder,
       city: placeholder,
       state: placeholder,
       zip: placeholder,
     },
     details: {
-      intent: options.intent,
       projectType: placeholder,
       notes: placeholder,
     },
@@ -322,7 +319,7 @@ export function buildN8nLeadPayload(input: BuildN8nLeadPayloadInput): N8nLeadPay
       marketingSms: normalizeSmsConsent(input.smsConsent.smsMarketingConsent),
       disclosureVersion: 'sms-consent-v1',
     },
-    details: compactRecord(input.details || {}),
+    details: compactRecord(normalizeLeadDetails(input.formType, input.details)),
     antiSpam: compactRecord({
       cfToken: input.antiSpam.cfToken,
       hp_field: input.antiSpam.hp_field,
@@ -331,7 +328,7 @@ export function buildN8nLeadPayload(input: BuildN8nLeadPayloadInput): N8nLeadPay
 
   const address = compactRecord({
     address1: input.address?.address1,
-    address2: input.address?.address2,
+    address2: input.formType === 'contact-lead' ? textOrNotProvided(input.address?.address2) : input.address?.address2,
     city: input.address?.city,
     state: input.address?.state,
     zip: input.address?.zip,
@@ -345,7 +342,6 @@ export function buildN8nLeadPayload(input: BuildN8nLeadPayloadInput): N8nLeadPay
 
 export function buildContactLeadForwardPayload(input: BuildContactLeadForwardPayloadInput): N8nLeadPayloadV2 {
   const routingPlaceholders = buildContactLeadRoutingPlaceholders({
-    intent: input.intent || 'free-estimate',
     placeholder: input.placeholder,
   });
   const details = compactRecord(input.details || {});

@@ -40,6 +40,7 @@ type Props = {
   className?: string;
   classNames?: Partial<SmsConsentFieldsClassNames>;
   companyName?: string;
+  projectConsentLabel?: string;
   sectionEyebrow?: string;
   sectionTitle?: string;
   sectionIntro?: string;
@@ -177,7 +178,7 @@ type SmsConsentFooterProps = {
   className?: string;
   classNames?: Partial<SmsConsentFieldsClassNames>;
   companyName?: string;
-  subject?: 'project' | 'feedback';
+  subject?: 'project' | 'feedback' | 'referral';
   includeSmsTerms?: boolean;
 };
 
@@ -248,6 +249,7 @@ export default function SmsConsentFields({
   className,
   classNames,
   companyName = 'SonShine Roofing',
+  projectConsentLabel = "I'd like to receive SMS messages about my project.*",
   sectionEyebrow,
   sectionTitle,
   sectionIntro,
@@ -275,7 +277,7 @@ export default function SmsConsentFields({
       <div className={cn(DEFAULT_CLASS_NAMES.cards, classNames?.cards)}>
         <ConsentCard
           name="smsProjectConsent"
-          label="I'd like to receive SMS messages about my project.*"
+          label={projectConsentLabel}
           value={smsProjectConsent}
           onChange={onChange}
           error={errors?.smsProjectConsent}

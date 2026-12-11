@@ -1,213 +1,156 @@
 # GTM dataLayer reference
 
-The website emits `ads_lead_submit` through two paths. Contact and replacement
-referral forms and special-offer coupon forms emit it from `/thank-you` after
-`/api/lead` accepts an eligible request. QuickQuote emits it directly when its vendor reports success. Webhook
-acceptance is not independent confirmation of CRM creation, email delivery or
-Google Ads processing.
+Native HTTP requests use `details.projectType`. All site-owned analytics category
+fields use `project_type`. Do not use the HTTP property path as a GTM variable.
+The four supported values are `repair`, `retail`, `inspection`, and `something-else`.
 
-## Editable base values
+## Conversion values and events
 
-Edit **`lib/lead-capture/conversion-values.ts`** to change the four USD amounts,
-then run `npm run verify:landing-conversions` and the relevant checks before
-building and deploying the site. This is the sole numeric value configuration
-for ordinary forms, replacement referrals, special offers and QuickQuote. Values must be finite,
-nonnegative numbers with at most two decimal places; zero is valid.
+`lib/lead-capture/conversion-values.ts` is the sole numeric USD value configuration.
+Values must be finite, nonnegative numbers with at most two decimal places; zero
+is valid. Category determines value. Roof age, material, attribution, page and
+form variant do not change it.
 
-`projectType` is the only valuation input for every eligible form.
-Special offers capture their type from Directus as described below. Roof age, roof material, page,
-form variant, attribution and financing amount do not change it. The API and
-owned browser forms use these exact values:
+| Category | Form choice |
+| --- | --- |
+| `repair` | Roof Repair |
+| `retail` | Roof Replacement |
+| `inspection` | Roof Inspection |
+| `something-else` | Something Else |
 
-| `projectType` | Form choice | Temporary `lead_type` |
-| --- | --- | --- |
-| `repair` | Roof Repair | `roof_repair` |
-| `retail` | Roof Replacement | `roof_replacement` |
-| `inspection` | Roof Inspection | `roof_repair` |
-| `something-else` | Something Else | `other` |
+Contact and hero forms require a choice. Service-specific forms supply a fixed
+category. Replacement and financing pages use `retail`; repair and inspection
+pages use their corresponding categories. Referrals always use `retail`.
 
-The contact and hero forms require an explicit choice. Service-specific forms
-supply a fixed type: replacement and financing landing pages use `retail`,
-repair pages use `repair`, and the inspection page uses `inspection`. The hero
-uses text-only choices and keeps its existing missing-address envelope for the
-current n8n receiver. Referral supplies `retail`; QuickQuote emits `retail`.
-The organic `/financing` page has no form; its lender content and payment
-examples remain. The removed calculator's form type is no longer accepted.
-
-Google Ads tags read the emitted value dynamically. A deployed config edit does
-not update Google Ads fallback values or audience rules. The December 10, 2026
-read-only account audit found audience rules adding $200 or $300 to matching
-conversions. The owner retained them, so the website config supplies **base**
-values, including the zero base value for Something Else.
-
-## Event contract
+After `/api/lead` accepts contact, referral, or special-offer submissions, the
+thank-you page emits the conversion event from the stored submission context:
 
 ```ts
 {
   event: 'ads_lead_submit',
-  projectType: 'retail',
+  project_type: 'retail',
   conversion_value: LEAD_CONVERSION_VALUES.retail,
   currency: 'USD',
   lead_id: 'sri_...',
-  lead_type: 'roof_replacement',
   form_location: '/roof-replacement-sarasota-fl',
   city: 'Sarasota',
   zip: '34240'
 }
 ```
 
-`lead_id` remains the transaction/order ID. `city` and `zip` are null when absent
-or placeholders. `form_location` identifies the source page but does not affect
-value. `current_roof_type` and `roof_age_bucket` have been removed. New stored
-thank-you context contains project type rather than roof qualification fields.
+Missing city and ZIP are null. Feedback does not produce this event. The earlier
+submission events are separate:
 
-The shared event still requires an eligible successful submission. Its ordinary
-form types are `contact-lead` and `referral`; special offers are eligible with
-their captured offer project type. `feedback` and the retired `financing-calculator`
-are excluded. Missing/unsupported project types do not produce an ordinary Ads
-event. API failures produce no success event or redirect.
-The existing honeypot behavior is unchanged.
+| Form | Event | Category field |
+| --- | --- | --- |
+| Contact / embedded estimate | `lead_form_submitted` | `project_type` from the form choice |
+| Referral | `referral_submitted` | `project_type: 'retail'` |
+| Special offer | `special_offer_claimed` | `project_type` from the captured offer |
+| QuickQuote | `lead_form_submitted` | `project_type: 'retail'` |
+| Feedback | `feedback_submitted` | No project category |
 
-## First-pass compatibility and deferred account work
+Referral success retains `page: '/homeowner-referral-program'`. Special-offer
+success retains `offer_slug` and `offer_code`.
 
-The website routing remains compatible with the last observed published GTM
-container (version 38, rechecked December 10, 2026). It has repair and replacement form tags on
-`ads_lead_submit`, filtered by `lead_type`. Both read `conversion_value` and
-`lead_id`; repair reads `currency`, while replacement uses literal USD.
+## Native HTTP contract
 
-Until the separately authorized GTM/Ads pass is published, inspection uses
-`lead_type=roof_repair`. This now applies to inspections selected on contact and
-hero forms too; these generic inspection choices previously matched neither
-form tag. Something Else emits its configured zero base value with `other`, but
-has no matching existing Ads tag.
+The v2 request retains `formType`, `contact`, `source`, `smsConsent`, `antiSpam`,
+submission timestamp and lead ID. The shared builder and API select only the
+current details for each form:
 
-The second pass is planned to add dedicated **Primary** inspection and Something
-Else actions and publish four mutually exclusive GTM triggers using canonical
-`projectType`. Existing repair/replacement actions remain. GTM/Ads changes remain
-a separate pass. The owner manages n8n and its Resend email bodies separately.
+| formType | details fields |
+| --- | --- |
+| `contact-lead` | `projectType`, `notes`, optional `formVariant` |
+| `referral` | `projectType`, `referredHomeowner`, `notes` |
+| `special-offer` | `projectType`, `offerSlug`, `offerCode`, optional `offerTitle` and `discount` |
+| `feedback` | `rating`, `message` |
 
-The n8n route accepts the new contact details and routes on `formType`. Its
-SonShine email HTML is stored in n8n's Resend nodes. The owner manages that
-workflow and its email bodies separately; these source changes do not update
-either. n8n does not calculate or upload this browser conversion value.
+For contact and embedded-estimate requests, blank or missing notes and address2
+become `"Not provided"`. Embedded estimates retain their other address
+placeholders. Referral notes remain directly under details; the homeowner's
+address2 is under `details.referredHomeowner`. Both receive the same blank-value
+default. Entered text is trimmed and preserved. Special offers and feedback do
+not acquire notes or address objects.
 
-## Legacy context and duplicate handling
+A referral's submitter identity lives in `contact`. The referred homeowner lives
+in `details.referredHomeowner`, with their name, phone and address. The submitter
+makes explicit project and marketing SMS choices for their own phone; both start
+unselected. The shared disclosure version remains `sms-consent-v1`. Feedback
+continues to send no/no because it does not collect SMS permission.
 
-Old `maintenance` input normalizes to `inspection` at the API and browser-context
-boundaries; no new producer emits `maintenance`. The API drops retired roof and
-calculator detail keys, plus help topics, preferred contact and best-time
-fields. Contact/hero producers, events and success cookies no longer manufacture
-those uncollected parameters; notes, address, attribution and SMS consent remain.
-Old replacement referrals missing project type are normalized to `retail`.
-Unrecognized stored project values fail closed, and
-retired calculator submissions/contexts are rejected/excluded rather than
-reclassified.
+The API accepts canonical referral category `retail` directly. Unknown or missing
+categories fail validation. Contact categories still normalize the separately
+supported `maintenance` alias to `inspection`. The existing origin, bounded-body,
+honeypot, Turnstile, phone and webhook authentication checks remain in place.
 
-The existing converted-ID store is preserved, so changing the value config does
-not replay converted leads. Ordinary dedupe retains the latest 100 IDs; its
-cookie duration is 90 days. LocalStorage context has no time-based expiry, so do
-not treat the cookie duration as a localStorage migration timer. Direct thank-you
-visits without stored context emit nothing. Queued events flush after GTM loads,
-subject to the existing analytics loader gates. SMS permission is not an
-analytics consent gate.
+## Special-offer snapshot contract
 
-Click IDs (`gclid`, `gbraid`, `wbraid`) and UTM values retain their 90-day attribution
-contract and are forwarded when present. They do not determine conversion
-eligibility. Do not count CTA/phone-link clicks, validation failures or lender
-button clicks as successful form submissions.
+Directus `special_offers.project_type` owns each offer's category. Exactly
+`retail`, `repair`, and `inspection` are supported. Every published client offer
+in the build requires a valid category, including expired, non-featured and
+noindex records. Both CMS capture and sealed-snapshot validation enforce it.
+CMS edits take effect through a new build and deployment.
+
+The offer page passes the captured category to the form. The browser sends it
+as `details.projectType`. The API resolves `details.offerSlug` against the same
+deployed snapshot and rejects unknown slugs or mismatched categories before
+verification or delivery. It forwards the snapshot category to n8n without a
+runtime Directus request. Thank-you context uses that same request category.
+
+Special-offer conversions include `offer_slug` and `offer_code` as well as the
+standard fields. Their numeric value uses the shared category configuration.
+No per-offer amount or additional Ads classification is needed.
+
+| Additional event | When | Parameters |
+| --- | --- | --- |
+| `special_offer_form_view` | Once at 10% viewport visibility | `offer_slug` |
+| `special_offer_form_start` | First input change or submit attempt | `offer_slug` |
+| `special_offer_form_error` | Validation, verification, transport or expiration failure | `offer_slug`, `error_type`, `error_fields` |
+
+Error fields are allowlisted names, never entered values or error messages.
+Views/starts reset when a different form mounts. Failed requests do not produce
+a claimed event. Existing Meta events and analytics enablement gates remain.
 
 ## QuickQuote
 
-The owned wrapper translates vendor `qq_form_submit_success` into
-`lead_form_submitted` and one `ads_lead_submit`, both with `projectType=retail`.
-The Ads event uses the shared config and `/instant-quote` location. Its existing
-sessionStorage/memory lead-ID guards and attribution hydration remain. The
-wrapper does not pass through `/api/lead` or `/thank-you`; the vendor's own
-submission and delivery contracts are outside this website change. The
-QuickQuote widget is disabled in isolated previews to avoid live submissions.
+The site-owned bridge translates vendor `qq_form_submit_success` into
+`lead_form_submitted` and `ads_lead_submit`, both with `project_type: 'retail'`.
+It uses the shared numeric value, `/instant-quote` location and null city/ZIP.
+Its sessionStorage/memory lead-ID guards and attribution hydration remain.
+QuickQuote uses its own provider request schema, not `/api/lead` or `/thank-you`.
+The vendor-owned submission body is unchanged. Isolated previews disable it to
+avoid live submissions.
 
-## Special-offer coupon funnel
+## Attribution, duplicate handling and delivery boundaries
 
-Offer forms emit the following custom events through the existing GTM queue:
+The thank-you context and converted-ID storage are retained. Cookies last 90
+days; localStorage context has no time-based expiry. Direct thank-you visits
+without valid context emit nothing. Refreshes and category/value changes do not
+replay converted IDs. Queued events flush when GTM loads under existing gates.
+SMS permission is separate from analytics enablement.
 
-| Event | When | Parameters |
-| --- | --- | --- |
-| `special_offer_form_view` | Once when at least 10% of the form enters the viewport | `offer_slug` |
-| `special_offer_form_start` | Once on the first input change or submission attempt | `offer_slug` |
-| `special_offer_form_error` | A submission fails validation, verification, transport, or the expiration check | `offer_slug`, `error_type`, `error_fields` |
-| `special_offer_claimed` | The lead API accepts a request | Existing `offer_slug`, `offer_code` |
+Click IDs and UTMs retain their 90-day attribution contract and are forwarded
+when present. They do not gate conversion emission. CTA clicks, phone-link
+clicks, validation failures and lender links are not successful submissions.
 
-`error_type` is `validation`, `verification`, `submission`, or `expired`.
-`error_fields` contains only allowlisted field names, never values or error
-messages. Views/starts reset when a different offer form mounts. A failed
-request does not emit `special_offer_claimed`; an accepted request is not proof
-of email delivery. The existing Meta `Lead` event remains.
-
-Directus `special_offers.project_type` owns each offer's classification. Its
-single-choice dropdown permits exactly `retail`, `repair` and `inspection`,
-with a CMS default of `repair`. Every published client offer included in the
-build must have a valid type, including expired, non-featured and `noindex`
-records. Fresh CMS capture and sealed/cached snapshot reads reject missing or
-invalid types. The shared website value config supplies the amount; Directus
-has no per-offer conversion-value field. CMS type changes require a new site
-build/deployment; value-config changes use the same deployment boundary.
-
-After API acceptance, the form stores the captured type with its offer slug and
-code in browser-only thank-you context. The API/n8n offer payload remains
-unchanged. `/thank-you` emits the same project classification and value as an
-ordinary lead, through the existing lead-ID dedupe and GTM queue:
-
-```ts
-{
-  event: 'ads_lead_submit',
-  lead_type: 'roof_repair',
-  projectType: 'repair',
-  conversion_value: LEAD_CONVERSION_VALUES.repair,
-  currency: 'USD',
-  lead_id: 'sri_...',
-  form_location: '/special-offers/example-offer',
-  offer_slug: 'example-offer',
-  offer_code: 'EXAMPLE',
-  city: null,
-  zip: null
-}
-```
-
-Repair and retail offers match the existing repair and replacement tags.
-Inspection offers temporarily use the repair tag, exactly like ordinary
-inspection leads; the later canonical `projectType` trigger separates them.
-There is no separate `special_offer` Ads classification or offer-only action.
-The `offer_slug` and `offer_code` fields remain useful business context.
-No contact PII is added. Click IDs do not gate emission. Invalid stored context
-without a supported offer project type emits nothing; no type or amount is
-invented. Changing a type or the shared value config does not replay a converted
-lead ID.
-
-Use accepted requests divided by form views for completion rate, and accepted
-requests divided by starts for form completion. Segment by `offer_slug` and the
-analytics platform's device/acquisition dimensions. GTM/GA4 event forwarding and
-report configuration belong to the external analytics control plane; dataLayer
-emission alone does not configure a GA4 report. Respect the existing analytics
-enablement gates.
+GTM must read `project_type`, `conversion_value`, `currency` and `lead_id` and use
+the appropriate category triggers. Current external GTM/Ads configuration has
+not been verified by this source change. Website event emission is not proof
+of Ads matching or receipt. n8n routes native requests by `formType` and receives
+camelCase `details.projectType`; it does not calculate this browser conversion
+value. Webhook acceptance does not independently prove CRM creation or email
+delivery. External configuration changes require their own authorization.
 
 ## Verification
 
-Use the repository's pinned Node/npm versions. Local checks include:
+Use the repository's pinned Node/npm versions. Relevant checks are
+`verify:landing-conversions`, `verify:project-choices`, `verify:referral-feedback`,
+`verify:special-offer-flow`, `verify:verification-provider`,
+`verify:form-verification` and `verify:request-body-limits`. The provider checks
+mock deployed offer lookup, verification and delivery; they cover valid offer
+categories, unknown slugs, mismatches and optional-value normalization.
 
-- `npm run verify:landing-conversions`: all four config-driven values across page
-  contexts, legacy normalization, missing/unsupported/excluded contexts, delayed
-  GTM, storage fallback, and no duplicate/replayed leads.
-- `npm run verify:special-offer-flow`: required CMS and re-sealed snapshot project types,
-  route-to-form propagation, browser-only metadata, shared config values including
-  zero, normal tag routing, no click-ID requirement, no PII and duplicate suppression.
-- `npm run verify:project-choices`: rendered contact/hero choices, required
-  selection, payloads, validation focus, retries, and the direct QuickQuote bridge.
-- `npm run verify:verification-provider`: actual API normalization, field errors,
-  retired inputs, unaffected offer/feedback validation and provider failure guards.
-- `npm run verify:form-verification`, `npm run verify:referral-feedback`, and
-  `npm run verify:lead-runtime`: retain affected verification and delivery checks.
-
-These checks use synthetic data and mocked or isolated local delivery. They do
-not establish live CRM/email delivery or Google Ads receipt. Repository baseline
-and applicable production-runtime checks still apply before release. Deployment
-and all external-system changes require their own authorization.
+`verify:lead-runtime` requires a freshly built compatible standalone artifact;
+an older artifact does not validate current source. Tests use synthetic data and
+mocked or isolated delivery. Baseline lint, type and applicable runtime checks
+remain required before release. None of these checks establish live delivery.

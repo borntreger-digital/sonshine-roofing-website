@@ -219,7 +219,7 @@ export default function ContactLeadForm({
     const result = await submitLead(payload, {
       gtmEvent: {
         event: 'lead_form_submitted',
-        projectType: form.projectType,
+        project_type: form.projectType,
       },
       metaPixelEvents: ['Lead', 'Contact'],
     });

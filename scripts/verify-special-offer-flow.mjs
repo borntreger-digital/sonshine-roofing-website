@@ -266,7 +266,7 @@ const events = [];
 const requests = [];
 let response = { ok: false, status: 503, body: { ok: false, error: 'Synthetic failure' } };
 let redirected = null;
-let redirectedProjectType;
+
 let token = 'synthetic-token';
 const query = new URLSearchParams('utm_source=fixture');
 const overrides = {
@@ -289,10 +289,7 @@ const thankYou = load('lib/lead-capture/thank-you.ts');
 const { LEAD_CONVERSION_VALUES: values } = load('lib/lead-capture/conversion-values.ts');
 overrides['@/lib/lead-capture/thank-you'] = {
   ...thankYou,
-  redirectToThankYou: (payload, value) => {
-    redirected = payload;
-    redirectedProjectType = value;
-  },
+  redirectToThankYou: (payload) => { redirected = payload; },
 };
 const Form = load('components/lead-capture/special-offer/SpecialOfferForm.tsx').default;
 globalThis.fetch = async (url, options) => {
@@ -379,16 +376,16 @@ assert.equal(events.filter((event) => event.event === 'special_offer_claimed').l
 response = { ok: true, status: 200, body: { ok: true } };
 await submit();
 assert.equal(redirected.formType, 'special-offer');
-assert.equal(redirectedProjectType, normalized.projectType);
-assert.deepEqual(Object.keys(redirected.details).sort(), ['discount', 'offerCode', 'offerSlug', 'offerTitle']);
+assert.equal(redirected.details.projectType, normalized.projectType);
+assert.deepEqual(Object.keys(redirected.details).sort(), ['discount', 'offerCode', 'offerSlug', 'offerTitle', 'projectType']);
 assert.equal(events.filter((event) => event.event === 'special_offer_form_start').length, 1);
 assert.equal(events.filter((event) => event.event === 'special_offer_claimed').length, 1);
-thankYou.persistThankYouContext(redirected, redirectedProjectType);
+assert.equal(events.find((event) => event.event === 'special_offer_claimed').project_type, normalized.projectType);
+thankYou.persistThankYouContext(redirected);
 const context = thankYou.readThankYouContext(redirected.sri_lead_id);
 const conversion = thankYou.fireAdsLeadSubmitOnce(context);
 assert.equal(conversion.conversion_value, values[normalized.projectType]);
-assert.equal(conversion.lead_type, 'roof_repair');
-assert.equal(conversion.projectType, normalized.projectType);
+assert.equal(conversion.project_type, normalized.projectType);
 assert.equal(conversion.offer_slug, 'fixture');
 assert.equal(conversion.offer_code, 'SYNTHETIC');
 assert.equal(conversion.currency, 'USD');
@@ -396,16 +393,13 @@ assert.equal(conversion.lead_id, redirected.sri_lead_id);
 assert.equal(context.source.gclid, undefined, 'No click ID is needed for offer conversions');
 assert.equal(thankYou.fireAdsLeadSubmitOnce(context), null, 'Refresh must not duplicate an offer conversion');
 assert.equal(thankYou.fireAdsLeadSubmitOnce({ ...context, offer: { ...context.offer, projectType: 'retail' } }), null, 'Changed project types must not replay converted IDs');
-const gtmModel = { projectType: 'retail', lead_type: 'roof_replacement', ...conversion };
-assert.equal(gtmModel.projectType, 'repair', 'An offer must replace earlier canonical project classification');
-assert.equal(gtmModel.lead_type, 'roof_repair', 'Repair offers must match the existing repair tag');
-const expectedLeadTypes = { retail: 'roof_replacement', repair: 'roof_repair', inspection: 'roof_repair' };
+const gtmModel = { project_type: 'retail', ...conversion };
+assert.equal(gtmModel.project_type, 'repair', 'An offer must replace earlier canonical project classification');
 for (const source of [{ page: '/special-offers/fixture' }, { page: '/special-offers/fixture', gclid: 'synthetic-click' }]) {
   for (const projectType of ['retail', 'repair', 'inspection']) {
-    const offerEvent = thankYou.buildAdsLeadDataLayerEvent(thankYou.buildThankYouContext({ ...redirected, source }, projectType));
-    assert.equal(offerEvent.projectType, projectType);
+    const offerEvent = thankYou.buildAdsLeadDataLayerEvent(thankYou.buildThankYouContext({ ...redirected, source, details: { ...redirected.details, projectType } }));
+    assert.equal(offerEvent.project_type, projectType);
     assert.equal(offerEvent.conversion_value, values[projectType]);
-    assert.equal(offerEvent.lead_type, expectedLeadTypes[projectType]);
   }
 }
 // A future config edit to zero must remain zero; CMS no longer owns any amount.
@@ -417,7 +411,7 @@ try {
   values.repair = originalRepairValue;
 }
 for (const projectType of invalidProjectTypes) {
-  assert.equal(thankYou.buildAdsLeadDataLayerEvent(thankYou.buildThankYouContext(redirected, projectType)), null, 'Malformed browser context must not invent a project type');
+  assert.equal(thankYou.buildAdsLeadDataLayerEvent(thankYou.buildThankYouContext({ ...redirected, details: { ...redirected.details, projectType } })), null, 'Malformed browser context must not invent a project type');
 }
 assert.equal(thankYou.buildAdsLeadDataLayerEvent({ ...context, offer: { slug: 'fixture', conversionValue: 123 } }), null, 'The removed numeric offer contract is not accepted');
 assert.equal(thankYou.buildAdsLeadDataLayerEvent({ ...context, offer: undefined }), null);

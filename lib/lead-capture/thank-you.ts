@@ -3,7 +3,7 @@ import { readCookie, writeCookie } from '@/lib/telemetry/client-cookies';
 import { pushToDataLayer } from '@/lib/telemetry/gtm';
 import { CLICK_ID_FIELDS } from '@/lib/lead-capture/attribution';
 import { LEAD_CONVERSION_VALUES } from './conversion-values';
-import { getLegacyLeadType, isSpecialOfferProjectType, normalizeProjectType, type ProjectType, type SpecialOfferProjectType } from './project-type';
+import { isSpecialOfferProjectType, normalizeProjectType, type ProjectType, type SpecialOfferProjectType } from './project-type';
 
 export const THANK_YOU_CONTEXT_KEY = 'ss_lead_thank_you_context_v1';
 export const THANK_YOU_CONVERTED_KEY = 'ss_lead_converted_ids_v1';
@@ -15,8 +15,6 @@ const ADS_LEAD_ELIGIBLE_FORM_TYPES = new Set<N8nLeadFormType>([
   'referral',
   'special-offer',
 ]);
-
-export type LeadType = 'roof_replacement' | 'roof_repair' | 'other';
 
 export type ThankYouSource = {
   page: string;
@@ -59,8 +57,7 @@ export type AdsLeadDataLayerEvent = {
   conversion_value: number;
   currency: 'USD';
   lead_id: string;
-  lead_type: LeadType;
-  projectType: ProjectType;
+  project_type: ProjectType;
   offer_slug?: string;
   offer_code?: string | null;
 };
@@ -129,7 +126,6 @@ function extractOffer(value: unknown): ThankYouLeadContext['offer'] {
 
 export function buildThankYouContext(
   payload: N8nLeadPayloadV2,
-  specialOfferProjectType?: SpecialOfferProjectType,
 ): ThankYouLeadContext {
   const source: ThankYouSource = {
     page: cleanValue(payload.source.page) || '/',
@@ -151,7 +147,7 @@ export function buildThankYouContext(
     ? extractOffer({
         slug: payload.details?.offerSlug,
         code: payload.details?.offerCode,
-        projectType: specialOfferProjectType,
+        projectType: payload.details.projectType,
       })
     : undefined;
 
@@ -166,8 +162,8 @@ export function buildThankYouContext(
   };
 }
 
-export function persistThankYouContext(payload: N8nLeadPayloadV2, specialOfferProjectType?: SpecialOfferProjectType) {
-  const context = buildThankYouContext(payload, specialOfferProjectType);
+export function persistThankYouContext(payload: N8nLeadPayloadV2) {
+  const context = buildThankYouContext(payload);
   const record = readJsonRecord(THANK_YOU_CONTEXT_KEY) ?? {};
   record[context.sri_lead_id] = context;
   writeJson(THANK_YOU_CONTEXT_KEY, record);
@@ -248,8 +244,8 @@ export function buildThankYouUrl(payload: N8nLeadPayloadV2): string {
   return `/thank-you?${params.toString()}`;
 }
 
-export function redirectToThankYou(payload: N8nLeadPayloadV2, specialOfferProjectType?: SpecialOfferProjectType): void {
-  persistThankYouContext(payload, specialOfferProjectType);
+export function redirectToThankYou(payload: N8nLeadPayloadV2): void {
+  persistThankYouContext(payload);
   if (typeof window !== 'undefined') {
     window.location.assign(buildThankYouUrl(payload));
   }
@@ -273,23 +269,19 @@ export function buildAdsLeadDataLayerEvent(context: ThankYouLeadContext): AdsLea
     return {
       ...base,
       conversion_value: LEAD_CONVERSION_VALUES[offer.projectType],
-      lead_type: getLegacyLeadType(offer.projectType),
-      projectType: offer.projectType,
+      project_type: offer.projectType,
       offer_slug: offer.slug,
       offer_code: offer.code ?? null,
     };
   }
 
-  // Older referral contexts did not store their fixed replacement project type.
-  const projectType = normalizeProjectType(context.details?.projectType) ??
-    (context.formType === 'referral' && !context.details?.projectType ? 'retail' : undefined);
-  if (!projectType) return null;
+  const projectType = normalizeProjectType(context.details?.projectType);
+  if (!projectType || (context.formType === 'referral' && projectType !== 'retail')) return null;
 
   return {
     ...base,
     conversion_value: LEAD_CONVERSION_VALUES[projectType],
-    lead_type: getLegacyLeadType(projectType),
-    projectType,
+    project_type: projectType,
   };
 }
 

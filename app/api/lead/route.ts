@@ -4,7 +4,9 @@ import { readBoundedJsonBody } from '@/lib/http/read-json-body';
 import { isEmailComplete } from '@/lib/lead-capture/email';
 import { isUsPhoneComplete, normalizePhoneForSubmit } from '@/lib/lead-capture/phone';
 import { isProdEnv, requireEnv, SITE_ORIGIN } from '@/lib/seo/site';
-import { normalizeProjectType } from '@/lib/lead-capture/project-type';
+import { isSpecialOfferProjectType, normalizeProjectType } from '@/lib/lead-capture/project-type';
+import { normalizeLeadDetails, textOrNotProvided } from '@/lib/lead-capture/payload-fields';
+import { getSpecialOfferBySlug } from '@/lib/content/directus-special-offers';
 import { VERIFICATION_FAILURE_MESSAGE } from '@/lib/lead-capture/verification';
 
 type UnknownRecord = Record<string, unknown>;
@@ -97,10 +99,6 @@ function isHoneypotTrippedV2(raw: UnknownRecord): boolean {
   return trimString(raw.antiSpam.hp_field).length > 0;
 }
 
-function normalizeDetails(raw: unknown): Record<string, unknown> {
-  return isRecord(raw) ? raw : {};
-}
-
 function validateLeadForwardPayload(input: unknown):
   | { ok: true; data: LeadForwardPayloadV2 }
   | { ok: false; message: string; fieldErrors: FieldErrors } {
@@ -139,24 +137,22 @@ function validateLeadForwardPayload(input: unknown):
   const referrer = getOptionalTrimmed(sourceRaw, 'referrer');
   const ua = getOptionalTrimmed(sourceRaw, 'ua');
   const tz = getOptionalTrimmed(sourceRaw, 'tz');
-  let details = normalizeDetails(input.details);
+  let details = normalizeLeadDetails(formTypeRaw, input.details);
   if (formTypeRaw === 'contact-lead' || formTypeRaw === 'referral') {
-    const legacyReferral = formTypeRaw === 'referral' && !details.projectType &&
-      isRecord(details.project) && details.project.type === 'full-roof-replacement';
-    const projectType = normalizeProjectType(details.projectType) ?? (legacyReferral ? 'retail' : undefined);
+    const projectType = normalizeProjectType(details.projectType);
     if (!projectType || (formTypeRaw === 'referral' && projectType !== 'retail')) {
       addFieldError(errors, 'details.projectType', 'Choose how we can help.');
     } else {
       details = { ...details, projectType };
     }
-    // Ignore retired fields from an older open form; never forward them again.
-    details = { ...details };
-    for (const key of [
-      'roofAge', 'roofAgeLabel', 'roofType', 'roofTypeLabel', 'amount', 'quizSummary', 'scores',
-      'helpTopics', 'helpTopicLabels', 'helpSummary', 'preferredContact', 'bestTime', 'bestTimeLabel',
-    ]) {
-      delete details[key];
+  }
+  if (formTypeRaw === 'special-offer') {
+    if (!isSpecialOfferProjectType(details.projectType)) {
+      addFieldError(errors, 'details.projectType', 'Choose a valid offer project type.');
     }
+    const offerSlug = trimString(details.offerSlug);
+    if (!offerSlug) addFieldError(errors, 'details.offerSlug', 'Offer is required.');
+    details = { ...details, offerSlug };
   }
   const feedbackMessage = trimString(details.message);
   if (formTypeRaw === 'feedback') {
@@ -216,7 +212,9 @@ function validateLeadForwardPayload(input: unknown):
 
   const addressRaw = isRecord(input.address) ? input.address : null;
   const address1 = addressRaw ? getOptionalTrimmed(addressRaw, 'address1') : undefined;
-  const address2 = addressRaw ? getOptionalTrimmed(addressRaw, 'address2') : undefined;
+  const address2 = formTypeRaw === 'contact-lead'
+    ? textOrNotProvided(addressRaw?.address2)
+    : addressRaw ? getOptionalTrimmed(addressRaw, 'address2') : undefined;
   const city = addressRaw ? getOptionalTrimmed(addressRaw, 'city') : undefined;
   const state = addressRaw ? getOptionalTrimmed(addressRaw, 'state') : undefined;
   const zip = addressRaw ? getOptionalTrimmed(addressRaw, 'zip') : undefined;
@@ -432,6 +430,19 @@ export async function POST(req: NextRequest) {
   const parsed = validateLeadForwardPayload(raw);
   if (!parsed.ok) {
     return json(400, { ok: false, error: parsed.message, fieldErrors: parsed.fieldErrors });
+  }
+
+  if (parsed.data.formType === 'special-offer') {
+    // Resolve only the sealed deployment snapshot, never the live CMS.
+    const offer = await getSpecialOfferBySlug(String(parsed.data.details.offerSlug));
+    if (!offer || offer.projectType !== parsed.data.details.projectType) {
+      return json(400, {
+        ok: false,
+        error: 'Offer does not match the current website. Reload the page and try again.',
+        fieldErrors: { 'details.projectType': ['Offer category does not match the deployed offer.'] },
+      });
+    }
+    parsed.data.details.projectType = offer.projectType;
   }
 
   const verify = await verifyTurnstile(parsed.data.antiSpam.cfToken, getClientIp(req));

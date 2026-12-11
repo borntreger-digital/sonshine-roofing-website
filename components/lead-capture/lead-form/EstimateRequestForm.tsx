@@ -293,8 +293,7 @@ export default function EstimateRequestForm() {
     const result = await submitLead(payload, {
       gtmEvent: {
         event: 'lead_form_submitted',
-        projectType: draft.projectType,
-        intent: 'free-estimate',
+        project_type: draft.projectType,
       },
       metaPixelEvents: ['Lead', 'Contact'],
     });

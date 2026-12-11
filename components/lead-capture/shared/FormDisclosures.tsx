@@ -11,7 +11,7 @@ type Props = {
   className?: string;
   classNames?: Partial<SmsConsentFieldsClassNames>;
   includeSms?: boolean;
-  subject?: 'project' | 'feedback';
+  subject?: 'project' | 'feedback' | 'referral';
 };
 
 /** Informational copy sits below the card; interactive consent stays with its fields. */
