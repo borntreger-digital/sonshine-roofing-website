@@ -148,7 +148,7 @@ function DesktopMenu({
                 {/* ANIM: Panel fade+lift speed — edit PANEL_DURATION_MS (and/or Tailwind 'duration-150') */}
                 <div
                   className={cn(
-                    "absolute left-0 top-full mt-2 min-w-75 rounded-xl border bg-white border-blue-200 shadow-lg origin-top",
+                    "absolute left-0 top-full mt-2 min-w-50 rounded-xl border bg-white border-blue-200 shadow-lg origin-top",
                     ENTRY_MOTION_CLASS,
                     enteredPanel ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-1 scale-[0.98]"
                   )}

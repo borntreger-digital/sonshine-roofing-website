@@ -168,7 +168,7 @@ export default async function WhyHomeownersChooseUs({
           </span>
           <span className={FEATURE_PILL_CLASS}>
             <Star className={FEATURE_PILL_ICON_CLASS_ORANGE} aria-hidden="true" />
-            4.8 on Google
+            4.9 on Google
           </span>
           <span className={FEATURE_PILL_CLASS}>
             <ShieldCheck className={FEATURE_PILL_ICON_CLASS_BLUE} aria-hidden="true" />
