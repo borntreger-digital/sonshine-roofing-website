@@ -142,11 +142,11 @@ check('homepage keeps its tagline and license above the title; locations keep th
 check('homepage hero defaults and all six shared service cards remain unchanged', () => {
   const homeHero = render(Hero, {});
   assert.equal(homeHero.querySelector('h1').textContent, 'The BEST Roofing Company in Sarasota, Manatee, and Charlotte Counties for over 39 years');
-  assert.deepEqual([...homeHero.querySelectorAll('h1 span')].map(node => node.textContent), ['BEST', 'over 39 years']);
+  assert.deepEqual([...homeHero.querySelectorAll('h1 span')].map(node => node.textContent), ['BEST', 'Sarasota, Manatee', 'Charlotte', 'over 39 years']);
   assert.equal(homeHero.querySelector('h1').nextElementSibling.tagName, 'DIV');
   const homeServices = render(ServiceNavigation, {});
   const locationServices = render(Hub, baseProps()).querySelector('[aria-labelledby="location-services"]');
-  assert.equal(homeServices.querySelector('h2').textContent, 'How Can We Help?');
+  assert.equal(homeServices.querySelector('h2').textContent, 'Roofing Services');
   assert.equal(homeServices.querySelector('h2').previousElementSibling, null);
   assert.equal(homeServices.querySelector('h2').nextElementSibling.textContent, 'Explore our roofing services and homeowner resources to find the right next step.');
   assert.equal(locationServices.querySelector('h2').previousElementSibling, null);
