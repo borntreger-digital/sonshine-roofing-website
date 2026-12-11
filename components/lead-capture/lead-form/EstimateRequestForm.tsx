@@ -1,10 +1,9 @@
 'use client';
 
-import { FormEvent, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { FormEvent, useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
 import {
-  DEFAULT_PREFERRED_CONTACT,
   buildContactLeadForwardPayload,
   buildContactLeadSuccessPayload,
   formatPhoneExample,
@@ -26,6 +25,8 @@ import { cn } from '@/lib/utils';
 import { useSiteSettings } from '@/lib/content/site-settings-context';
 import LeadFormVerification from './LeadFormVerification';
 import { useLeadVerification } from './useLeadVerification';
+import { PROJECT_OPTIONS } from './project-options';
+import { isProjectType, validateProjectTypeDraft, type ProjectType } from '@/lib/lead-capture/project-type';
 
 const HERO_INPUT_BASE_CLASS =
   'mt-2 w-full rounded-lg border border-white/12 bg-white/80 px-4 py-3 text-base text-slate-900 shadow-none placeholder:text-slate-500 focus:border-(--brand-orange) focus:ring-4 focus:ring-(--brand-orange)/15';
@@ -58,6 +59,7 @@ type FormErrors = Record<string, string>;
 type SetFormField = <K extends keyof FormState>(field: K, value: FormState[K]) => void;
 
 type FormState = {
+  projectType: ProjectType | '';
   firstName: string;
   lastName: string;
   email: string;
@@ -67,6 +69,7 @@ type FormState = {
 };
 
 const INITIAL_STATE: FormState = {
+  projectType: '',
   firstName: '',
   lastName: '',
   email: '',
@@ -81,7 +84,9 @@ function readFormDraft(element: HTMLFormElement): FormState {
     const value = data.get(name);
     return value === 'yes' || value === 'no' ? value : '';
   };
+  const projectType = data.get('projectType');
   return {
+    projectType: isProjectType(projectType) ? projectType : '',
     firstName: String(data.get('firstName') || ''),
     lastName: String(data.get('lastName') || ''),
     email: String(data.get('email') || ''),
@@ -223,6 +228,7 @@ function LeadFormSubmitSection({ status, waiting }: LeadFormSubmitSectionProps) 
 
 export default function EstimateRequestForm() {
   const { phone, phoneHref } = useSiteSettings();
+  const projectErrorId = useId();
   const pathname = usePathname() || '/';
   const utm = useUtmParams();
   const [form, setForm] = useState<FormState>(INITIAL_STATE);
@@ -274,7 +280,7 @@ export default function EstimateRequestForm() {
         smsProjectConsent: draft.smsProjectConsent,
         smsMarketingConsent: draft.smsMarketingConsent,
       },
-      preferredContact: DEFAULT_PREFERRED_CONTACT,
+      details: { projectType: draft.projectType },
       formVariant: 'heroEmbedded',
       antiSpam: {
         cfToken,
@@ -287,8 +293,7 @@ export default function EstimateRequestForm() {
     const result = await submitLead(payload, {
       gtmEvent: {
         event: 'lead_form_submitted',
-        projectType: 'contact',
-        helpTopics: '',
+        projectType: draft.projectType,
         intent: 'free-estimate',
       },
       metaPixelEvents: ['Lead', 'Contact'],
@@ -309,7 +314,7 @@ export default function EstimateRequestForm() {
       return;
     }
 
-    persistLeadSuccessCookie(buildContactLeadSuccessPayload({ projectType: 'contact' }));
+    persistLeadSuccessCookie(buildContactLeadSuccessPayload({ projectType: draft.projectType }));
     redirectToThankYou(payload);
   };
 
@@ -327,6 +332,7 @@ export default function EstimateRequestForm() {
     const validation = {
       ...validateContactIdentityDraft(draft, { emailRequired: true, phoneRequired: true }),
       ...validateSmsConsentDraft(draft),
+      ...validateProjectTypeDraft(draft.projectType),
     };
     if (Object.keys(validation).length) {
       focusErrors();
@@ -394,6 +400,27 @@ export default function EstimateRequestForm() {
         </div>
 
         <LeadFormAlert message={globalError} />
+        <fieldset className="mt-6 min-w-0" aria-invalid={Boolean(errors.projectType)} aria-describedby={errors.projectType ? projectErrorId : undefined}>
+          <legend className="text-sm font-semibold text-slate-300">How can we help?*</legend>
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            {PROJECT_OPTIONS.map((option) => (
+              <label key={option.value} className={cn(
+                'flex min-h-11 cursor-pointer items-center justify-center rounded-lg border px-3 py-3 text-center text-sm font-semibold leading-snug focus-within:ring-2 focus-within:ring-(--brand-orange)',
+                form.projectType === option.value
+                  ? 'border-slate-200 bg-(--brand-orange) text-(--brand-orange-foreground)'
+                  : 'border-white/20 bg-white/4 text-slate-300 hover:bg-white/10',
+              )}>
+                <input type="radio" name="projectType" value={option.value}
+                  checked={form.projectType === option.value} required
+                  onChange={() => setField('projectType', option.value)}
+                  aria-describedby={errors.projectType ? projectErrorId : undefined}
+                  className="sr-only" />
+                {option.label}
+              </label>
+            ))}
+          </div>
+          {errors.projectType && <p id={projectErrorId} className="mt-2 text-sm font-medium text-red-200">{errors.projectType}</p>}
+        </fieldset>
         <LeadFormContactFields form={form} errors={errors} onFieldChange={setField} />
         <LeadFormEnding
           className="mt-6"

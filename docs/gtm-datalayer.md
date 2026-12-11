@@ -1,25 +1,130 @@
-# GTM DataLayer Reference
+# GTM dataLayer reference
 
-This site pushes `ads_lead_submit` through two browser paths. Ordinary lead
-forms emit it from `/thank-you` after an eligible successful submission;
-QuickQuote emits it directly from `/instant-quote` after the vendor reports
-success. The value tables below describe the ordinary lead path.
+The website emits `ads_lead_submit` through two paths. Contact and replacement
+referral forms and special-offer coupon forms emit it from `/thank-you` after
+`/api/lead` accepts an eligible request. QuickQuote emits it directly when its vendor reports success. Webhook
+acceptance is not independent confirmation of CRM creation, email delivery or
+Google Ads processing.
 
-## Trigger
+## Editable base values
 
-Create a GTM Custom Event trigger:
+Edit **`lib/lead-capture/conversion-values.ts`** to change the four USD amounts,
+then run `npm run verify:landing-conversions` and the relevant checks before
+building and deploying the site. This is the sole numeric value configuration
+for ordinary forms, replacement referrals, special offers and QuickQuote. Values must be finite,
+nonnegative numbers with at most two decimal places; zero is valid.
 
-```text
-ads_lead_submit
+`projectType` is the only valuation input for every eligible form.
+Special offers capture their type from Directus as described below. Roof age, roof material, page,
+form variant, attribution and financing amount do not change it. The API and
+owned browser forms use these exact values:
+
+| `projectType` | Form choice | Temporary `lead_type` |
+| --- | --- | --- |
+| `repair` | Roof Repair | `roof_repair` |
+| `retail` | Roof Replacement | `roof_replacement` |
+| `inspection` | Roof Inspection | `roof_repair` |
+| `something-else` | Something Else | `other` |
+
+The contact and hero forms require an explicit choice. Service-specific forms
+supply a fixed type: replacement and financing landing pages use `retail`,
+repair pages use `repair`, and the inspection page uses `inspection`. The hero
+uses text-only choices and keeps its existing missing-address envelope for the
+current n8n receiver. Referral supplies `retail`; QuickQuote emits `retail`.
+The organic `/financing` page has no form; its lender content and payment
+examples remain. The removed calculator's form type is no longer accepted.
+
+Google Ads tags read the emitted value dynamically. A deployed config edit does
+not update Google Ads fallback values or audience rules. The December 10, 2026
+read-only account audit found audience rules adding $200 or $300 to matching
+conversions. The owner retained them, so the website config supplies **base**
+values, including the zero base value for Something Else.
+
+## Event contract
+
+```ts
+{
+  event: 'ads_lead_submit',
+  projectType: 'retail',
+  conversion_value: LEAD_CONVERSION_VALUES.retail,
+  currency: 'USD',
+  lead_id: 'sri_...',
+  lead_type: 'roof_replacement',
+  form_location: '/roof-replacement-sarasota-fl',
+  city: 'Sarasota',
+  zip: '34240'
+}
 ```
 
-The event fires for successful thank-you contexts with these form types:
+`lead_id` remains the transaction/order ID. `city` and `zip` are null when absent
+or placeholders. `form_location` identifies the source page but does not affect
+value. `current_roof_type` and `roof_age_bucket` have been removed. New stored
+thank-you context contains project type rather than roof qualification fields.
 
-- `contact-lead`
-- `financing-calculator`
-- `referral`
+The shared event still requires an eligible successful submission. Its ordinary
+form types are `contact-lead` and `referral`; special offers are eligible with
+their captured offer project type. `feedback` and the retired `financing-calculator`
+are excluded. Missing/unsupported project types do not produce an ordinary Ads
+event. API failures produce no success event or redirect.
+The existing honeypot behavior is unchanged.
 
-The event does not fire for `special-offer` or `feedback` submissions.
+## First-pass compatibility and deferred account work
+
+The website routing remains compatible with the last observed published GTM
+container (version 38, rechecked December 10, 2026). It has repair and replacement form tags on
+`ads_lead_submit`, filtered by `lead_type`. Both read `conversion_value` and
+`lead_id`; repair reads `currency`, while replacement uses literal USD.
+
+Until the separately authorized GTM/Ads pass is published, inspection uses
+`lead_type=roof_repair`. This now applies to inspections selected on contact and
+hero forms too; these generic inspection choices previously matched neither
+form tag. Something Else emits its configured zero base value with `other`, but
+has no matching existing Ads tag.
+
+The second pass is planned to add dedicated **Primary** inspection and Something
+Else actions and publish four mutually exclusive GTM triggers using canonical
+`projectType`. Existing repair/replacement actions remain. GTM/Ads changes remain
+a separate pass. The owner manages n8n and its Resend email bodies separately.
+
+The n8n route accepts the new contact details and routes on `formType`. Its
+SonShine email HTML is stored in n8n's Resend nodes. The owner manages that
+workflow and its email bodies separately; these source changes do not update
+either. n8n does not calculate or upload this browser conversion value.
+
+## Legacy context and duplicate handling
+
+Old `maintenance` input normalizes to `inspection` at the API and browser-context
+boundaries; no new producer emits `maintenance`. The API drops retired roof and
+calculator detail keys, plus help topics, preferred contact and best-time
+fields. Contact/hero producers, events and success cookies no longer manufacture
+those uncollected parameters; notes, address, attribution and SMS consent remain.
+Old replacement referrals missing project type are normalized to `retail`.
+Unrecognized stored project values fail closed, and
+retired calculator submissions/contexts are rejected/excluded rather than
+reclassified.
+
+The existing converted-ID store is preserved, so changing the value config does
+not replay converted leads. Ordinary dedupe retains the latest 100 IDs; its
+cookie duration is 90 days. LocalStorage context has no time-based expiry, so do
+not treat the cookie duration as a localStorage migration timer. Direct thank-you
+visits without stored context emit nothing. Queued events flush after GTM loads,
+subject to the existing analytics loader gates. SMS permission is not an
+analytics consent gate.
+
+Click IDs (`gclid`, `gbraid`, `wbraid`) and UTM values retain their 90-day attribution
+contract and are forwarded when present. They do not determine conversion
+eligibility. Do not count CTA/phone-link clicks, validation failures or lender
+button clicks as successful form submissions.
+
+## QuickQuote
+
+The owned wrapper translates vendor `qq_form_submit_success` into
+`lead_form_submitted` and one `ads_lead_submit`, both with `projectType=retail`.
+The Ads event uses the shared config and `/instant-quote` location. Its existing
+sessionStorage/memory lead-ID guards and attribution hydration remain. The
+wrapper does not pass through `/api/lead` or `/thank-you`; the vendor's own
+submission and delivery contracts are outside this website change. The
+QuickQuote widget is disabled in isolated previews to avoid live submissions.
 
 ## Special-offer coupon funnel
 
@@ -36,8 +141,47 @@ Offer forms emit the following custom events through the existing GTM queue:
 `error_fields` contains only allowlisted field names, never values or error
 messages. Views/starts reset when a different offer form mounts. A failed
 request does not emit `special_offer_claimed`; an accepted request is not proof
-of email delivery. The existing Meta `Lead` event remains, and coupon requests
-remain excluded from `ads_lead_submit`.
+of email delivery. The existing Meta `Lead` event remains.
+
+Directus `special_offers.project_type` owns each offer's classification. Its
+single-choice dropdown permits exactly `retail`, `repair` and `inspection`,
+with a CMS default of `repair`. Every published client offer included in the
+build must have a valid type, including expired, non-featured and `noindex`
+records. Fresh CMS capture and sealed/cached snapshot reads reject missing or
+invalid types. The shared website value config supplies the amount; Directus
+has no per-offer conversion-value field. CMS type changes require a new site
+build/deployment; value-config changes use the same deployment boundary.
+
+After API acceptance, the form stores the captured type with its offer slug and
+code in browser-only thank-you context. The API/n8n offer payload remains
+unchanged. `/thank-you` emits the same project classification and value as an
+ordinary lead, through the existing lead-ID dedupe and GTM queue:
+
+```ts
+{
+  event: 'ads_lead_submit',
+  lead_type: 'roof_repair',
+  projectType: 'repair',
+  conversion_value: LEAD_CONVERSION_VALUES.repair,
+  currency: 'USD',
+  lead_id: 'sri_...',
+  form_location: '/special-offers/example-offer',
+  offer_slug: 'example-offer',
+  offer_code: 'EXAMPLE',
+  city: null,
+  zip: null
+}
+```
+
+Repair and retail offers match the existing repair and replacement tags.
+Inspection offers temporarily use the repair tag, exactly like ordinary
+inspection leads; the later canonical `projectType` trigger separates them.
+There is no separate `special_offer` Ads classification or offer-only action.
+The `offer_slug` and `offer_code` fields remain useful business context.
+No contact PII is added. Click IDs do not gate emission. Invalid stored context
+without a supported offer project type emits nothing; no type or amount is
+invented. Changing a type or the shared value config does not replay a converted
+lead ID.
 
 Use accepted requests divided by form views for completion rate, and accepted
 requests divided by starts for form completion. Segment by `offer_slug` and the
@@ -46,218 +190,24 @@ report configuration belong to the external analytics control plane; dataLayer
 emission alone does not configure a GA4 report. Respect the existing analytics
 enablement gates.
 
-Google click IDs (`gclid`, `gbraid`, `wbraid`) and UTM values are stored and forwarded to n8n when present, but they do not determine whether the ads conversion event fires.
+## Verification
 
-## Google Search landing pages
+Use the repository's pinned Node/npm versions. Local checks include:
 
-The landing pages reuse the organic service form and its successful-submission
-flow. No additional conversion event or value formula is introduced.
+- `npm run verify:landing-conversions`: all four config-driven values across page
+  contexts, legacy normalization, missing/unsupported/excluded contexts, delayed
+  GTM, storage fallback, and no duplicate/replayed leads.
+- `npm run verify:special-offer-flow`: required CMS and re-sealed snapshot project types,
+  route-to-form propagation, browser-only metadata, shared config values including
+  zero, normal tag routing, no click-ID requirement, no PII and duplicate suppression.
+- `npm run verify:project-choices`: rendered contact/hero choices, required
+  selection, payloads, validation focus, retries, and the direct QuickQuote bridge.
+- `npm run verify:verification-provider`: actual API normalization, field errors,
+  retired inputs, unaffected offer/feedback validation and provider failure guards.
+- `npm run verify:form-verification`, `npm run verify:referral-feedback`, and
+  `npm run verify:lead-runtime`: retain affected verification and delivery checks.
 
-| Source page / `form_location` | Form type | Project type | Ads lead type | Value |
-| --- | --- | --- | --- | --- |
-| `/landing/roof-replacement` | `contact-lead` | `retail` | `roof_replacement` | 1500 + existing roof adjustments |
-| `/landing/roof-repair` | `contact-lead` | `repair` | `roof_repair` | 300 + existing roof adjustments |
-| `/landing/financing` | `contact-lead` | `retail` | `roof_replacement` | 1500 + existing roof adjustments |
-
-The financing landing form is a replacement estimate inquiry, not the organic
-financing calculator or a credit application. The organic calculator retains
-its fixed 1500 value. `source.page` identifies financing inquiries in the
-existing n8n/Resend staff email, AccuLynx message and lead log.
-
-Keep all event fields, 90-day attribution, click-ID/UTM forwarding, queue/gates
-and lead-ID deduplication. `lead_form_submitted` remains unchanged. An accepted
-request is not yet a qualified appointment. Do not count CTA/phone-link clicks,
-validation failures, or lender button clicks as successful lead submissions.
-
-Before ad activation, inspect the published GTM/Ads configuration for event
-trigger restrictions, value/currency/transaction-ID mapping, duplicate
-conversion imports and primary/secondary goals. External changes require
-their own authorization.
-
-### Read-only launch audit — October 20, 2026
-
-Published GTM version 38 was inspected in the live container. Both the roof
-replacement and roof repair conversion tags listen to `ads_lead_submit`,
-filtered by the corresponding `lead_type`, without a page-path restriction.
-Both use `DLV - conversion_value` for the value and `DLV - lead_id` for the
-transaction ID. Replacement uses literal `USD`; repair uses `DLV - currency`.
-These triggers already accept the three landing-page source paths, including
-financing as `roof_replacement`.
-
-The container has a website-call conversion tag. Its phone-link click trigger
-and thank-you page-view trigger have no attached tags, so neither adds another
-conversion through those triggers. The separate enhanced-conversion
-user-provided-data tag does not represent another conversion action.
-
-The active n8n workflow was separately inspected through MCP: its Resend staff
-notification includes `source.page`, as do its CRM message and lead log. This
-verifies the configured notification path, not delivery to a recipient's inbox.
-
-Google Ads account-level settings remain unverified: the signed-in UI displayed
-an ad-blocker error and did not switch to the intended account. Before ad
-activation, confirm primary/secondary goals, counting settings, value fallback,
-duplicate GA4/offline imports, meaningful-call duration, and qualified-appointment
-reporting in the correct account. No external settings were changed.
-
-Local verification covers accepted and failed mocked submissions, source paths,
-campaign attribution, value calculations, and refresh/direct-visit deduplication.
-Run `NODE_ENV=production node scripts/verify-landing-conversions.mjs` with Node 22
-for the repeatable event/value checks. Browser tests intercepted all lead
-requests; no synthetic lead reached production. Localhost previews cannot use
-the production Turnstile site's hostname authorization, so live anti-spam and
-real delivery still require a separately authorized staging/launch check.
-
-## QuickQuote path
-
-QuickQuote does not submit through `/api/lead` or redirect through
-`/thank-you`. A vendor `qq_form_submit_success` event is translated into
-`lead_form_submitted` and a single `ads_lead_submit` event with
-`form_location: "/instant-quote"`, `lead_type: "roof_replacement"`, and
-`conversion_value: 1500`. QuickQuote lead IDs are deduplicated separately in
-session storage.
-
-## Event Payload
-
-```ts
-{
-  event: "ads_lead_submit",
-  city: "Sarasota",
-  zip: "34240",
-  form_location: "/roof-replacement-sarasota-fl",
-  conversion_value: 2500,
-  currency: "USD",
-  current_roof_type: "shingle",
-  roof_age_bucket: "20-plus-years",
-  lead_id: "sri_...",
-  lead_type: "roof_replacement"
-}
-```
-
-## Variables
-
-| DataLayer variable  | Source                         | Notes                                                                        |
-| ------------------- | ------------------------------ | ---------------------------------------------------------------------------- |
-| `event`             | Static value                   | Always `ads_lead_submit`.                                                    |
-| `city`              | `address.city`                 | `null` when unavailable or placeholder.                                      |
-| `zip`               | `address.zip`                  | `null` when unavailable or placeholder.                                      |
-| `form_location`     | `source.page`                  | The form/page location submitted from.                                       |
-| `conversion_value`  | Calculated                     | Lead type base value plus eligible roof-age and roof-type adjustments.       |
-| `currency`          | Static value                   | Always `USD`.                                                                |
-| `current_roof_type` | `details.roofType`             | Values are `shingle`, `flat`, `metal`, or `tile`; `null` when not collected. |
-| `roof_age_bucket`   | `details.roofAge`              | Uses bucket values like `10-15-years`; `null` when not collected.            |
-| `lead_id`           | `sri_lead_id`                  | Use as the Google Ads transaction/order ID for dedupe.                       |
-| `lead_type`         | Form type/page/project mapping | `roof_replacement`, `roof_repair`, or `other`.                               |
-
-## Lead Type And Value Mapping
-
-| Source                            | `lead_type`        | Base value | Roof adjustments |
-| --------------------------------- | ------------------ | ---------: | ---------------- |
-| `details.projectType = retail`    | `roof_replacement` |     `1500` | Yes              |
-| `details.projectType = repair`    | `roof_repair`      |      `300` | Yes              |
-| `source.page = /roof-inspection`  | `roof_repair`      |      `300` | Yes              |
-| `formType = financing-calculator` | `roof_replacement` |     `1500` | No               |
-| `formType = referral`             | `roof_replacement` |     `1500` | No               |
-| Other eligible contact leads      | `other`            |       `60` | No               |
-
-## Roof-Age Adjustment
-
-| `roof_age_bucket`               | Added value |
-| ------------------------------- | ----------: |
-| `0-5-years`                     |         `0` |
-| `5-10-years`                    |       `100` |
-| `10-15-years`                   |       `300` |
-| `15-20-years`                   |       `500` |
-| `20-plus-years`                 |      `1000` |
-| Missing, `not-sure`, or unknown |         `0` |
-
-## Roof-Type Adjustment
-
-| `current_roof_type` | Added value |
-| ------------------- | ----------: |
-| `shingle`           |         `0` |
-| `flat`              |         `0` |
-| `metal`             |       `500` |
-| `tile`              |       `500` |
-| Missing or unknown  |         `0` |
-
-Formula for rows with roof adjustments:
-
-```text
-conversion_value = lead_type base value + roof_age_bucket adjustment + current_roof_type adjustment
-```
-
-Rows without roof adjustments use only the base value.
-
-## Examples
-
-Roof replacement, 20+ years:
-
-```json
-{
-  "event": "ads_lead_submit",
-  "city": "Sarasota",
-  "zip": "34240",
-  "form_location": "/roof-replacement-sarasota-fl",
-  "conversion_value": 2500,
-  "currency": "USD",
-  "current_roof_type": "shingle",
-  "roof_age_bucket": "20-plus-years",
-  "lead_id": "sri_example_replacement",
-  "lead_type": "roof_replacement"
-}
-```
-
-Roof repair, 10-15 years, tile:
-
-```json
-{
-  "event": "ads_lead_submit",
-  "city": "Bradenton",
-  "zip": "34205",
-  "form_location": "/roof-repair",
-  "conversion_value": 1100,
-  "currency": "USD",
-  "current_roof_type": "tile",
-  "roof_age_bucket": "10-15-years",
-  "lead_id": "sri_example_repair",
-  "lead_type": "roof_repair"
-}
-```
-
-Roof inspection, 10-15 years, metal:
-
-```json
-{
-  "event": "ads_lead_submit",
-  "city": null,
-  "zip": null,
-  "form_location": "/roof-inspection",
-  "conversion_value": 800,
-  "currency": "USD",
-  "current_roof_type": "metal",
-  "roof_age_bucket": "10-15-years",
-  "lead_id": "sri_example_inspection",
-  "lead_type": "roof_repair"
-}
-```
-
-Financing lead:
-
-```json
-{
-  "event": "ads_lead_submit",
-  "city": null,
-  "zip": null,
-  "form_location": "/financing",
-  "conversion_value": 1500,
-  "currency": "USD",
-  "current_roof_type": null,
-  "roof_age_bucket": null,
-  "lead_id": "sri_example_financing",
-  "lead_type": "roof_replacement"
-}
-```
-
-## Dedupe
-
-Use `lead_id` as the Google Ads transaction/order ID. The browser also records fired `lead_id` values in first-party storage so refreshing `/thank-you` does not push a second `ads_lead_submit` event for the same lead.
+These checks use synthetic data and mocked or isolated local delivery. They do
+not establish live CRM/email delivery or Google Ads receipt. Repository baseline
+and applicable production-runtime checks still apply before release. Deployment
+and all external-system changes require their own authorization.

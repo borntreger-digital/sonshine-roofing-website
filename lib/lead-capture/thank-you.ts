@@ -2,6 +2,8 @@ import type { N8nLeadPayloadV2, N8nLeadFormType } from '@/lib/lead-capture/conta
 import { readCookie, writeCookie } from '@/lib/telemetry/client-cookies';
 import { pushToDataLayer } from '@/lib/telemetry/gtm';
 import { CLICK_ID_FIELDS } from '@/lib/lead-capture/attribution';
+import { LEAD_CONVERSION_VALUES } from './conversion-values';
+import { getLegacyLeadType, isSpecialOfferProjectType, normalizeProjectType, type ProjectType, type SpecialOfferProjectType } from './project-type';
 
 export const THANK_YOU_CONTEXT_KEY = 'ss_lead_thank_you_context_v1';
 export const THANK_YOU_CONVERTED_KEY = 'ss_lead_converted_ids_v1';
@@ -10,10 +12,9 @@ export const THANK_YOU_CONTEXT_MAX_AGE = 60 * 60 * 24 * 90; // 90 days
 const NOT_PROVIDED_VALUES = new Set(['not provided', 'notprovided@example.com']);
 const ADS_LEAD_ELIGIBLE_FORM_TYPES = new Set<N8nLeadFormType>([
   'contact-lead',
-  'financing-calculator',
   'referral',
+  'special-offer',
 ]);
-const ROOF_INSPECTION_PATH = '/roof-inspection';
 
 export type LeadType = 'roof_replacement' | 'roof_repair' | 'other';
 
@@ -41,10 +42,11 @@ export type ThankYouLeadContext = {
   };
   details?: {
     projectType?: string;
-    roofAge?: string;
-    roofAgeLabel?: string;
-    roofType?: string;
-    roofTypeLabel?: string;
+  };
+  offer?: {
+    slug: string;
+    code?: string;
+    projectType: SpecialOfferProjectType;
   };
   submittedAt: string;
 };
@@ -56,10 +58,11 @@ export type AdsLeadDataLayerEvent = {
   form_location: string;
   conversion_value: number;
   currency: 'USD';
-  current_roof_type: string | null;
-  roof_age_bucket: string | null;
   lead_id: string;
   lead_type: LeadType;
+  projectType: ProjectType;
+  offer_slug?: string;
+  offer_code?: string | null;
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -111,23 +114,23 @@ function writeJson(key: string, value: unknown, maxAge = THANK_YOU_CONTEXT_MAX_A
 }
 
 function extractDetails(details: Record<string, unknown>): ThankYouLeadContext['details'] {
-  const projectType = cleanValue(details.projectType);
-  const roofAge = cleanValue(details.roofAge);
-  const roofAgeLabel = cleanValue(details.roofAgeLabel);
-  const roofType = cleanValue(details.roofType);
-  const roofTypeLabel = cleanValue(details.roofTypeLabel);
-
-  const next = {
-    ...(projectType ? { projectType } : {}),
-    ...(roofAge ? { roofAge } : {}),
-    ...(roofAgeLabel ? { roofAgeLabel } : {}),
-    ...(roofType ? { roofType } : {}),
-    ...(roofTypeLabel ? { roofTypeLabel } : {}),
-  };
-  return Object.keys(next).length ? next : undefined;
+  const projectType = normalizeProjectType(details.projectType) ?? cleanValue(details.projectType);
+  return projectType ? { projectType } : undefined;
 }
 
-export function buildThankYouContext(payload: N8nLeadPayloadV2): ThankYouLeadContext {
+function extractOffer(value: unknown): ThankYouLeadContext['offer'] {
+  if (!isRecord(value)) return undefined;
+  const slug = cleanValue(value.slug);
+  const projectType = value.projectType;
+  if (!slug || !isSpecialOfferProjectType(projectType)) return undefined;
+  const code = cleanValue(value.code);
+  return { slug, ...(code ? { code } : {}), projectType };
+}
+
+export function buildThankYouContext(
+  payload: N8nLeadPayloadV2,
+  specialOfferProjectType?: SpecialOfferProjectType,
+): ThankYouLeadContext {
   const source: ThankYouSource = {
     page: cleanValue(payload.source.page) || '/',
     ...(cleanValue(payload.source.gclid) ? { gclid: cleanValue(payload.source.gclid) } : {}),
@@ -144,6 +147,13 @@ export function buildThankYouContext(payload: N8nLeadPayloadV2): ThankYouLeadCon
 
   const city = cleanValue(payload.address?.city);
   const zip = cleanValue(payload.address?.zip);
+  const offer = payload.formType === 'special-offer'
+    ? extractOffer({
+        slug: payload.details?.offerSlug,
+        code: payload.details?.offerCode,
+        projectType: specialOfferProjectType,
+      })
+    : undefined;
 
   return {
     sri_lead_id: payload.sri_lead_id,
@@ -152,11 +162,12 @@ export function buildThankYouContext(payload: N8nLeadPayloadV2): ThankYouLeadCon
     source,
     ...(city || zip ? { address: { ...(city ? { city } : {}), ...(zip ? { zip } : {}) } } : {}),
     ...(payload.details ? { details: extractDetails(payload.details) } : {}),
+    ...(offer ? { offer } : {}),
   };
 }
 
-export function persistThankYouContext(payload: N8nLeadPayloadV2) {
-  const context = buildThankYouContext(payload);
+export function persistThankYouContext(payload: N8nLeadPayloadV2, specialOfferProjectType?: SpecialOfferProjectType) {
+  const context = buildThankYouContext(payload, specialOfferProjectType);
   const record = readJsonRecord(THANK_YOU_CONTEXT_KEY) ?? {};
   record[context.sri_lead_id] = context;
   writeJson(THANK_YOU_CONTEXT_KEY, record);
@@ -194,6 +205,7 @@ function parseThankYouLeadContext(value: unknown): ThankYouLeadContext | null {
 
   const detailsRaw = isRecord(value.details) ? value.details : {};
   const details = extractDetails(detailsRaw);
+  const offer = formType === 'special-offer' ? extractOffer(value.offer) : undefined;
 
   return {
     sri_lead_id: sriLeadId,
@@ -202,6 +214,7 @@ function parseThankYouLeadContext(value: unknown): ThankYouLeadContext | null {
     source,
     ...(city || zip ? { address: { ...(city ? { city } : {}), ...(zip ? { zip } : {}) } } : {}),
     ...(details ? { details } : {}),
+    ...(offer ? { offer } : {}),
   };
 }
 
@@ -235,114 +248,48 @@ export function buildThankYouUrl(payload: N8nLeadPayloadV2): string {
   return `/thank-you?${params.toString()}`;
 }
 
-export function redirectToThankYou(payload: N8nLeadPayloadV2): void {
-  persistThankYouContext(payload);
+export function redirectToThankYou(payload: N8nLeadPayloadV2, specialOfferProjectType?: SpecialOfferProjectType): void {
+  persistThankYouContext(payload, specialOfferProjectType);
   if (typeof window !== 'undefined') {
     window.location.assign(buildThankYouUrl(payload));
   }
 }
 
-export function getLeadType(projectType?: string): LeadType {
-  if (projectType === 'retail') return 'roof_replacement';
-  if (projectType === 'repair') return 'roof_repair';
-  return 'other';
-}
-
-export function getRoofAgeAdjustment(roofAge?: string): number {
-  switch (roofAge) {
-    case '5-10-years':
-      return 100;
-    case '10-15-years':
-      return 300;
-    case '15-20-years':
-      return 500;
-    case '20-plus-years':
-      return 1000;
-    default:
-      return 0;
-  }
-}
-
-export function getRoofTypeAdjustment(roofType?: string): number {
-  switch (roofType) {
-    case 'metal':
-    case 'tile':
-      return 500;
-    default:
-      return 0;
-  }
-}
-
-export function getLeadTypeBaseValue(leadType: LeadType): number {
-  switch (leadType) {
-    case 'roof_replacement':
-      return 1500;
-    case 'roof_repair':
-      return 300;
-    default:
-      return 60;
-  }
-}
-
-function getSourcePath(page?: string): string {
-  const value = cleanValue(page);
-  if (!value) return '/';
-
-  try {
-    return new URL(value, 'https://sonshineroofing.local').pathname || '/';
-  } catch {
-    return value.split(/[?#]/)[0] || '/';
-  }
-}
-
-function isAdsLeadEligible(context: ThankYouLeadContext): boolean {
-  return ADS_LEAD_ELIGIBLE_FORM_TYPES.has(context.formType);
-}
-
-function resolveAdsLeadValue(context: ThankYouLeadContext): {
-  leadType: LeadType;
-  includeRoofAdjustments: boolean;
-} {
-  if (context.formType === 'financing-calculator') {
-    return { leadType: 'roof_replacement', includeRoofAdjustments: false };
-  }
-
-  if (context.formType === 'referral') {
-    return { leadType: 'roof_replacement', includeRoofAdjustments: false };
-  }
-
-  if (getSourcePath(context.source.page) === ROOF_INSPECTION_PATH) {
-    return { leadType: 'roof_repair', includeRoofAdjustments: true };
-  }
-
-  const leadType = getLeadType(context.details?.projectType);
-  return {
-    leadType,
-    includeRoofAdjustments: leadType === 'roof_replacement' || leadType === 'roof_repair',
-  };
-}
-
 export function buildAdsLeadDataLayerEvent(context: ThankYouLeadContext): AdsLeadDataLayerEvent | null {
-  if (!isAdsLeadEligible(context)) return null;
+  if (!ADS_LEAD_ELIGIBLE_FORM_TYPES.has(context.formType)) return null;
 
-  const { leadType, includeRoofAdjustments } = resolveAdsLeadValue(context);
-  const roofAge = cleanValue(context.details?.roofAge);
-  const roofType = cleanValue(context.details?.roofType);
-  const conversionValue =
-    getLeadTypeBaseValue(leadType) +
-    (includeRoofAdjustments ? getRoofAgeAdjustment(roofAge) + getRoofTypeAdjustment(roofType) : 0);
-
-  return {
-    event: 'ads_lead_submit',
+  const base = {
+    event: 'ads_lead_submit' as const,
     city: cleanValue(context.address?.city) ?? null,
     zip: cleanValue(context.address?.zip) ?? null,
     form_location: cleanValue(context.source.page) || '/',
-    conversion_value: conversionValue,
-    currency: 'USD',
-    current_roof_type: roofType ?? cleanValue(context.details?.roofTypeLabel) ?? null,
-    roof_age_bucket: roofAge ?? null,
+    currency: 'USD' as const,
     lead_id: context.sri_lead_id,
-    lead_type: leadType,
+  };
+
+  if (context.formType === 'special-offer') {
+    const offer = extractOffer(context.offer);
+    if (!offer) return null;
+    return {
+      ...base,
+      conversion_value: LEAD_CONVERSION_VALUES[offer.projectType],
+      lead_type: getLegacyLeadType(offer.projectType),
+      projectType: offer.projectType,
+      offer_slug: offer.slug,
+      offer_code: offer.code ?? null,
+    };
+  }
+
+  // Older referral contexts did not store their fixed replacement project type.
+  const projectType = normalizeProjectType(context.details?.projectType) ??
+    (context.formType === 'referral' && !context.details?.projectType ? 'retail' : undefined);
+  if (!projectType) return null;
+
+  return {
+    ...base,
+    conversion_value: LEAD_CONVERSION_VALUES[projectType],
+    lead_type: getLegacyLeadType(projectType),
+    projectType,
   };
 }
 

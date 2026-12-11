@@ -65,7 +65,6 @@ const fire = (element, type) => act(async () => element.dispatchEvent(new Event(
 async function reset(Component, props = {}) {
   await fixture.clean();
   document.head.innerHTML = '';
-  document.cookie = 'ss_financing_calc=; Max-Age=0; path=/';
   document.cookie = 'ss_lead_contact_ready=; Max-Age=0; path=/';
   delete window.turnstile;
   instances = [];
@@ -81,17 +80,16 @@ const pass = (name) => { checks++; console.log(`PASS ${name}`); };
 try {
   const forms = [
     ['EstimateRequestForm', 'lead-form/EstimateRequestForm', {}, 'focusin'],
-    ['ContactLeadForm selectable', 'lead-form/ContactLeadForm', { project: { mode: 'select', options: ['repair', 'retail', 'maintenance', 'something-else'] }, sourcePage: '/contact-us' }, 'pointerdown'],
+    ['ContactLeadForm selectable', 'lead-form/ContactLeadForm', { project: { mode: 'select', options: ['repair', 'retail', 'inspection', 'something-else'] }, sourcePage: '/contact-us' }, 'pointerdown'],
     ['ContactLeadForm fixed', 'lead-form/ContactLeadForm', { project: { mode: 'fixed', value: 'repair' }, sourcePage: '/roof-repair', title: 'Fixture', submitLabel: 'Submit' }, 'input'],
     ['ReferralForm', 'referral/ReferralForm', {}, 'change'],
     ['SpecialOfferForm', 'special-offer/SpecialOfferForm', { offerCode: 'FIXTURE', offerSlug: 'fixture', offerTitle: 'Fixture' }, 'keydown'],
     ['TellUsWhyForm', 'feedback/TellUsWhyForm', {}, 'submit'],
-    ['MonthlyEstimator', 'financing/MonthlyEstimator', {}, 'click'],
   ];
   for (const [name, path, props, event] of forms) {
     const Component = load(`components/lead-capture/${path}.tsx`).default;
     await reset(Component, props);
-    // Let the financing flow's initial effects/rAF run: it must not self-activate.
+    // Initial effects/rAF must not self-activate verification.
     await act(async () => new Promise((resolve) => setTimeout(resolve, 30)));
     assert.equal(script(), null, `${name} does not load provider code before interaction`);
     assert.equal(alive().length, 0);
@@ -99,7 +97,7 @@ try {
     const form = document.querySelector('form');
     assert.ok(form, `${name} renders a native form`);
     const disclosures = document.querySelector('[data-form-disclosures]');
-    if (name !== 'ReferralForm' && name !== 'MonthlyEstimator') {
+    if (name !== 'ReferralForm') {
       assert.ok(disclosures, `${name} retains its informational disclosures`);
       assert.equal(document.querySelectorAll('[data-form-disclosures]').length, 1, `${name} renders one shared disclosure`);
       assert.equal(disclosures.querySelectorAll('a[href="/privacy-policy"]').length, 1, `${name} retains one privacy link`);
@@ -107,7 +105,7 @@ try {
       assert.ok(document.querySelector('[data-form-card]').compareDocumentPosition(disclosures) & Node.DOCUMENT_POSITION_FOLLOWING,
         `${name} disclosures follow the card in reading order`);
       if (name !== 'TellUsWhyForm') {
-        assert.equal(form.querySelectorAll('[data-form-card] input[type="radio"]').length || document.querySelectorAll('[data-form-card] input[type="radio"]').length, 4,
+        assert.equal(form.querySelectorAll('[data-form-card] input[name="smsProjectConsent"], [data-form-card] input[name="smsMarketingConsent"]').length, 4,
           `${name} keeps both interactive consent choices inside the card`);
         assert.equal(disclosures.querySelectorAll('p').length, 1, `${name} consolidates the SMS copy into one paragraph`);
         for (const meaning of [
@@ -122,7 +120,7 @@ try {
         ]) assert.match(disclosures.textContent, meaning, `${name} preserves each disclosure meaning`);
         assert.equal((disclosures.textContent.match(/STOP/g) ?? []).length, 1, `${name} does not duplicate the opt-out disclosure`);
         assert.equal(disclosures.querySelectorAll('a[href="/sms-terms-and-conditions"]').length, 1);
-        assert.equal(form.querySelectorAll('input[type="radio"]:checked').length, 0, `${name} does not preselect consent`);
+        assert.equal(form.querySelectorAll('input[name="smsProjectConsent"]:checked, input[name="smsMarketingConsent"]:checked').length, 0, `${name} does not preselect consent`);
       } else {
         assert.match(disclosures.textContent, /reach out to you about your feedback/);
         assert.doesNotMatch(disclosures.textContent, /Selecting Yes|SMS messages|STOP|Message\/data rates/);
@@ -146,12 +144,6 @@ try {
       await fixture.click(form.querySelector('[name="smsProjectConsent"][value="no"]'));
       assert.equal(form.querySelector('[name="smsMarketingConsent"]:checked').value, 'no', `${name} keeps permissions independent`);
       assert.equal(navigation.length, 0, 'Changing consent cannot submit or navigate');
-    }
-    if (name === 'MonthlyEstimator') {
-      await act(async () => new Promise((resolve) => setTimeout(resolve, 125)));
-      assert.match(document.body.textContent, /Question 2 of 9/);
-      assert.equal(alive()[0], widget, 'Quiz steps preserve the same verified widget');
-      assert.equal(form.querySelector('[name="cfToken"]').value, `synthetic-${name}`);
     }
     await fixture.clean();
     assert.ok(widget.removed, `${name} removes its widget on unmount`);

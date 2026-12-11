@@ -31,7 +31,7 @@ export async function verifyLeadRuntime(root = process.cwd()) {
     source: { page: '/contact-us', gclid: 'synthetic-click', utm_source: 'fixture', utm_campaign: 'maintenance' },
     contact: { firstName: 'Synthetic', lastName: 'Fixture', email: 'synthetic@example.com', phone: '9415550100' },
     smsConsent: { projectSms: 'no', marketingSms: 'yes' },
-    details: { projectType: 'roof-replacement' }, antiSpam: { cfToken: 'XXXX.DUMMY.TOKEN.XXXX' },
+    details: { projectType: 'retail' }, antiSpam: { cfToken: 'XXXX.DUMMY.TOKEN.XXXX' },
   };
   let child;
   async function stop() {

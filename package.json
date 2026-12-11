@@ -76,7 +76,7 @@
     "verify:vinext-analytics-policy": "node scripts/verify-vinext-analytics-policy.mjs",
     "verify:vinext-releases": "node scripts/verify-vinext-releases.mjs",
     "verify:build-fetch": "node --test scripts/verify-build-fetch.mjs scripts/verify-build-cms-requests.mjs",
-    "verify:roof-choices": "node scripts/verify-roof-choices.mjs",
+    "verify:project-choices": "node scripts/verify-project-choices.mjs",
     "verify:referral-feedback": "node scripts/verify-referral-feedback.mjs",
     "verify:latest-filters": "node scripts/verify-latest-filters.mjs",
     "verify:turnstile-lifecycle": "node scripts/verify-turnstile-lifecycle.mjs",

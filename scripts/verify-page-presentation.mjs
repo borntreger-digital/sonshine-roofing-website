@@ -34,7 +34,6 @@ mocks['next/link'] = { __esModule: true, default: passthrough('a') };
 mocks['@/components/utils/SmartLink'] = { __esModule: true, default: passthrough('a') };
 mocks['@/components/media/StaticImage'] = { __esModule: true, default: passthrough('img') };
 for (const path of [
-  '@/components/lead-capture/financing/MonthlyEstimator',
   '@/components/lead-capture/lead-form/ContactLeadForm',
   '@/components/global-nav/static-pages/ServicesAside',
   '@/components/engagement/YouMayAlsoLike',

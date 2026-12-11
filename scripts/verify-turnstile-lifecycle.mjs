@@ -133,6 +133,7 @@ const complete = async (token = 'synthetic-fresh-token', instance = current()) =
 const readyScript = async () => act(async () => { window.turnstile = api; script().dispatchEvent(new Event('load')); });
 function autofill() {
   for (const [name, value] of Object.entries({ firstName: 'Synthetic', lastName: 'Fixture', email: 'fixture@example.com', phone: '9415550100' })) form().elements.namedItem(name).value = value;
+  document.querySelector('[name="projectType"][value="repair"]').checked = true;
   document.querySelector('[name="smsProjectConsent"][value="no"]').checked = true;
   document.querySelector('[name="smsMarketingConsent"][value="no"]').checked = true;
 }
@@ -175,6 +176,7 @@ try {
   await fire(form(), 'submit');
   assert.equal(requests.length, 1);
   assert.equal(requests[0].contact.email, 'fixture@example.com');
+  assert.equal(requests[0].details.projectType, 'repair');
   assert.equal(requests[0].smsConsent.projectSms, 'no');
   passed('Pre-hydration focus preserves autofill and consent without automatic submission');
 

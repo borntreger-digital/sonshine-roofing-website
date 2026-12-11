@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
+import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { resolve, dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import ts from 'typescript';
 import { JSDOM } from 'jsdom';
 import { mapSpecialOffer, SPECIAL_OFFER_FIELDS } from '../lib/content/build/offers.ts';
+import { SNAPSHOT_FILES, snapshotHash, verifyDeploymentSnapshot } from '../lib/content/deployment-snapshot.mjs';
 
 const require = createRequire(import.meta.url);
 const root = resolve(new URL('../', import.meta.url).pathname);
@@ -111,9 +113,66 @@ const raw = {
   offer_code: 'SYNTHETIC',
   expiration_date: '2099-01-01',
   discount: '$10 off',
+  project_type: 'repair',
   featured_image: { id: 'fixture-image' },
 };
 const normalized = mapSpecialOffer(raw, config);
+assert.ok(SPECIAL_OFFER_FIELDS.includes('project_type'));
+assert.ok(!SPECIAL_OFFER_FIELDS.includes('conversion_value'));
+assert.equal(normalized.projectType, raw.project_type);
+for (const projectType of ['retail', 'repair', 'inspection']) {
+  assert.equal(mapSpecialOffer({ ...raw, project_type: projectType }, config).projectType, projectType);
+}
+const invalidProjectTypes = [undefined, null, '', 'maintenance', 'something-else', 'Repair', ' repair ', 'toString', 0];
+for (const projectType of invalidProjectTypes) {
+  assert.throws(() => mapSpecialOffer({ ...raw, project_type: projectType }, config), /project_type.*fixture/);
+}
+
+// Re-sealing an old/invalid snapshot must not bypass the required CMS project type.
+const snapshotRoot = mkdtempSync(join(tmpdir(), 'sonshine-offer-type-'));
+try {
+  const clientSlug = 'sonshine-roofing';
+  const projects = { version: 3, clientSlug };
+  const snapshots = {
+    'projects.json': projects,
+    'locations.json': { version: 1, clientSlug, projectSnapshotHash: snapshotHash(JSON.stringify(projects)) },
+    'static-media.json': { version: 1, clientSlug },
+    'editorial.json': {
+      version: 1, clientSlug, assetOrigin: 'https://cms.example.test',
+      posts: [], topics: [], persons: [], glossary: [], websitePages: [], sponsors: [], reviews: [],
+      redirects: [], legacyMediaRedirects: [], routeOwners: [], offers: [],
+      legalCopy: { privacyPolicyHtml: 'Synthetic', termsOfUseHtml: 'Synthetic' },
+      reviewsCarousel: {}, buildSettings: { contentSecurityPolicy: "default-src 'self'" },
+    },
+  };
+  mkdirSync(join(snapshotRoot, '.generated'), { recursive: true });
+  mkdirSync(join(snapshotRoot, 'public/__sitemaps'), { recursive: true });
+  writeFileSync(join(snapshotRoot, 'public/__sitemaps/static-routes.json'), '{}');
+  const seal = (value) => {
+    snapshots['editorial.json'].offers = [{ slug: 'fixture', projectType: value }];
+    const files = {};
+    for (const name of SNAPSHOT_FILES) {
+      const bytes = JSON.stringify(snapshots[name]);
+      writeFileSync(join(snapshotRoot, '.generated', name), bytes);
+      files[`.generated/${name}`] = snapshotHash(bytes);
+    }
+    files['public/__sitemaps/static-routes.json'] = snapshotHash('{}');
+    files['public/llms.txt'] = null;
+    writeFileSync(join(snapshotRoot, '.generated/content-manifest.json'), JSON.stringify({
+      version: 1, clientSlug, files, digest: snapshotHash(JSON.stringify(files)),
+    }));
+  };
+  for (const value of ['retail', 'repair', 'inspection']) {
+    seal(value);
+    assert.equal(verifyDeploymentSnapshot(snapshotRoot).snapshots['editorial.json'].offers[0].projectType, value);
+  }
+  for (const value of invalidProjectTypes) {
+    seal(value);
+    assert.throws(() => verifyDeploymentSnapshot(snapshotRoot), /project_type.*fixture/);
+  }
+} finally {
+  rmSync(snapshotRoot, { recursive: true, force: true });
+}
 assert.equal(normalized.introduction, introduction.trim());
 assert.match(normalized.descriptionHtml, /<strong>savings<\/strong>/);
 assert.match(normalized.descriptionHtml, /<ul><li>Residential only<\/li><\/ul>/);
@@ -130,6 +189,7 @@ for (const field of ['eyebrow', 'introduction']) {
 }
 
 let currentOffer = normalized;
+let renderedOfferProps = null;
 const settings = { phone: '555-0100', phoneHref: 'tel:+15550100' };
 const routeLoad = loader({
   'next/navigation': {
@@ -151,13 +211,17 @@ const routeLoad = loader({
   },
   '@/components/lead-capture/special-offer/SpecialOfferForm': {
     __esModule: true,
-    default: () => React.createElement('form', null, 'Coupon form fixture'),
+    default: (props) => {
+      renderedOfferProps = props;
+      return React.createElement('form', null, 'Coupon form fixture');
+    },
   },
 });
 const route = routeLoad('app/(site)/special-offers/[slug]/page.tsx');
 const pageInput = { params: Promise.resolve({ slug: 'fixture' }) };
 const pageHtml = renderToStaticMarkup(await route.default(pageInput));
 const page = new JSDOM(pageHtml).window.document;
+assert.equal(renderedOfferProps.offerProjectType, normalized.projectType);
 assert.ok(pageHtml.indexOf('Fixture savings') < pageHtml.indexOf('<h1'));
 assert.ok(
   page.body.textContent.includes(introduction.trim()),
@@ -202,6 +266,7 @@ const events = [];
 const requests = [];
 let response = { ok: false, status: 503, body: { ok: false, error: 'Synthetic failure' } };
 let redirected = null;
+let redirectedProjectType;
 let token = 'synthetic-token';
 const query = new URLSearchParams('utm_source=fixture');
 const overrides = {
@@ -221,10 +286,12 @@ const overrides = {
 };
 const load = loader(overrides);
 const thankYou = load('lib/lead-capture/thank-you.ts');
+const { LEAD_CONVERSION_VALUES: values } = load('lib/lead-capture/conversion-values.ts');
 overrides['@/lib/lead-capture/thank-you'] = {
   ...thankYou,
-  redirectToThankYou: (payload) => {
+  redirectToThankYou: (payload, value) => {
     redirected = payload;
+    redirectedProjectType = value;
   },
 };
 const Form = load('components/lead-capture/special-offer/SpecialOfferForm.tsx').default;
@@ -237,6 +304,7 @@ let mounted;
 const props = {
   offerCode: 'SYNTHETIC',
   offerSlug: 'fixture',
+  offerProjectType: normalized.projectType,
   offerTitle: 'Fixture offer',
   offerDiscount: '$10 off',
   offerExpiration: '2099-01-01',
@@ -311,14 +379,48 @@ assert.equal(events.filter((event) => event.event === 'special_offer_claimed').l
 response = { ok: true, status: 200, body: { ok: true } };
 await submit();
 assert.equal(redirected.formType, 'special-offer');
+assert.equal(redirectedProjectType, normalized.projectType);
+assert.deepEqual(Object.keys(redirected.details).sort(), ['discount', 'offerCode', 'offerSlug', 'offerTitle']);
 assert.equal(events.filter((event) => event.event === 'special_offer_form_start').length, 1);
 assert.equal(events.filter((event) => event.event === 'special_offer_claimed').length, 1);
-const context = thankYou.buildThankYouContext(redirected);
-assert.equal(
-  thankYou.fireAdsLeadSubmitOnce(context),
-  null,
-  'Coupon requests must not become qualified Ads leads',
-);
+thankYou.persistThankYouContext(redirected, redirectedProjectType);
+const context = thankYou.readThankYouContext(redirected.sri_lead_id);
+const conversion = thankYou.fireAdsLeadSubmitOnce(context);
+assert.equal(conversion.conversion_value, values[normalized.projectType]);
+assert.equal(conversion.lead_type, 'roof_repair');
+assert.equal(conversion.projectType, normalized.projectType);
+assert.equal(conversion.offer_slug, 'fixture');
+assert.equal(conversion.offer_code, 'SYNTHETIC');
+assert.equal(conversion.currency, 'USD');
+assert.equal(conversion.lead_id, redirected.sri_lead_id);
+assert.equal(context.source.gclid, undefined, 'No click ID is needed for offer conversions');
+assert.equal(thankYou.fireAdsLeadSubmitOnce(context), null, 'Refresh must not duplicate an offer conversion');
+assert.equal(thankYou.fireAdsLeadSubmitOnce({ ...context, offer: { ...context.offer, projectType: 'retail' } }), null, 'Changed project types must not replay converted IDs');
+const gtmModel = { projectType: 'retail', lead_type: 'roof_replacement', ...conversion };
+assert.equal(gtmModel.projectType, 'repair', 'An offer must replace earlier canonical project classification');
+assert.equal(gtmModel.lead_type, 'roof_repair', 'Repair offers must match the existing repair tag');
+const expectedLeadTypes = { retail: 'roof_replacement', repair: 'roof_repair', inspection: 'roof_repair' };
+for (const source of [{ page: '/special-offers/fixture' }, { page: '/special-offers/fixture', gclid: 'synthetic-click' }]) {
+  for (const projectType of ['retail', 'repair', 'inspection']) {
+    const offerEvent = thankYou.buildAdsLeadDataLayerEvent(thankYou.buildThankYouContext({ ...redirected, source }, projectType));
+    assert.equal(offerEvent.projectType, projectType);
+    assert.equal(offerEvent.conversion_value, values[projectType]);
+    assert.equal(offerEvent.lead_type, expectedLeadTypes[projectType]);
+  }
+}
+// A future config edit to zero must remain zero; CMS no longer owns any amount.
+const originalRepairValue = values.repair;
+try {
+  values.repair = 0;
+  assert.equal(thankYou.buildAdsLeadDataLayerEvent(context).conversion_value, 0);
+} finally {
+  values.repair = originalRepairValue;
+}
+for (const projectType of invalidProjectTypes) {
+  assert.equal(thankYou.buildAdsLeadDataLayerEvent(thankYou.buildThankYouContext(redirected, projectType)), null, 'Malformed browser context must not invent a project type');
+}
+assert.equal(thankYou.buildAdsLeadDataLayerEvent({ ...context, offer: { slug: 'fixture', conversionValue: 123 } }), null, 'The removed numeric offer contract is not accepted');
+assert.equal(thankYou.buildAdsLeadDataLayerEvent({ ...context, offer: undefined }), null);
 assert.doesNotMatch(
   JSON.stringify(events),
   /coupon@example|Synthetic failure|9415550100|"firstName":"Synthetic"/,

@@ -471,6 +471,15 @@ runtime and two-release acceptance gates.
 
 ## Publishing special offers in Directus
 
+- `project_type` is a required-at-build dropdown with exactly `retail`, `repair`,
+  or `inspection`. The CMS default is `repair`. Every published offer for this
+  client requires one of these values, including expired, non-featured and
+  `noindex` records. Fresh capture and sealed-snapshot validation reject missing
+  or invalid types. Changes take effect only after a new site build is deployed.
+  Accepted coupon requests carry the captured type in browser-only thank-you
+  context. `/thank-you` uses the shared `lib/lead-capture/conversion-values.ts`
+  map and project routing for `ads_lead_submit`; no per-offer numeric value or
+  special Ads classification remains. The n8n offer payload is unchanged.
 - `eyebrow` and `introduction` are required for published offers. Drafts may be
   incomplete. Both are plain text, shared by the offer hero and featured popup;
   the hero displays the full introduction without truncation. The eyebrow appears

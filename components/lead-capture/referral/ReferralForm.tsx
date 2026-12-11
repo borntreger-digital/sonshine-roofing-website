@@ -205,6 +205,7 @@ export default function ReferralForm() {
         smsMarketingConsent: 'no',
       },
       details: {
+        projectType: 'retail',
         referralProgram: 'homeowner-referral-program',
         referrer: {
           firstName: trim(form.referrerFirstName),

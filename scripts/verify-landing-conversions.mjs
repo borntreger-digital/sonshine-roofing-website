@@ -36,58 +36,72 @@ function load(filename) {
 }
 const thankYou = load('lib/lead-capture/thank-you.ts');
 const attribution = load('lib/lead-capture/attribution.ts');
-const fixtures = [
-  ['/landing/roof-replacement', 'retail', '20-plus-years', 'shingle', 2500, 'roof_replacement'],
-  ['/landing/roof-repair', 'repair', '10-15-years', 'tile', 1100, 'roof_repair'],
-  ['/landing/financing', 'retail', '20-plus-years', 'tile', 3000, 'roof_replacement'],
-  ['/landing/roof-replacement', 'retail', undefined, undefined, 1500, 'roof_replacement'],
-  ['/landing/roof-repair', 'repair', undefined, undefined, 300, 'roof_repair'],
-  ['/landing/financing', 'retail', undefined, undefined, 1500, 'roof_replacement'],
-];
-for (const [index, [page, projectType, roofAge, roofType, value, leadType]] of fixtures.entries()) {
+const { LEAD_CONVERSION_VALUES: values } = load('lib/lead-capture/conversion-values.ts');
+assert.deepEqual(Object.keys(values).sort(), ['inspection', 'repair', 'retail', 'something-else']);
+for (const value of Object.values(values)) {
+  assert.ok(Number.isFinite(value) && value >= 0, 'Config values must be finite nonnegative numbers');
+  assert.equal(Number(value.toFixed(2)), value, 'USD config values must have at most two decimal places');
+}
+const routes = ['/contact-us', '/', '/roof-replacement-sarasota-fl', '/roof-repair', '/roof-inspection', '/landing/roof-replacement', '/landing/roof-repair', '/landing/financing'];
+const leadTypes = { retail: 'roof_replacement', repair: 'roof_repair', inspection: 'roof_repair', 'something-else': 'other' };
+let index = 0;
+for (const page of routes) for (const projectType of Object.keys(values)) {
   window.history.replaceState({}, '', `${page}?gclid=synthetic-click&utm_source=google&utm_medium=cpc&utm_campaign=synthetic`);
   attribution.captureLeadAttributionFromCurrentUrl();
   const stored = attribution.getLeadAttributionForSubmit();
   assert.equal(stored.gclid, 'synthetic-click');
   assert.equal(stored.utm_campaign, 'synthetic');
   const payload = {
-    sri_lead_id: `sri_landing_synthetic_${index}`,
-    formType: 'contact-lead',
-    submittedAt: new Date().toISOString(),
-    source: { ...stored, page },
+    sri_lead_id: `sri_landing_synthetic_${index++}`, formType: 'contact-lead',
+    submittedAt: new Date().toISOString(), source: { ...stored, page },
     address: { city: 'Sarasota', zip: '34240' },
-    details: { projectType, roofAge, roofType },
+    // Old qualification data must neither affect values nor survive new context storage.
+    details: { projectType, roofAge: '20-plus-years', roofType: 'metal' },
   };
   thankYou.persistThankYouContext(payload);
   const context = thankYou.readThankYouContext(payload.sri_lead_id);
-  assert.equal(context.source.page, page);
+  assert.deepEqual(context.details, { projectType });
   assert.equal(context.source.gclid, 'synthetic-click');
-  assert.equal(context.source.utm_campaign, 'synthetic');
   const event = thankYou.fireAdsLeadSubmitOnce(context);
+  assert.equal(event.conversion_value, values[projectType]);
+  assert.equal(event.projectType, projectType);
+  assert.equal(event.lead_type, leadTypes[projectType]);
   assert.equal(event.form_location, page);
-  assert.equal(event.conversion_value, value);
   assert.equal(event.currency, 'USD');
-  assert.equal(event.lead_type, leadType);
   assert.equal(event.lead_id, payload.sri_lead_id);
-  assert.equal(event.city, 'Sarasota');
-  assert.equal(event.zip, '34240');
+  assert.equal(event.city, 'Sarasota'); assert.equal(event.zip, '34240');
+  assert.equal('roof_age_bucket' in event, false); assert.equal('current_roof_type' in event, false);
   assert.equal(thankYou.fireAdsLeadSubmitOnce(context), null, 'Refresh must not duplicate a lead');
 }
-assert.equal(window.__gtmQueue.length, fixtures.length);
+assert.equal(window.__gtmQueue.length, index, 'Delayed GTM receives each eligible event only once');
 assert.equal(thankYou.readThankYouContext('sri_missing_context'), null);
 const baseContext = {
-  sri_lead_id: 'sri_organic_synthetic',
-  formType: 'financing-calculator',
-  submittedAt: new Date().toISOString(),
-  source: { page: '/financing' },
-  details: { projectType: 'retail', roofAge: '20-plus-years', roofType: 'tile' },
+  sri_lead_id: 'sri_legacy_synthetic', formType: 'contact-lead',
+  submittedAt: new Date().toISOString(), source: { page: '/unrelated-page' },
 };
-assert.equal(thankYou.buildAdsLeadDataLayerEvent(baseContext).conversion_value, 1500);
-for (const formType of ['special-offer', 'feedback']) {
-  assert.equal(thankYou.buildAdsLeadDataLayerEvent({ ...baseContext, formType }), null);
+for (const formType of ['financing-calculator', 'feedback']) {
+  assert.equal(thankYou.buildAdsLeadDataLayerEvent({ ...baseContext, formType, details: { projectType: 'retail' } }), null);
 }
-assert.equal(thankYou.buildAdsLeadDataLayerEvent({
-  ...baseContext, formType: 'contact-lead', source: { page: '/roof-inspection' },
-  details: { projectType: 'other', roofAge: '10-15-years', roofType: 'metal' },
-}).conversion_value, 1100);
-console.log('Verified landing source/attribution, six value cases, once-per-lead events and organic conversion exceptions. No network requests.');
+for (const projectType of [undefined, '', 'Not provided', 'unknown', 'toString']) {
+  assert.equal(thankYou.buildAdsLeadDataLayerEvent({ ...baseContext, details: { projectType } }), null);
+}
+const legacyInspection = thankYou.buildAdsLeadDataLayerEvent({ ...baseContext, details: { projectType: 'maintenance', roofAge: '20-plus-years', roofType: 'tile' } });
+assert.equal(legacyInspection.projectType, 'inspection');
+assert.equal(legacyInspection.conversion_value, values.inspection);
+for (const details of [undefined, { projectType: 'retail' }]) {
+  const referral = thankYou.buildAdsLeadDataLayerEvent({ ...baseContext, formType: 'referral', details });
+  assert.equal(referral.projectType, 'retail'); assert.equal(referral.conversion_value, values.retail);
+}
+// An unrecognized stored value is not silently upgraded into a referral conversion.
+thankYou.persistThankYouContext({ ...baseContext, formType: 'referral', details: { projectType: 'unknown' } });
+assert.equal(thankYou.buildAdsLeadDataLayerEvent(thankYou.readThankYouContext(baseContext.sri_lead_id)), null);
+// The existing converted-ID store suppresses already-converted legacy contexts after the value change.
+const convertedId = 'sri_landing_synthetic_0';
+assert.equal(thankYou.fireAdsLeadSubmitOnce({ ...baseContext, sri_lead_id: convertedId, details: { projectType: 'maintenance' } }), null);
+// Storage access failure falls back to the existing cookie contract.
+Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new Error('storage blocked'); } });
+const cookieContext = { ...baseContext, sri_lead_id: 'sri_cookie_only', details: { projectType: 'something-else' } };
+thankYou.persistThankYouContext(cookieContext);
+assert.equal(thankYou.fireAdsLeadSubmitOnce(thankYou.readThankYouContext(cookieContext.sri_lead_id)).conversion_value, values['something-else']);
+assert.equal(thankYou.fireAdsLeadSubmitOnce(cookieContext), null);
+console.log(`Verified ${index} config-driven value/page cases, canonical/legacy contexts, exclusion, attribution, queue and dedupe. No network requests.`);

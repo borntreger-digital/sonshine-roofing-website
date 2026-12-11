@@ -13,7 +13,7 @@ const payload = {
   submittedAt: '2026-12-04T00:00:00Z', source: { page: '/fixture' },
   contact: { firstName: 'Synthetic', lastName: 'Fixture', email: 'fixture@example.com', phone: '2025550100' },
   smsConsent: { projectSms: 'no', marketingSms: 'no' },
-  details: {}, antiSpam: { cfToken: 'synthetic-token' },
+  details: { projectType: 'repair' }, antiSpam: { cfToken: 'synthetic-token' },
 };
 
 function scenario(mode, responseData = { success: true }, { missingSecret = false } = {}) {
@@ -24,10 +24,11 @@ function scenario(mode, responseData = { success: true }, { missingSecret = fals
   };
   const timers = new Map();
   let timerId = 0, providerCalls = 0, forwards = 0;
-  const signals = [], diagnostics = [], bodies = [];
+  const signals = [], diagnostics = [], bodies = [], forwarded = [];
   const mockFetch = async (url, options) => {
     if (url === receiverUrl) {
       forwards++;
+      forwarded.push(JSON.parse(options.body));
       return mode === 'delivery-failure'
         ? Response.json({ ok: false, error: 'Synthetic delivery failure' }, { status: 502 })
         : Response.json({ ok: true });
@@ -84,7 +85,7 @@ function scenario(mode, responseData = { success: true }, { missingSecret = fals
     send: (body = payload, origin = 'https://example.test') => POST(new Request('https://example.test/api/lead', {
       method: 'POST', headers: { 'content-type': 'application/json', origin }, body: JSON.stringify(body),
     })),
-    timers, signals, diagnostics, bodies,
+    timers, signals, diagnostics, bodies, forwarded,
     get providerCalls() { return providerCalls; },
     get forwards() { return forwards; },
   };
@@ -168,4 +169,44 @@ for (const mode of ['fetch-timeout', 'body-timeout']) {
   assert.equal(fixture.providerCalls, 0); assert.equal(fixture.forwards, 0);
   pass('Origin, required-token and honeypot guards still run before verification/delivery');
 }
-console.log(`Verified ${checks} provider-failure contracts with synthetic data and no network requests.`);
+for (const projectType of ['repair', 'retail', 'inspection', 'something-else', 'maintenance']) {
+  const fixture = scenario('pass');
+  const response = await fixture.send({ ...payload, details: { projectType, notes: 'Synthetic note', roofAge: '20-plus-years', roofType: 'tile', amount: 50000, quizSummary: 'Retired', scores: {}, helpTopics: ['Retired'], helpTopicLabels: ['Retired'], helpSummary: 'Retired', preferredContact: 'email', bestTime: 'morning', bestTimeLabel: 'Morning' } });
+  assert.equal(response.status, 200);
+  assert.equal(fixture.forwarded[0].details.projectType, projectType === 'maintenance' ? 'inspection' : projectType);
+  assert.equal(fixture.forwarded[0].details.notes, 'Synthetic note');
+  for (const key of ['roofAge', 'roofAgeLabel', 'roofType', 'roofTypeLabel', 'amount', 'quizSummary', 'scores', 'helpTopics', 'helpTopicLabels', 'helpSummary', 'preferredContact', 'bestTime', 'bestTimeLabel']) {
+    assert.equal(key in fixture.forwarded[0].details, false);
+  }
+}
+pass('Four project choices and old maintenance input forward canonical values without retired fields');
+for (const projectType of [undefined, '', 'Not provided', 'unknown', 'toString']) {
+  const fixture = scenario('pass');
+  const response = await fixture.send({ ...payload, details: { projectType } });
+  assert.equal(response.status, 400);
+  assert.ok((await response.json()).fieldErrors['details.projectType']);
+  assert.equal(fixture.providerCalls, 0); assert.equal(fixture.forwards, 0);
+}
+pass('Missing or unsupported contact project types fail before provider and delivery calls');
+{
+  const fixture = scenario('pass');
+  assert.equal((await fixture.send({ ...payload, formType: 'financing-calculator' })).status, 400);
+  assert.equal(fixture.providerCalls, 0); assert.equal(fixture.forwards, 0);
+  pass('Retired calculator submissions cannot enter active lead delivery');
+}
+for (const projectType of [undefined, 'retail']) {
+  const fixture = scenario('pass');
+  assert.equal((await fixture.send({ ...payload, formType: 'referral', details: {
+    projectType, project: { type: 'full-roof-replacement' }, referredHomeowner: { phone: '2025550199' },
+  } })).status, 200);
+  assert.equal(fixture.forwarded[0].details.projectType, 'retail');
+  assert.equal(fixture.forwarded[0].details.referredHomeowner.phone, '12025550199');
+}
+pass('Current and old replacement-referral payloads normalize to retail while preserving homeowner phone handling');
+for (const [formType, details] of [['special-offer', {}], ['feedback', { message: 'Synthetic feedback' }]]) {
+  const fixture = scenario('pass');
+  assert.equal((await fixture.send({ ...payload, formType, details })).status, 200);
+  assert.equal(fixture.forwarded[0].details.projectType, undefined);
+}
+pass('Feedback and special-offer contracts do not require a project choice');
+console.log(`Verified ${checks} provider and API contracts with synthetic data and no network requests.`);

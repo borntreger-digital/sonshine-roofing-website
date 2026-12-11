@@ -154,14 +154,6 @@ try {
   assert.equal(hydrationErrors.length,0); assert.doesNotMatch(document.body.textContent,/Checking hours/);
   await clean();
 
-  const Estimator = load('components/lead-capture/financing/MonthlyEstimator.tsx').default;
-  document.cookie=`ss_financing_calc=${encodeURIComponent(JSON.stringify({unlocked:true,amount:22000,scores:{serviceFinanceScore:75,ygreneScore:25}}))}; Path=/`;
-  assert.doesNotMatch(renderToString(React.createElement(Estimator)),/\$22,000/,'Server ignores browser cookie');
-  await mount(Estimator);
-  assert.match(document.body.textContent,/22,000/,'Client mount restores persisted calculator amount');
-  assert.match(document.body.textContent,/75/,'Reduced-motion scores show their final value');
-  await clean(); document.cookie='ss_financing_calc=; Max-Age=0; Path=/';
-
   const Toc = load('components/global-nav/static-pages/TocFromHeadings.tsx').default;
   dom.reconfigure({url:'https://example.test/article#first-heading'});
   document.body.insertAdjacentHTML('beforeend','<article id="article-root"><h2>First heading</h2><h2 data-toc-exclude>Hidden heading</h2></article>');
@@ -296,5 +288,5 @@ try {
   await act(async () => reviewLink.focus());
   assert.equal(document.activeElement, reviewLink, 'The styled review link retains keyboard focus ownership');
   await clean();
-  console.log('Analytics gates/queue, React hydration/clock, restored calculator, reduced motion, DOM headings, shared photo viewer/article boundaries, desktop menu and review CTA checks passed.');
+  console.log('Analytics gates/queue, React hydration/clock, restored reduced motion, DOM headings, shared photo viewer/article boundaries, desktop menu and review CTA checks passed.');
 } finally { await clean(); dom.window.close(); }

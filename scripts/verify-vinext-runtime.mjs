@@ -249,7 +249,7 @@ try {
     submittedAt: '2026-10-26T12:00:00Z', source: { page: '/contact-us', gclid: 'synthetic-click', utm_source: 'fixture', utm_campaign: 'vinext' },
     contact: { firstName: 'Synthetic', lastName: 'Fixture', email: 'synthetic@example.com', phone: '9415550100' },
     smsConsent: { projectSms: 'no', marketingSms: 'yes' },
-    details: { projectType: 'roof-replacement' }, antiSpam: { cfToken: 'synthetic-token' },
+    details: { projectType: 'retail' }, antiSpam: { cfToken: 'synthetic-token' },
   };
   const send = (body = payload, requestOrigin = origin) => get('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json', origin: requestOrigin }, body: JSON.stringify(body) });
   assert.equal((await send(payload, 'https://untrusted.example')).status, 403);
