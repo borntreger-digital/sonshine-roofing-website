@@ -227,7 +227,7 @@ function LeadFormSubmitSection({ status, waiting }: LeadFormSubmitSectionProps) 
 }
 
 export default function EstimateRequestForm() {
-  const { phone, phoneHref } = useSiteSettings();
+  const { phone } = useSiteSettings();
   const projectErrorId = useId();
   const pathname = usePathname() || '/';
   const utm = useUtmParams();
@@ -240,8 +240,8 @@ export default function EstimateRequestForm() {
   const requestInFlight = useRef(false);
   const retryIdentity = useRef<{ draft: string; leadId: string } | null>(null);
 
-  const formHeading = 'Book a FREE Estimate';
-  const renderedFormHeading = renderHighlight(formHeading, 'FREE', 'text-(--brand-cyan)');
+  const formHeading = 'How Can We Help?';
+  const renderedFormHeading = renderHighlight(formHeading, 'We Help', 'text-(--brand-cyan)');
 
   const setField: SetFormField = (field, value) => {
     verification.cancel();
@@ -380,31 +380,18 @@ export default function EstimateRequestForm() {
             {renderedFormHeading}
           </h2>
           <p className="mt-1 max-w-lg leading-6 text-slate-300 text-lg">
-            Tell us how to contact you and we&apos;ll reach out shortly.
+            Give us a few details and we&apos;ll reach out shortly.
           </p>
-          <div className="mt-4">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.22em] text-orange-300">
-                Need help right now?
-              </p>
-              <p className="mt-1 text-lg text-slate-300">
-                Call{' '}
-                <a href={phoneHref} className="font-semibold text-blue-200">
-                  {phone}
-                </a>{' '}
-                to reach our office.
-              </p>
-            </div>
-          </div>
         </div>
 
         <LeadFormAlert message={globalError} />
+        <LeadFormContactFields form={form} errors={errors} onFieldChange={setField} />
         <fieldset className="mt-6 min-w-0" aria-invalid={Boolean(errors.projectType)} aria-describedby={errors.projectType ? projectErrorId : undefined}>
-          <legend className="text-sm font-semibold text-slate-300">How can we help?*</legend>
+          <legend className="text-sm font-semibold text-slate-300">Select an option below*</legend>
           <div className="mt-3 grid grid-cols-2 gap-3">
             {PROJECT_OPTIONS.map((option) => (
               <label key={option.value} className={cn(
-                'flex min-h-11 cursor-pointer items-center justify-center rounded-lg border px-3 py-3 text-center text-sm font-semibold leading-snug focus-within:ring-2 focus-within:ring-(--brand-orange)',
+                'flex min-h-16 cursor-pointer items-center justify-center rounded-lg border px-3 py-3 text-center text-sm font-semibold leading-snug focus-within:ring-2 focus-within:ring-(--brand-orange)',
                 form.projectType === option.value
                   ? 'border-slate-200 bg-(--brand-orange) text-(--brand-orange-foreground)'
                   : 'border-white/20 bg-white/4 text-slate-300 hover:bg-white/10',
@@ -420,7 +407,6 @@ export default function EstimateRequestForm() {
           </div>
           {errors.projectType && <p id={projectErrorId} className="mt-2 text-sm font-medium text-red-200">{errors.projectType}</p>}
         </fieldset>
-        <LeadFormContactFields form={form} errors={errors} onFieldChange={setField} />
         <LeadFormEnding
           className="mt-6"
           verification={<LeadFormVerification verification={verification} />}

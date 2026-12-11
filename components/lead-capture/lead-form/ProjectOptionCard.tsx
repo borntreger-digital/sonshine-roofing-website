@@ -8,7 +8,7 @@ export const PROJECT_OPTION_CARD_UNSELECTED_CLASS =
   'border-blue-200 bg-white hover:border-(--brand-blue) hover:shadow-md';
 export const PROJECT_OPTION_CARD_SELECTED_CLASS =
   'border-(--brand-blue) bg-sky-50 ring-1 ring-(--brand-blue) shadow-sm';
-export const SECTION_TITLE_BASE_CLASS = 'text-xl font-semibold tracking-wide text-slate-700 sm:text-2xl';
+export const SECTION_TITLE_BASE_CLASS = 'text-xl font-semibold tracking-wide font-display text-slate-700 sm:text-2xl';
 export const SECTION_EYELASH = 'my-1 text-sm text-slate-500';
 
 export function ChoiceIndicator({ selected }: { selected: boolean }) {
@@ -51,10 +51,10 @@ export function ProjectOptionCardContent({ option, headingLevel = 4, variant = '
           )}
         </div>
         <div className="space-y-2 px-1 py-2 @sm:p-2 @lg:p-3">
-          <Heading className="flex min-h-11 items-center justify-center text-center font-display text-xs font-semibold uppercase leading-snug text-slate-800 [overflow-wrap:anywhere] @sm:text-sm @lg:text-base">
+          <Heading className="flex min-h-11 items-center justify-center text-center font-display text-xs font-semibold uppercase leading-snug text-slate-800 wrap-anywhere @sm:text-sm @lg:text-base">
             {label}
           </Heading>
-          {description && <p className="text-center text-xs leading-relaxed text-slate-600 [overflow-wrap:anywhere] @lg:text-sm">{description}</p>}
+          {description && <p className="text-center text-xs leading-relaxed text-slate-600 wrap-anywhere @lg:text-sm">{description}</p>}
         </div>
       </div>
     );

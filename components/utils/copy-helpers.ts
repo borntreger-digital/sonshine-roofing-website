@@ -2,6 +2,15 @@ export const DEFAULT_COPIED_MESSAGE = "Copied to clipboard";
 export const DEFAULT_EMPTY_MESSAGE = "Nothing to copy";
 export const DEFAULT_ERROR_MESSAGE = "Unable to copy content right now";
 
+export function phoneNumberFromHref(href: string | null | undefined): string | null {
+  if (!href?.startsWith('tel:')) return null;
+  const number = href.slice(4).trim();
+  const digits = number.replace(/\D/g, '');
+  return /^\+?[\d\s().-]+$/.test(number) && digits.length >= 7 && digits.length <= 15
+    ? number
+    : null;
+}
+
 export async function writeToClipboard(text: string) {
   if (typeof navigator !== "undefined" && navigator?.clipboard?.writeText) {
     await navigator.clipboard.writeText(text);

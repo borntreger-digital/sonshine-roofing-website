@@ -20,7 +20,7 @@ type Props = {
 };
 
 export default function ServiceNavigation({
-  heading = 'How Can We Help?', headingId, highlightText, embedded = false, trustPills,
+  heading = 'Roofing Services', headingId, highlightText, embedded = false, trustPills,
   description = 'Explore our roofing services and homeowner resources to find the right next step.',
 }: Props = {}) {
   return (

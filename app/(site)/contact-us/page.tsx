@@ -115,7 +115,7 @@ export default async function Page() {
                   </div>
 
                   <div>
-                    <div className="flex flex-row items-center gap-2">
+                    <div className="flex flex-row items-center gap-2" data-phone-copy>
                       <SmartLink
                         href={phoneHref}
                         className={contactInfoPillBase}
@@ -125,7 +125,7 @@ export default async function Page() {
                         <Smartphone className={contactInfoIconStyles} aria-hidden="true" />
                         <p className="font-semibold">{phoneDisplay}</p>
                       </SmartLink>
-                      <CopyButton copyContent={phoneDisplay} ariaLabel="Copy phone number" />
+                      <CopyButton copyContent={phoneDisplay} copyFromPhoneLink ariaLabel="Copy phone number" />
                     </div>
                     <p className="mt-2 lg:hidden text-xs md:text-sm text-slate-500">Tap to call</p>
                   </div>
@@ -186,7 +186,7 @@ export default async function Page() {
                   </div>
 
                   <div>
-                    <div className="flex flex-row items-center gap-2">
+                    <div className="flex flex-row items-center gap-2" data-phone-copy>
                       <SmartLink
                         href={phoneHref}
                         className={contactInfoPillBase}
@@ -196,7 +196,7 @@ export default async function Page() {
                         <Smartphone className={contactInfoIconStyles} aria-hidden="true" />
                         <p className="font-semibold">{phoneDisplay}</p>
                       </SmartLink>
-                      <CopyButton copyContent={phoneDisplay} ariaLabel="Copy phone number" />
+                      <CopyButton copyContent={phoneDisplay} copyFromPhoneLink ariaLabel="Copy phone number" />
                     </div>
                     <p className="lg:hidden text-xs md:text-sm text-slate-500">Tap to call</p>
                   </div>

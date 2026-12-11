@@ -64,8 +64,8 @@ export default async function Page({ params }: { params: Promise<Params> }) {
         <ReviewsCarousel />
       </div>
       <ServiceNavigation
-        heading="How Can We Help?"
-        highlightText={"How"}
+        heading="Roofing Services"
+        highlightText={"Roofing"}
       />
       <div className={reviewsLayout}>
         <HeroTrustBar />

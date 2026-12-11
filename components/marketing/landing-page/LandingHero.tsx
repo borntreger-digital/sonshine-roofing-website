@@ -20,7 +20,7 @@ type HeroProps = {
 export default function Hero({
   variant = 'home',
   title = 'The BEST Roofing Company in Sarasota, Manatee, and Charlotte Counties for over 39 years',
-  highlightText = ['BEST', 'over 39 years'],
+  highlightText = ['BEST', 'Sarasota, Manatee', 'Charlotte', 'over 39 years'],
   description,
 }: HeroProps) {
   const { heroImage, licenseNumber, licenseUrl } = useSiteSettings();

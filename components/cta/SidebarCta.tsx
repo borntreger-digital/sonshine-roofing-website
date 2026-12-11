@@ -38,7 +38,7 @@ export default async function SidebarCta({ embedded = false }: { embedded?: bool
         Contact Us
         <ArrowRight className={arrowIconStyles} />
       </SmartLink>
-      <div className="flex flex-row justify-between gap-2">
+      <div className="flex flex-row justify-between gap-2" data-phone-copy>
         <SmartLink
           href={phoneHref}
           className={`${buttonStyles} btn-outline phone-affordance`}
@@ -50,6 +50,7 @@ export default async function SidebarCta({ embedded = false }: { embedded?: bool
         <CopyButton
           className="mt-2"
           copyContent={phoneHref.replace(/^tel:/, '')}
+          copyFromPhoneLink
           ariaLabel="Copy phone number"
         />
       </div>

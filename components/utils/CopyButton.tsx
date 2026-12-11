@@ -7,11 +7,13 @@ import { cn } from "@/lib/utils";
 import {
   getStatusMessage,
   normalizeCopyContent,
+  phoneNumberFromHref,
   writeToClipboard,
 } from "./copy-helpers";
 
 type CopyButtonProps = {
   copyContent: string | number | null | undefined;
+  copyFromPhoneLink?: boolean;
   className?: string;
   ariaLabel?: string;
   srLabel?: string;
@@ -26,6 +28,7 @@ const DEFAULT_DURATION_MS = 1500;
 
 export default function CopyButton({
   copyContent,
+  copyFromPhoneLink = false,
   className,
   ariaLabel,
   srLabel,
@@ -48,13 +51,18 @@ export default function CopyButton({
     []
   );
 
-  async function handleCopy() {
+  async function handleCopy(event: React.MouseEvent<HTMLButtonElement>) {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
 
-    const { content, hasContent } = normalizeCopyContent(copyContent);
+    // Read at click time because Google can replace the number after hydration.
+    const phoneLink = copyFromPhoneLink
+      ? event.currentTarget.closest('[data-phone-copy]')?.querySelector('a[href^="tel:"]')
+      : null;
+    const currentPhone = phoneNumberFromHref(phoneLink?.getAttribute('href'));
+    const { content, hasContent } = normalizeCopyContent(currentPhone ?? copyContent);
 
     if (!hasContent) {
       setCopied(false);
