@@ -88,8 +88,8 @@ export default async function Page() {
         </div>
       </Hero>
       <Section>
-        <div className="grid px-2 gap-4 lg:grid-cols-[minmax(0,1fr)_320px] overflow-visible items-start">
-          <div id="article-root" className={`${copyStyles.flow} prose min-w-0 max-lg:max-w-none`}>
+        <div className="grid px-2 gap-6 lg:grid-cols-[minmax(0,1fr)_320px] overflow-visible items-start">
+          <div id="article-root" className={`${copyStyles.flow} min-w-0 max-lg:max-w-none`}>
             {/* JSON-LD: WebPage + BreadcrumbList */}
             <JsonLd data={webPageLd} />
             <JsonLd data={breadcrumbsLd} />
@@ -109,7 +109,7 @@ export default async function Page() {
               inside the home.
             </p>
 
-            <figure className="not-prose">
+            <figure>
               <div className="relative aspect-4/3 overflow-hidden rounded-lg">
                 <StaticImage crop
                   src="static:roof-maintenance-saves-money-graphic"

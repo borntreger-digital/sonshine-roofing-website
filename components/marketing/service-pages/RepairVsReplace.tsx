@@ -75,10 +75,10 @@ export default async function RepairVsReplace() {
             </h2>
             <div className="grid items-start gap-4">
                 {decisionSections.map(({ id, heading, items }) => (
-                    <AccordionGroup key={id} title={heading} headingLevel={3} headingId={`decision-${id}`} className="not-prose">
+                    <AccordionGroup key={id} title={heading} headingLevel={3} headingId={`decision-${id}`}>
                         {items.map(({ summary, description }) => (
                             <Accordion key={summary} summary={<h4 className={accordionTitleClass}>{summary}</h4>} proseBody={false}>
-                                <p>{description}</p>
+                                <p className="text-lg">{description}</p>
                             </Accordion>
                         ))}
                     </AccordionGroup>

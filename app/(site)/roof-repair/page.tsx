@@ -111,8 +111,8 @@ export default async function Page() {
         </div>
       </Hero>
       <Section>
-        <div className="grid gap-4 px-2 lg:grid-cols-[minmax(0,1fr)_320px] overflow-visible items-start">
-          <div id="article-root" className={`${copyStyles.flow} prose min-w-0 max-lg:max-w-none`}>
+        <div className="grid gap-6 px-2 lg:grid-cols-[minmax(0,1fr)_320px] overflow-visible items-start">
+          <div id="article-root" className={`${copyStyles.flow} min-w-0 max-lg:max-w-none`}>
             {/* JSON-LD: WebPage + BreadcrumbList */}
             <JsonLd data={webPageLd} />
             <JsonLd data={breadcrumbsLd} />

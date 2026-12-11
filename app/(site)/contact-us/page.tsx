@@ -133,7 +133,7 @@ export default async function Page() {
               </div>
             </div>
 
-            <aside className={copy.note}>
+            <aside className={`${copy.note} mt-0!`}>
               <p>Replacing your roof and want a ballpark estimate without the wait?</p>
               <SmartLink href="/instant-quote" className="text-(--brand-blue) semibold text-lg">
                 Try QuickQuote Instead

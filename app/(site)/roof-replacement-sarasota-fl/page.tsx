@@ -24,7 +24,7 @@ import { Suspense } from 'react';
 import { getPersonProfileImage } from '@/lib/content/persons';
 import copy from '@/components/marketing/Copy.module.css';
 
-const figureStyles = `${copyStyles.media} not-prose`;
+const figureStyles = `${copyStyles.media}`;
 const liStyles = 'relative pl-4';
 const stepperStyles = 'absolute left-[-5px] top-2 h-2 w-2 rounded-full bg-[#0045d7]';
 
@@ -135,8 +135,8 @@ export default async function Page() {
         </div>
       </Hero>
       <Section>
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] overflow-visible items-start px-2">
-          <div id="article-root" className={`${copyStyles.flow} prose min-w-0 max-lg:max-w-none`}>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] overflow-visible items-start px-2">
+          <div id="article-root" className={`${copyStyles.flow} min-w-0 max-lg:max-w-none`}>
             {/* JSON-LD: WebPage + BreadcrumbList + HowTo */}
             <JsonLd data={webPageLd} />
             <JsonLd data={breadcrumbsLd} />
@@ -170,7 +170,7 @@ export default async function Page() {
               />
             </Suspense>
 
-            <AccordionGroup title="What should you know before getting a roof replacement?" className="not-prose my-8">
+            <AccordionGroup title="What should you know before getting a roof replacement?" className="my-8">
             <Accordion
               summary={<h3 className={accordionTitleClass}>Know your contractor</h3>}
               proseBody={false}
@@ -379,7 +379,7 @@ export default async function Page() {
               contentClassName={copyStyles.flow}
             >
               {/* Stepper timeline (#4) */}
-              <ol className="my-4 not-prose border-blue-100 pl-6 space-y-4">
+              <ol className="my-4 border-blue-100 pl-6 space-y-4">
                 <li className={liStyles}>
                   <span className={stepperStyles} />
                   <p className="m-0">

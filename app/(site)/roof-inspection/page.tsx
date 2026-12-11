@@ -113,8 +113,8 @@ export default async function Page() {
         justifyStart
       />
       <Section>
-        <div className="grid gap-4 px-2 lg:grid-cols-[minmax(0,1fr)_320px] overflow-visible items-start">
-          <div id="article-root" className={`${copyStyles.flow} prose min-w-0 max-lg:max-w-none`}>
+        <div className="grid gap-6 px-2 lg:grid-cols-[minmax(0,1fr)_320px] overflow-visible items-start">
+          <div id="article-root" className={`${copyStyles.flow} min-w-0 max-lg:max-w-none`}>
             {/* JSON-LD: WebPage, BreadcrumbList, HowTo and Service */}
             <JsonLd data={webPageLd} />
             <JsonLd data={breadcrumbsLd} />
@@ -133,7 +133,7 @@ export default async function Page() {
 
             <aside
               aria-label="Roof check-up price"
-              className="not-prose mt-6 flex flex-col gap-5 rounded-xl border border-orange-200 border-l-4 border-l-(--brand-orange) bg-orange-50 p-5 xl:flex-row xl:items-center xl:justify-between"
+              className="mt-6 flex flex-col gap-5 rounded-xl border border-orange-200 border-l-4 border-l-(--brand-orange) bg-orange-50 p-5 xl:flex-row xl:items-center xl:justify-between"
             >
               <div>
                 <div className="flex flex-wrap items-center gap-3">
@@ -209,12 +209,12 @@ export default async function Page() {
 
             <TipTopRoofCheckup />
 
-            <div className={`${copyStyles.section} not-prose flex flex-row justify-between`}>
+            <div className={`${copyStyles.section} flex flex-row justify-between`}>
               <h2 className={`${copyStyles.heading} mb-4 md:mb-5`}>
                 Why do I need a roof inspection?
               </h2>
             </div>
-            <div className={`${copyStyles.flow} prose max-lg:max-w-none`}>
+            <div className={`${copyStyles.flow} max-lg:max-w-none`}>
               <p>
                 A roof can protect your home for 20 years, but only if someone is paying attention.
               </p>
@@ -229,7 +229,7 @@ export default async function Page() {
                 <SmartLink href="https://www.nrca.net">(nrca.net)</SmartLink> recommends two
                 inspections per year to prevent premature roof failure.
               </p>
-              <figure className="not-prose mt-4">
+              <figure className="mt-4">
                 <div className="relative aspect-4/3 overflow-hidden rounded-lg">
                   <StaticImage
                     src={nathanImage.url}
