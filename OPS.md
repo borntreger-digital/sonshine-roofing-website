@@ -9,9 +9,13 @@ configuration and general smoke checks live in [DEPLOY.md](DEPLOY.md).
 - When `ALLOWED_ORIGIN` is populated, the route rejects requests whose present
   Origin or Referer origin is not in the comma-separated allowlist. Requests
   with neither header continue to validation.
-- The route silently accepts honeypot submissions, validates the v2 payload,
-  verifies `antiSpam.cfToken` with Cloudflare Turnstile, and then forwards the
-  normalized payload to n8n.
+- After origin and bounded JSON checks, a stale `formType=feedback` request
+  receives HTTP 400 with office contact guidance, even if the honeypot is
+  filled. It reaches neither Turnstile nor n8n. The retired form cannot
+  create an inquiry or transfer a message, rating or contact details.
+- Active forms retain the silent honeypot response. Otherwise the route
+  validates the v2 payload, verifies `antiSpam.cfToken` with Cloudflare
+  Turnstile and forwards the normalized payload to n8n.
 - n8n receives `Content-Type: application/json`, the shared secret in
   `x-ss-secret`, and the canonical site origin.
 - Forwarding times out after seven seconds. Upstream rejection or timeout is
@@ -26,8 +30,14 @@ Required server variables:
 `ALLOWED_ORIGIN` is optional but should contain the production apex and `www`
 origins in production.
 
-QuickQuote does not use `/api/lead`. Its vendor script submits to QuickQuote,
-while the site translates the vendor success event into analytics events.
+The native webhook in `Website Lead Router` must allow only the three form
+types below. Stop retired, missing and unknown types before logging, CRM
+creation or email. Verify the [deployment sequence](DEPLOY.md#lead-delivery-n8n)
+when changing the receiver. A webhook acknowledgment alone cannot confirm
+downstream delivery.
+
+QuickQuote uses a separate webhook. Its vendor script submits to QuickQuote
+and the site translates the vendor success event into analytics events.
 
 ## Normalized v2 payload
 
@@ -35,8 +45,7 @@ The route requires:
 
 - `version: "v2"`
 - `sri_lead_id`
-- `formType`: `contact-lead`, `special-offer`,
-  `feedback`, or `referral`
+- `formType`: `contact-lead`, `special-offer` or `referral`
 - `submittedAt`
 - `source.page`
 - `contact.firstName`, `contact.lastName`, a valid `contact.email`, and a
@@ -67,11 +76,10 @@ Additional validation:
   form type is no longer accepted.
 - The hero retains its missing-address envelope because the current n8n
   receiver reads the address properties directly.
-- Feedback requires `details.message`.
 - Referral requires a complete US phone number at
   `details.referredHomeowner.phone`.
 - Referral forms require explicit SMS choices for the submitter, with no
-  preselected answer. Feedback retains no/no.
+  preselected answer.
 - Contact/estimate notes and address2, and referral notes and homeowner
   address2, normalize missing or blank values to `Not provided`.
 - Special offers require a slug and `details.projectType` matching the

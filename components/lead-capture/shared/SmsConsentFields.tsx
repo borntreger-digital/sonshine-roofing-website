@@ -178,7 +178,7 @@ type SmsConsentFooterProps = {
   className?: string;
   classNames?: Partial<SmsConsentFieldsClassNames>;
   companyName?: string;
-  subject?: 'project' | 'feedback' | 'referral';
+  subject?: 'project' | 'referral';
   includeSmsTerms?: boolean;
 };
 

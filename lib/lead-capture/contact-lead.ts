@@ -91,7 +91,7 @@ export function normalizeSmsConsent(value: SmsConsentFieldValue): SmsConsentChoi
   return value === 'yes' ? 'yes' : 'no';
 }
 
-export type N8nLeadFormType = 'contact-lead' | 'special-offer' | 'feedback' | 'referral';
+export type N8nLeadFormType = 'contact-lead' | 'special-offer' | 'referral';
 export type N8nLeadSource = 'google_ads' | 'seo';
 export const CONTACT_LEAD_NOT_PROVIDED = NOT_PROVIDED;
 export const CONTACT_LEAD_NOT_PROVIDED_EMAIL = 'notprovided@example.com';
@@ -534,7 +534,6 @@ const LEAD_API_FIELD_ERROR_KEY_MAP: Record<string, string> = {
   'smsConsent.projectSms': 'smsProjectConsent',
   'smsConsent.marketingSms': 'smsMarketingConsent',
   'antiSpam.cfToken': 'cfToken',
-  'details.message': 'message',
   'details.projectType': 'projectType',
 };
 

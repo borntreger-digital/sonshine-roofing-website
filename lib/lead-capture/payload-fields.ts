@@ -9,7 +9,6 @@ const DETAIL_FIELDS: Record<string, readonly string[]> = {
   'contact-lead': ['projectType', 'notes', 'formVariant'],
   referral: ['projectType', 'referredHomeowner', 'notes'],
   'special-offer': ['projectType', 'offerCode', 'offerSlug', 'offerTitle', 'discount'],
-  feedback: ['rating', 'message'],
 };
 
 export function normalizeLeadDetails(formType: string, value: unknown): Record<string, unknown> {

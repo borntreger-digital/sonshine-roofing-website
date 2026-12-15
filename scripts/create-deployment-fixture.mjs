@@ -1,3 +1,4 @@
+import { reviewRedirectFixture } from './fixtures/review-redirects.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fetchEditorialSnapshot } from '../lib/content/build/editorial.mjs';
@@ -34,6 +35,9 @@ if (revision === 'B') {
 }
 const { editorial } = await fetchEditorialSnapshot(env, editorialFetcher(raw));
 const fixture = makeSiteShellFixture(config.clientSlug);
+// Let the synthetic Worker hydrate its inline bootstrap for the isolated
+// browser checks. Real builds continue to use the captured Directus policy.
+fixture.siteSettings[0].content_security_policy += " script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';";
 const siteShell = {
   settings: normalizeSiteSettings(fixture.siteSettings[0], config),
   services: normalizeServiceSummaries(fixture.services, config),
@@ -163,6 +167,7 @@ Object.assign(editorial, {
       statusCode: 308,
     },
   ],
+  reviewRedirects: reviewRedirectFixture(revision),
   legacyMediaRedirects: [
     {
       sourcePath: '/wp-content/uploads/fixture-direct.jpg',

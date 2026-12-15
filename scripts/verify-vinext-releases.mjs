@@ -1,3 +1,4 @@
+import { reviewRedirectFixture } from './fixtures/review-redirects.mjs';
 import { readWorkersBuildOutput } from './lib/workers-build-output.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
@@ -40,10 +41,12 @@ try {
       ['scripts/make-static-sitemap.mjs'], ['scripts/generate-llms-txt.mjs'],
       ['scripts/seal-content-snapshot.mjs'], ['node_modules/vite/bin/vite.js', 'build'],
     ]) await run(args);
-    const digest = verifyDeploymentSnapshot(root).manifest.digest;
+    const { manifest, snapshots } = verifyDeploymentSnapshot(root);
+    const digest = manifest.digest;
+    assert.deepEqual(snapshots['editorial.json'].reviewRedirects, reviewRedirectFixture(revision));
     if (revision === 'A') firstDigest = digest;
     else assert.notEqual(digest, firstDigest);
-    await run(['scripts/verify-vinext-runtime.mjs'], { VINEXT_FIXTURE_REVISION: revision });
+    await run(['scripts/verify-vinext-runtime.mjs'], { VINEXT_FIXTURE_REVISION: revision, VERIFY_REVIEW_CLICKS: revision === 'A' ? '1' : '0' });
     if (revision === 'A') {
       for (const directory of ['.generated', '.cloudflare', 'dist']) await cp(join(root, directory), join(root, 'rollback', directory), { recursive: true });
       for (const file of ['public/llms.txt', 'public/__sitemaps/static-routes.json']) {
@@ -59,7 +62,9 @@ try {
   }
   for (const file of ['public/llms.txt', 'public/__sitemaps/static-routes.json']) await cp(join(root, 'rollback', file), join(root, file));
   await run(['scripts/verify-vinext-runtime.mjs'], { VINEXT_FIXTURE_REVISION: 'A' });
-  assert.equal(verifyDeploymentSnapshot(root).manifest.digest, firstDigest);
+  const restored = verifyDeploymentSnapshot(root);
+  assert.equal(restored.manifest.digest, firstDigest);
+  assert.deepEqual(restored.snapshots['editorial.json'].reviewRedirects, reviewRedirectFixture('A'));
   const { output } = await readWorkersBuildOutput(root);
   assert.ok((await readFile(join(output, 'bundle/index.js'))).length);
   console.log('Rollback to retained release A passed; the original candidate was untouched.');

@@ -12,9 +12,9 @@
   indexing controls are documented in [the deployment runbook](DEPLOY.md).
 - Production: `Allow: /` with sitemap at `/sitemap_index`.
 - Page-level robots overrides:
-  - `noindex, nofollow`: `/thank-you`, `/tell-us-why`, `/truck-for-sale`, and
+  - `noindex, nofollow`: `/thank-you`, `/truck-for-sale`, and
     the 404 metadata.
-  - `noindex, follow`: `/reviews`, `/roofing-glossary/[slug]`, and any Directus
+  - `noindex, follow`: `/roofing-glossary/[slug]` and any Directus
     route owner whose `noindex` field is true unless the route supplies a
     stricter follow policy.
   - Directus `persons` and `special_offers` use their stored `noindex` toggle.
@@ -25,6 +25,10 @@
 
 ## Sitemaps
 
+- Reserve `/reviews` and `/tell-us-why` for the
+  [Directus redirects](CONTENT.md#publishing-redirects-in-directus). Keep both
+  out of all sitemaps and prevent CMS content from claiming either slug.
+  Neither path has page metadata.
 - Index: `/sitemap_index`
 - Children:
   - `/sitemap_index/static` (build-time manifest)
@@ -39,6 +43,10 @@
 - After releases that touch image content, resubmit `/sitemap_index/image` in Search Console.
 
 ## Structured data
+
+Keep the business profile in `sameAs` and the original review URLs in project
+testimonials. A link to write a review identifies neither the business nor the
+source of an existing testimonial.
 
 - RoofingContractor and Services JSON-LD are injected in
   `app/(site)/layout.tsx`.

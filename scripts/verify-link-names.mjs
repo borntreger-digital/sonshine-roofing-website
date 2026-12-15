@@ -28,10 +28,12 @@ function loadSource(filename) {
     fileName: filename,
   }).outputText;
   const localRequire = id => {
+    if (id === 'next/dynamic') return () => () => null;
     if (id === 'next/link') return function FixtureLink({ href, ...props }) {
       for (const name of ['prefetch', 'replace', 'scroll', 'shallow', 'locale']) delete props[name];
       return h('a', { ...props, href: typeof href === 'object' ? href.pathname : href });
     };
+    if (id === '@/components/media/StaticImage') return () => null;
     if (id === 'next/image') return function FixtureImage(props) {
       const attributes = { ...props };
       delete attributes.fill; delete attributes.priority;
@@ -228,4 +230,15 @@ test('map trigger is named by its displayed action', () => {
   const Map = load('components/utils/LiteMap.tsx');
   const button = documentFor(h(Map, { addressQuery: 'Fixture City', brandName: 'Fixture Roofing' })).querySelector('button');
   assert.equal(computeAccessibleName(button), 'View interactive map');
+});
+
+test('footer and article/project controls offer one direct, accessible review link each', () => {
+  for (const component of ['global-nav/footer/Footer', 'engagement/ShareWhatYouThink']) {
+    const doc = documentFor(h(load('components/' + component + '.tsx')));
+    const links = doc.querySelectorAll('a[href="/reviews"]');
+    assert.equal(links.length, 1);
+    assert.equal(computeAccessibleName(links[0]), 'Leave a Google review');
+    assert.equal(links[0].closest('button, [data-ui-link]'), null);
+    assert.equal(links[0].hasAttribute('target'), false);
+  }
 });

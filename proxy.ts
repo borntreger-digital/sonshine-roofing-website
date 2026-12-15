@@ -1,3 +1,5 @@
+import { SITE_ORIGIN } from './lib/seo/site';
+import { REVIEW_PATHS, type ReviewRedirect } from './lib/content/review-redirects.mjs';
 import { NextResponse, type NextRequest } from 'next/server';
 import { deploymentBundle } from './lib/content/deployment-snapshot.mjs';
 import {
@@ -56,6 +58,20 @@ function matchesGoneRoute(pathname: string): boolean {
 }
 
 export function proxy(req: NextRequest) {
+  const path = req.nextUrl.pathname.replace(/\/$/, '');
+  if (REVIEW_PATHS.includes(path)) {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      return new NextResponse(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+    }
+    const snapshot = deploymentBundle().snapshots['editorial.json'] as {
+      reviewRedirects: ReviewRedirect[];
+    };
+    const rule = snapshot.reviewRedirects.find(item => item.sourcePath === path);
+    if (!rule) throw new Error('Missing review redirect in deployment snapshot.');
+    const response = NextResponse.redirect(new URL(rule.destination, SITE_ORIGIN), rule.statusCode);
+    if (path === '/reviews') response.headers.set('Cache-Control', 'no-store');
+    return response;
+  }
   if (isLegacyMediaPath(req.nextUrl.pathname)) {
     const snapshot = deploymentBundle().snapshots['editorial.json'] as {
       legacyMediaRedirects: LegacyMediaRedirect[];

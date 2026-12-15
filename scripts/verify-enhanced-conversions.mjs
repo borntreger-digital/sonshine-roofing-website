@@ -112,7 +112,10 @@ try {
   assert.equal(seen.at(-1).offer_code, 'SYNTHETIC');
   assert.deepEqual(seen.at(-1).ads_user_data, contactData);
   const baseCount = seen.length;
-  accept(payload({ formType: 'feedback' }));
+  const retired = payload({ formType: 'feedback' });
+  thankYou.persistThankYouContext(retired);
+  assert.equal(thankYou.readThankYouContext(retired.sri_lead_id), null);
+  assert.equal(thankYou.fireAdsLeadSubmitOnce(thankYou.buildThankYouContext(retired)), null);
   assert.equal(seen.length, baseCount);
   assert.equal(thankYou.readThankYouContext('missing'), null);
   assert.equal(window.sessionStorage.getItem(ec.ENHANCED_DATA_KEY), null, 'All consumed data removed');

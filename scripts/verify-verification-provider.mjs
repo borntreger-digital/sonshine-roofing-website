@@ -240,11 +240,16 @@ for (const value of [undefined, '', '   ', ' Suite 2 ']) {
   assert.equal(fixture.forwarded[0].details.notes, expected);
 }
 pass('Contact optional values normalize omitted, blank and whitespace inputs and preserve entered text');
-{
+for (const hp_field of ['', 'bot']) {
   const fixture = scenario('pass');
-  assert.equal((await fixture.send({ ...payload, formType: 'feedback', details: { message: 'Synthetic feedback' } })).status, 200);
-  assert.deepEqual(fixture.forwarded[0].details, { message: 'Synthetic feedback' });
-  assert.equal(fixture.forwarded[0].address, undefined);
+  const response = await fixture.send({ ...payload, formType: 'feedback',
+    antiSpam: { ...payload.antiSpam, hp_field }, details: { message: 'Synthetic feedback', rating: 3 } });
+  assert.equal(response.status, 400);
+  const body = await response.json();
+  assert.equal(body.ok, false);
+  assert.match(body.error, /call our office at \(941\) 866-4320/i);
+  assert.equal(fixture.providerCalls, 0);
+  assert.equal(fixture.forwards, 0);
 }
-pass('Feedback keeps its own required message contract without address or notes');
+pass('Stale feedback rejects before honeypot, verification and delivery');
 console.log(`Verified ${checks} provider and API contracts with synthetic data and no network requests.`);

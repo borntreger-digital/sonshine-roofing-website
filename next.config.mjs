@@ -117,7 +117,7 @@ const nextConfig = {
       // Content-specific redirects are managed in Directus and loaded at build time.
       ...directusRedirects,
 
-      // Absolute /wp-content redirects use the sealed snapshot in Proxy.
+      // Review and absolute /wp-content redirects use the sealed snapshot in Proxy.
       ...nonMediaLegacyRedirects,
     ];
   },

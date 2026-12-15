@@ -1,3 +1,4 @@
+import { publishedReviewRows } from './fixtures/review-redirects.mjs';
 import assert from 'node:assert/strict';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { fetchDirectusRedirects } from '../lib/content/directus-redirects.mjs';
@@ -54,7 +55,8 @@ const ordinary = {
   source_path: '/ordinary-alias',
   destination_url: '/blog',
 };
-async function capture(records) {
+async function capture(entries) {
+  const records = [...entries, ...publishedReviewRows()];
   return fetchDirectusRedirects(
     { DIRECTUS_URL: cms, DIRECTUS_TOKEN: 'synthetic', DIRECTUS_CLIENT_SLUG: 'sonshine-roofing' },
     async (input) => {

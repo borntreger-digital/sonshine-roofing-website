@@ -278,13 +278,14 @@ try {
   assert.equal(document.querySelector('ul button').getAttribute('aria-expanded'), 'false', 'Back navigation starts with a closed menu');
   await clean();
 
-  const ReviewsCatcher = load('components/reviews-catcher/ReviewsCatcher.tsx').default;
-  await mount(ReviewsCatcher);
-  const reviewLink = [...document.querySelectorAll('a')].find(node => node.textContent.includes('Review Us On Google'));
-  assert.ok(reviewLink);
-  assert.equal(reviewLink.closest('button'), null, 'Review CTA is one link, without an inert outer button');
-  assert.ok(reviewLink.matches('.btn.btn-ghost.btn-lg'), 'The link owns shared button styling and large-size padding');
-  assert.equal(reviewLink.getAttribute('target'), '_blank');
+  assert.equal(existsSync(resolve(root, 'components/reviews-catcher/ReviewsCatcher.tsx')), false);
+  assert.equal(existsSync(resolve(root, 'app/(site)/reviews/page.tsx')), false);
+  const ShareWhatYouThink = load('components/engagement/ShareWhatYouThink.tsx').default;
+  await mount(ShareWhatYouThink);
+  const reviewLink = document.querySelector('a[href="/reviews"]');
+  assert.equal(reviewLink?.textContent.trim(), 'Leave a Google review');
+  assert.equal(reviewLink.closest('button'), null);
+  assert.equal(document.querySelector('[role="radiogroup"], [name="rating"]'), null);
   await act(async () => reviewLink.focus());
   assert.equal(document.activeElement, reviewLink, 'The styled review link retains keyboard focus ownership');
   await clean();

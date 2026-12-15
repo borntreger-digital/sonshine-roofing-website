@@ -84,7 +84,6 @@ try {
     ['ContactLeadForm fixed', 'lead-form/ContactLeadForm', { project: { mode: 'fixed', value: 'repair' }, sourcePage: '/roof-repair', title: 'Fixture', submitLabel: 'Submit' }, 'input'],
     ['ReferralForm', 'referral/ReferralForm', {}, 'change'],
     ['SpecialOfferForm', 'special-offer/SpecialOfferForm', { offerCode: 'FIXTURE', offerSlug: 'fixture', offerTitle: 'Fixture' }, 'keydown'],
-    ['TellUsWhyForm', 'feedback/TellUsWhyForm', {}, 'submit'],
   ];
   for (const [name, path, props, event] of forms) {
     const Component = load(`components/lead-capture/${path}.tsx`).default;
@@ -96,6 +95,7 @@ try {
     assert.doesNotMatch(document.body.textContent, /Verification starts when you use the form/);
     const form = document.querySelector('form');
     assert.ok(form, `${name} renders a native form`);
+    assert.equal(form.querySelector('[name="rating"], [name="message"]'), null);
     const disclosures = document.querySelector('[data-form-disclosures]');
     if (name !== 'ReferralForm') {
       assert.ok(disclosures, `${name} retains its informational disclosures`);
@@ -104,28 +104,22 @@ try {
       assert.equal(disclosures.closest('[data-form-card]'), null, `${name} disclosures sit outside the visual card`);
       assert.ok(document.querySelector('[data-form-card]').compareDocumentPosition(disclosures) & Node.DOCUMENT_POSITION_FOLLOWING,
         `${name} disclosures follow the card in reading order`);
-      if (name !== 'TellUsWhyForm') {
-        assert.equal(form.querySelectorAll('[data-form-card] input[name="smsProjectConsent"], [data-form-card] input[name="smsMarketingConsent"]').length, 4,
-          `${name} keeps both interactive consent choices inside the card`);
-        assert.equal(disclosures.querySelectorAll('p').length, 1, `${name} consolidates the SMS copy into one paragraph`);
-        for (const meaning of [
-          /Selecting Yes authorizes SonShine Roofing to send SMS messages for that choice/,
-          /Message frequency varies/,
-          /STOP to opt out at any time/,
-          /HELP for help/,
-          /Message\/data rates apply/,
-          /By submitting, you authorize us to contact you about your project/,
-          /never share your personal information with third parties for marketing purposes/,
-          /Consent is not a condition of purchase/,
-        ]) assert.match(disclosures.textContent, meaning, `${name} preserves each disclosure meaning`);
-        assert.equal((disclosures.textContent.match(/STOP/g) ?? []).length, 1, `${name} does not duplicate the opt-out disclosure`);
-        assert.equal(disclosures.querySelectorAll('a[href="/sms-terms-and-conditions"]').length, 1);
-        assert.equal(form.querySelectorAll('input[name="smsProjectConsent"]:checked, input[name="smsMarketingConsent"]:checked').length, 0, `${name} does not preselect consent`);
-      } else {
-        assert.match(disclosures.textContent, /reach out to you about your feedback/);
-        assert.doesNotMatch(disclosures.textContent, /Selecting Yes|SMS messages|STOP|Message\/data rates/);
-        assert.equal(disclosures.querySelector('a[href="/sms-terms-and-conditions"]'), null);
-      }
+      assert.equal(form.querySelectorAll('[data-form-card] input[name="smsProjectConsent"], [data-form-card] input[name="smsMarketingConsent"]').length, 4,
+        `${name} keeps both interactive consent choices inside the card`);
+      assert.equal(disclosures.querySelectorAll('p').length, 1, `${name} consolidates the SMS copy into one paragraph`);
+      for (const meaning of [
+        /Selecting Yes authorizes SonShine Roofing to send SMS messages for that choice/,
+        /Message frequency varies/,
+        /STOP to opt out at any time/,
+        /HELP for help/,
+        /Message\/data rates apply/,
+        /By submitting, you authorize us to contact you about your project/,
+        /never share your personal information with third parties for marketing purposes/,
+        /Consent is not a condition of purchase/,
+      ]) assert.match(disclosures.textContent, meaning, `${name} preserves each disclosure meaning`);
+      assert.equal((disclosures.textContent.match(/STOP/g) ?? []).length, 1, `${name} does not duplicate the opt-out disclosure`);
+      assert.equal(disclosures.querySelectorAll('a[href="/sms-terms-and-conditions"]').length, 1);
+      assert.equal(form.querySelectorAll('input[name="smsProjectConsent"]:checked, input[name="smsMarketingConsent"]:checked').length, 0, `${name} does not preselect consent`);
     }
     const target = event === 'submit' ? form : form.querySelector('input:not([type="hidden"]):not([name="company"]),button');
     if (event === 'click') await fixture.click(target);

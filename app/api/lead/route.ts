@@ -19,7 +19,6 @@ const N8N_WEBHOOK_SECRET = process.env.N8N_WEBHOOK_SECRET;
 const FORM_TYPES = new Set<LeadForwardPayloadV2['formType']>([
   'contact-lead',
   'special-offer',
-  'feedback',
   'referral',
 ]);
 
@@ -153,14 +152,6 @@ function validateLeadForwardPayload(input: unknown):
     const offerSlug = trimString(details.offerSlug);
     if (!offerSlug) addFieldError(errors, 'details.offerSlug', 'Offer is required.');
     details = { ...details, offerSlug };
-  }
-  const feedbackMessage = trimString(details.message);
-  if (formTypeRaw === 'feedback') {
-    if (!feedbackMessage) {
-      addFieldError(errors, 'details.message', 'Message is required.');
-    } else {
-      details = { ...details, message: feedbackMessage };
-    }
   }
   if (formTypeRaw === 'referral') {
     const referredHomeownerRaw = isRecord(details.referredHomeowner) ? details.referredHomeowner : {};
@@ -422,6 +413,11 @@ export async function POST(req: NextRequest) {
     return json(400, { ok: false, error: 'Invalid JSON' });
   }
   const raw = body.value;
+
+  // Old tabs treat even the honeypot response as a successful submission.
+  if (isRecord(raw) && trimString(raw.formType) === 'feedback') {
+    return json(400, { ok: false, error: 'This form is closed. Please call our office at (941) 866-4320.' });
+  }
 
   if (isRecord(raw) && isHoneypotTrippedV2(raw)) {
     return json(200, { ok: true });

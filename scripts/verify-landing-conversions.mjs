@@ -83,6 +83,9 @@ for (const formType of ['financing-calculator', 'feedback']) {
 for (const projectType of [undefined, '', 'Not provided', 'unknown', 'toString']) {
   assert.equal(thankYou.buildAdsLeadDataLayerEvent({ ...baseContext, details: { projectType } }), null);
 }
+thankYou.persistThankYouContext({ ...baseContext, formType: 'feedback', details: { projectType: 'repair' } });
+assert.equal(thankYou.readThankYouContext(baseContext.sri_lead_id), null, 'Stale feedback cannot become a confirmation');
+assert.equal(window.__gtmQueue.length, index);
 const legacyInspection = thankYou.buildAdsLeadDataLayerEvent({ ...baseContext, details: { projectType: 'maintenance', roofAge: '20-plus-years', roofType: 'tile' } });
 assert.equal(legacyInspection.project_type, 'inspection');
 assert.equal(legacyInspection.conversion_value, values.inspection);

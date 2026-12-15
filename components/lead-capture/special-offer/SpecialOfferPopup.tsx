@@ -33,10 +33,8 @@ const EXACT_PATHNAME_BLACKLIST = new Set([
   "/homeowner-referral-program/terms-and-conditions",
   "/instant-quote",
   "/privacy-policy",
-  "/reviews",
   "/roof-maintenance/roof-care-club-terms-and-conditions",
   "/sms-terms-and-conditions",
-  "/tell-us-why",
   "/thank-you",
 ]);
 const PATHNAME_PREFIX_BLACKLIST = ["/special-offers"];

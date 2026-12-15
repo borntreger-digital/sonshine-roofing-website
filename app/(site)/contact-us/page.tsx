@@ -80,7 +80,7 @@ export default async function Page() {
       <Hero
         title="Contact Us"
         imageSrc="static:gray-roof-home-aerial"
-        subtitle="Whether you want to schedule an appointment with one our expert Roofing Specialists or if you just have a few questions, we’re here to help! Give us a call or complete the form below to contact our office."
+        subtitle="Have a question about work we’ve done for you? Please call our office. For a new project, call us or use the form below."
       ></Hero>
       <Section>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] overflow-visible items-start">

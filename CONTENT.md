@@ -72,7 +72,7 @@ runtime and two-release acceptance gates.
   - `services`: primary service route owners, including their SEO metadata.
   - `faqs`: published WYSIWYG-authored semantic HTML answers. Fixed routes use `website_page`, service routes use `service`, and local routes use `service_area`, and a record is global only when all three scopes are null.
   - `navigation_items`: header navigation and matching footer link groups.
-  - `redirects`: published legacy redirect rules loaded at build time.
+  - `redirects`: published redirects, including the two review routes, captured at build time.
   - `special_offers`: special-offer pages and popup content.
   - `legal_copy`: WYSIWYG privacy/SMS terms content.
   - `persons`: the exclusive source for the ten approved SonShine profiles. The
@@ -155,7 +155,15 @@ runtime and two-release acceptance gates.
   whose rating is five and whose verified Google `external_id` is populated. Records also need
   an author name and review text to render.
 - Keep exactly one SonShine-scoped `reviews_carousels` record. Its `limit` and
-  `gbp_profile_link` configure the widget.
+  `gbp_profile_link` configure the widget. Use this Maps profile for "See All
+  Google Reviews" and other links to read reviews. Preserve individual review
+  sources, author profiles and project testimonials.
+- For an invitation to write a review, use a normal link to `/reviews` labeled
+  "Leave a Google review". Use `https://sonshineroofing.com/reviews` where
+  absolute links are required. The footer and the blog and project sharing
+  controls use this route without prefetching. Share and Copy still share the
+  article or project. Keep the Google writing URL in the
+  [Directus redirect](#publishing-redirects-in-directus).
 - Location hubs select editorially published, five-star, geographically assigned reviews from the deployment snapshot. Imported location reviews are manually maintained and keep `external_id` null. Unassigned reviews cannot supply local or nearby results. The existing Google workflow and sitewide feed remain unchanged. See [manual location reviews](docs/location-reviews.md).
 
 ## Publishing FAQs in Directus
@@ -180,8 +188,33 @@ runtime and two-release acceptance gates.
 
 ## Publishing redirects in Directus
 
-- Redirect changes become active only after a new site build.
-- Keep `source_path` unique, set `preserve_query=true`, and use a supported status code (`301`, `302`, `303`, `307`, or `308`).
+Publish both exact rules in SonShine's `redirects` collection. Keep the former
+`website_pages` records archived. A change takes effect after a successful
+[build and deployment](DEPLOY.md#github-and-workers-builds).
+
+| Source | Status | Destination | `preserve_query` |
+| --- | --- | --- | --- |
+| `/reviews` | 302 | Current Google Business Profile review form on `https://g.page` | `false` |
+| `/tell-us-why` | 301 | `/contact-us` on the canonical site | `false` |
+
+Check that the Google form names SonShine Roofing with no rating selected.
+Stop before posting. Keep the Shlink address `share.sonshineroofing.com/reviews`
+pointing to the branded `/reviews` route. Every invitation follows the same
+path regardless of customer satisfaction.
+
+The build keeps both rules in the sealed `editorial.json` snapshot under
+`reviewRedirects`, separate from ordinary configuration redirects.
+`proxy.ts` serves them from the snapshot on GET and HEAD, drops incoming
+parameters (including ratings and tracking codes) and sets
+`Cache-Control: no-store` on `/reviews`. Do not add duplicate rules to
+`next.config.mjs`. The Worker restores the canonical origin when vinext
+shortens a same-origin Location header. During a Google outage, the 302 can point to
+`/contact-us`.
+
+- For ordinary rules, keep `source_path` unique, set `preserve_query=true`,
+  and use a supported status code (`301`, `302`, `303`, `307`, or `308`).
+  Exact legacy uploads targeting Directus assets retain their separate query
+  handling.
 - Use `/prefix/*` for prefix wildcards. Invalid, duplicate, or self-redirect records fail the build.
 - Canonical-host, global de-pagination, global `.html`, and WordPress sitemap-pattern rules remain in `next.config.mjs`.
 - `proxy.ts` owns the normalized code-only legacy redirect and configured 410
@@ -249,6 +282,9 @@ runtime and two-release acceptance gates.
 
 - Directus is the only frontend blog source. There is no environment-controlled
   WordPress fallback.
+- In `blog_posts.body`, link readers checking references to the
+  [Maps profile](#publishing-reviews-in-directus). Reserve `/reviews` for
+  invitations to write a review.
 - Set `status=published` to expose a post and provide one to three published,
   SonShine-scoped `blog_topics` relations.
 - Preserve `published_at`, `modified_at`, `meta_title`,
@@ -506,8 +542,9 @@ runtime and two-release acceptance gates.
 - Set `status=published` to make an offer routable.
 - Set `featured=true` to make an unexpired offer eligible for the sitewide popup.
 - Popup route suppression is code-owned in
-  `components/lead-capture/special-offer/SpecialOfferPopup.tsx`; Directus cannot
-  override the excluded lead, legal, review, offer, or confirmation routes.
+  `components/lead-capture/special-offer/SpecialOfferPopup.tsx`. Directus cannot
+  override the excluded lead, legal, offer or confirmation routes. Neither
+  review redirect renders a page or popup.
 - New offers default to `noindex=true`; editors may turn indexing on. The stored
   toggle alone controls robots metadata and special-offer sitemap inclusion.
   Expiration disables the claim form and featured-popup eligibility, but does

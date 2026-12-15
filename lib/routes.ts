@@ -21,10 +21,6 @@ export const routes = [
   { href: "/contact-us", label: "Contact" },
   { href: "/privacy-policy", label: "Privacy Policy" },
   { href: "/instant-quote", label: "QuickQuote" },
-
-  // Additional pages that exist but are not typically navigational
-  { href: "/reviews", label: "Reviews" },
-  { href: "/tell-us-why", label: "Tell Us Why" },
 ] as const;
 
 // Typed route constants for shared navigation
@@ -48,9 +44,6 @@ export const ROUTES = {
   privacyPolicy: '/privacy-policy' as Route,
   instantQuote: '/instant-quote' as Route,
   sitemapIndex: '/sitemap_index' as Route,
-  // additional pages that exist but are not typically in primary nav
-  reviews: '/reviews' as Route,
-  tellUsWhy: '/tell-us-why' as Route,
 } as const;
 
 export type BuildServiceHrefOptions = {
@@ -226,7 +219,6 @@ const APP_PATHS = {
   faq: "/faq",
   roofingGlossary: "/roofing-glossary",
   specialOffer: "/special-offers",
-  tellUsWhy: "/tell-us-why",
 };
 
 const trimSlashes = (value: string) => value.replace(/^\/+|\/+$/g, "");
@@ -306,18 +298,4 @@ export const buildPersonHref = (
   if (!safe) return null;
   const base = buildPath([APP_PATHS.person], safe);
   return `${base}${serializeQuery(options?.query)}${appendHash(options?.hash)}`;
-};
-
-export const buildTellUsWhyRatingHref = (
-  rating: number | string | null | undefined,
-  options?: { hash?: string; query?: Record<string, QueryValue> }
-): string => {
-  const value = typeof rating === "number" ? rating : Number(rating);
-  const normalized = Number.isFinite(value) && value > 0 ? String(value) : undefined;
-  const base = buildPath([APP_PATHS.tellUsWhy]);
-  const mergedQuery = {
-    ...(options?.query ?? {}),
-    ...(normalized ? { rating: normalized } : {}),
-  };
-  return `${base}${serializeQuery(mergedQuery)}${appendHash(options?.hash)}`;
 };

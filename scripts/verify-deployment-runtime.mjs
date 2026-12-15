@@ -123,6 +123,15 @@ export async function verifyRuntime(root = process.cwd(), { revision } = {}) {
       assert.equal(response.status, 410);
     }
     assert.equal((await fetch(base + '/api/revalidate')).status, 401);
+    for (const rule of editorial.reviewRedirects) {
+      for (const method of ['GET', 'HEAD', 'POST']) {
+        const response = await fetch(base + rule.sourcePath + '?rating=1&utm_source=fixture', { method, redirect: 'manual' });
+        assert.equal(response.status, method === 'POST' ? 405 : rule.statusCode);
+        const expected = new URL(rule.destination, 'https://example.test').href;
+        assert.equal(response.headers.get('location'), method === 'POST' ? null : expected);
+        if (rule.sourcePath === '/reviews' && method !== 'POST') assert.match(response.headers.get('cache-control'), /no-store/);
+      }
+    }
     // Relative media redirects stay in native Next routing. In particular,
     // Proxy's standalone adapter rejects relative Location headers at runtime.
     for (const rule of editorial.redirects.filter((row) => row.source.startsWith('/wp-content/'))) {

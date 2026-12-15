@@ -69,6 +69,11 @@ export async function verifyLeadRuntime(root = process.cwd()) {
       assert.equal((await send(payload, 'https://untrusted.example')).status, 403);
       assert.equal((await send({ ...payload, antiSpam: { ...payload.antiSpam, hp_field: 'robot' } })).status, 200);
       assert.equal((await send({ ...payload, smsConsent: { projectSms: '', marketingSms: 'no' } })).status, 400);
+      for (const hp_field of ['', 'bot']) {
+        const stale = await send({ ...payload, formType: 'feedback', antiSpam: { ...payload.antiSpam, hp_field } });
+        assert.equal(stale.status, 400);
+        assert.match((await stale.json()).error, /call our office at \(941\) 866-4320/i);
+      }
       assert.equal(received.length, before, 'Rejected and honeypot submissions never reach the receiver');
       const response = await send();
       assert.equal(response.status, mode === 'pass' ? 200 : 400, `CAPTCHA ${mode}`);

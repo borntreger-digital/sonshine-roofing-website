@@ -1,3 +1,4 @@
+import { REVIEW_PATHS } from '../lib/content/review-redirects.mjs';
 import app from 'vinext/server/fetch-handler';
 import { negotiateImageFormat } from 'vinext/server/image-optimization';
 import { optimizeRemoteImage } from './remote-images.mjs';
@@ -47,7 +48,18 @@ const applicationWorker = {
       }
       return head ? new Response(null, response) : response;
     }
-    return app.fetch(request, env, context);
+    const result = await app.fetch(request, env, context);
+    // vinext relativizes same-origin middleware redirects. Restore the canonical
+    // origin only on these snapshot responses, without touching normal routing.
+    if (REVIEW_PATHS.includes(url.pathname) && ['GET', 'HEAD'].includes(request.method)) {
+      const location = result.headers.get('Location');
+      if (location?.startsWith('/') && !location.startsWith('//')) {
+        const response = new Response(result.body, result);
+        response.headers.set('Location', new URL(location, env.NEXT_PUBLIC_BASE_URL).href);
+        return response;
+      }
+    }
+    return result;
   },
 };
 // The production artifact is usable before DNS cutover, but its temporary

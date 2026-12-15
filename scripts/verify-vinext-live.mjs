@@ -1,16 +1,21 @@
+import { checkReviewHtml, checkReviewResponses, checkReviewSnapshot } from './lib/review-links.mjs';
+import { verifyDeploymentSnapshot } from '../lib/content/deployment-snapshot.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readWorkersBuildOutput } from './lib/workers-build-output.mjs';
 import sharp from 'sharp';
 
 // Live-domain acceptance after the authorized DNS cutover. No valid lead or
-// QuickQuote submission is sent; form probes must be rejected before delivery.
+// QuickQuote submission is sent. Invalid POST probes require an explicit flag.
 const { config } = await readWorkersBuildOutput();
 const origin = 'https://sonshineroofing.com';
 assert.equal(config.name, 'sonshine-roofing-website');
 assert.equal(config.env.NEXT_PUBLIC_ENV?.value, 'production');
 assert.ok(!Object.keys(config.env).some(key => key.includes('PREVIEW')));
 const get = (path, init = {}) => fetch(new URL(path, origin), { redirect: 'manual', signal: AbortSignal.timeout(30000), ...init });
+const { snapshots } = verifyDeploymentSnapshot();
+const detailPages = checkReviewSnapshot(snapshots);
+await checkReviewResponses(get, snapshots['editorial.json'].reviewRedirects);
 const homepage = await get('/');
 assert.equal(homepage.status, 200);
 assert.equal(homepage.headers.get('x-sonshine-preview'), null);
@@ -49,7 +54,8 @@ await Promise.all(Array.from({ length: 6 }, async () => {
     const path = route.path ?? route.route;
     const response = await get(path);
     assert.equal(response.status, route.responseStatus ?? 200, path);
-    await response.arrayBuffer();
+    if (route.router === 'app') checkReviewHtml(await response.text(), path, detailPages);
+    else await response.arrayBuffer();
   }
 }));
 for (const path of ['/project/not-a-real-project', '/.generated/editorial.json', '/_vinext/static-cache/index.json']) {
@@ -65,6 +71,7 @@ for (const kind of ['', 'blog', 'image', 'location', 'person', 'project', 'roofi
   assert.equal(response.status, 200, 'Production sitemap ' + kind);
   const xml = await response.text();
   assert.match(xml, /<(?:urlset|sitemapindex)\b/);
+  assert.doesNotMatch(xml, /<loc>https:\/\/sonshineroofing\.com\/(?:reviews|tell-us-why)\/?<\/loc>/);
   assert.doesNotMatch(xml, /workers\.dev/);
 }
 
@@ -93,13 +100,16 @@ for (const format of ['webp', 'avif', 'jpeg']) {
   imageResults.push({ format, width: metadata.width, bytes: bytes.length, cache });
 }
 
-const badOrigin = await get('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://untrusted.example' }, body: '{}' });
-assert.equal(badOrigin.status, 403);
-const invalidForm = await get('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json', origin }, body: '{}' });
-assert.equal(invalidForm.status, 400);
+const probeInvalid = process.argv.includes('--probe-invalid-forms');
+if (probeInvalid) {
+  const badOrigin = await get('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://untrusted.example' }, body: '{}' });
+  assert.equal(badOrigin.status, 403);
+  const invalidForm = await get('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json', origin }, body: '{}' });
+  assert.equal(invalidForm.status, 400);
+}
 const getLead = await get('/api/lead');
 assert.equal(getLead.status, 405, 'Production hostname reaches the native handler');
 console.log(JSON.stringify({ origin, routes: routes.length, sitemaps: 10, images: imageResults,
   productionMode: true, ahrefsPolicy: true, indexable: true, canonicalRedirect: true,
-  invalidOriginRejected: true, invalidFormRejected: true,
+  reviewRedirects: true, invalidFormProbes: probeInvalid,
   productionLeadSubmitted: false, quickQuoteSubmitted: false }, null, 2));

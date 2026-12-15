@@ -143,6 +143,16 @@ await check('route ownership catches collisions, bad slugs and missing tenant sc
   const snapshots = { projects: { version: 3, clientSlug: 'sonshine-roofing', projects: [], videos: [], categories: [] }, locations: { version: 1, clientSlug: 'sonshine-roofing', pages: [{ id: 'area', slug: 'city', scopeKey: 'sonshine-roofing:city' }] } };
   const run = () => validateRouteOwners({ clientSlug: 'sonshine-roofing', readCollection: async collection => fixtures[collection], snapshots });
   assert.equal((await run()).length, 3);
+  for (const slug of ['reviews', 'tell-us-why']) {
+    fixtures.blog_posts[0].slug = slug;
+    await assert.rejects(run(), /reserved/);
+    fixtures.blog_posts[0].slug = 'post';
+    fixtures.website_pages.push({ id: slug, path: '/' + slug + '/', scope_key: 'sonshine-roofing:/' + slug });
+    await assert.rejects(run(), /reserved/);
+    fixtures.website_pages.pop();
+    assert.equal(existsSync(resolve(root, 'app/(site)', slug, 'page.tsx')), false);
+    assert.ok(readFileSync(resolve(root, 'scripts/make-static-sitemap.mjs'), 'utf8').includes(`'/${slug}'`));
+  }
   fixtures.website_pages.push({ id: 'collision', path: '/post/', scope_key: 'sonshine-roofing:/post' });
   await assert.rejects(run(), /collision/); fixtures.website_pages.pop();
   fixtures.blog_posts[0].slug = '../escape'; await assert.rejects(run(), /invalid route slug/);

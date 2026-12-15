@@ -38,8 +38,7 @@ thank-you page emits the conversion event from the stored submission context:
 }
 ```
 
-Missing city and ZIP are null. Feedback does not produce this event. The earlier
-submission events are separate:
+Missing city and ZIP are null. These events record the earlier submission.
 
 | Form | Event | Category field |
 | --- | --- | --- |
@@ -47,10 +46,25 @@ submission events are separate:
 | Referral | `referral_submitted` | `project_type: 'retail'` |
 | Special offer | `special_offer_claimed` | `project_type` from the captured offer |
 | QuickQuote | `lead_form_submitted` | `project_type: 'retail'` |
-| Feedback | `feedback_submitted` | No project category |
 
 Referral success retains `page: '/homeowner-referral-program'`. Special-offer
 success retains `offer_slug` and `offer_code`.
+
+## Retired feedback tracking
+
+The website no longer emits `feedback_submitted`. The [lead API](../OPS.md)
+rejects stale feedback requests before verification and delivery. Check that
+a rejection never starts a success redirect, Meta Contact or Ads event and
+that old feedback data on the thank-you page cannot produce a conversion.
+
+`/reviews` redirects before rendering, so it no longer generates a website
+page view. Shlink counts visits to the short link only. Direct visits to
+`/reviews` bypass Shlink, and no click proves that a review was posted.
+
+Check the published GTM container and GA4 for triggers, key events and reports
+specific to the retired form. Preserve history, shared tags, other lead events
+and attribution. Confirm which dependencies are exclusive before disabling
+anything.
 
 ## Manual enhanced conversions for native forms
 
@@ -117,7 +131,7 @@ The authenticated GTM/Ads configuration has not been changed or verified here.
 - Empty values and routing placeholders (`Not provided`,
   `notprovided@example.com`) are omitted. ZIP remains a string. Country is set
   only when a real property-address component is available.
-- Feedback and failed submissions do not gain enhanced data or Ads conversions.
+- Rejected submissions and stale feedback data produce no enhanced data or Ads conversions.
 - QuickQuote enrichment is excluded. Its existing base conversion remains; the
   shared delivery path clears the EC namespace for that conversion as well.
 
@@ -216,20 +230,18 @@ current details for each form:
 | `contact-lead` | `projectType`, `notes`, optional `formVariant` |
 | `referral` | `projectType`, `referredHomeowner`, `notes` |
 | `special-offer` | `projectType`, `offerSlug`, `offerCode`, optional `offerTitle` and `discount` |
-| `feedback` | `rating`, `message` |
 
 For contact and embedded-estimate requests, blank or missing notes and address2
 become `"Not provided"`. Embedded estimates retain their other address
 placeholders. Referral notes remain directly under details; the homeowner's
 address2 is under `details.referredHomeowner`. Both receive the same blank-value
-default. Entered text is trimmed and preserved. Special offers and feedback do
-not acquire notes or address objects.
+default. Entered text is trimmed and preserved. Special offers have no notes
+or address objects.
 
 A referral's submitter identity lives in `contact`. The referred homeowner lives
 in `details.referredHomeowner`, with their name, phone and address. The submitter
 makes explicit project and marketing SMS choices for their own phone; both start
-unselected. The shared disclosure version remains `sms-consent-v1`. Feedback
-continues to send no/no because it does not collect SMS permission.
+unselected. The shared disclosure version remains `sms-consent-v1`.
 
 The API accepts canonical referral category `retail` directly. Unknown or missing
 categories fail validation. Contact categories still normalize the separately
@@ -299,7 +311,11 @@ delivery. External configuration changes require their own authorization.
 Use the repository's pinned Node/npm versions. Relevant checks are
 `verify:landing-conversions`, `verify:project-choices`, `verify:referral-feedback`,
 `verify:special-offer-flow`, `verify:verification-provider`,
-`verify:form-verification` and `verify:request-body-limits`. The provider checks
+`verify:form-verification`, `verify:enhanced-conversions` and
+`verify:request-body-limits`. Check successful contact, offer and referral
+events against the table above with synthetic click IDs and UTMs. Confirm
+that each eligible lead ID converts once and QuickQuote keeps its retail
+conversion without native enhanced data. The provider checks
 mock deployed offer lookup, verification and delivery; they cover valid offer
 categories, unknown slugs, mismatches and optional-value normalization.
 

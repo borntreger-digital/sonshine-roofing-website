@@ -183,6 +183,7 @@ function parseThankYouLeadContext(value: unknown): ThankYouLeadContext | null {
   const sourceRaw = isRecord(value.source) ? value.source : null;
   const page = sourceRaw ? cleanValue(sourceRaw.page) : undefined;
   if (!sriLeadId || !formType || !submittedAt || !page) return null;
+  if (!['contact-lead', 'referral', 'special-offer'].includes(formType)) return null;
 
   const source: ThankYouSource = { page };
   for (const field of [

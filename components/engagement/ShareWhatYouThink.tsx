@@ -1,21 +1,16 @@
 "use client";
-import { useRouter } from "next/navigation";
 import { Pencil, Share } from "lucide-react";
-import type { Route } from "next";
 import CopyButton from "../utils/CopyButton";
 import { SITE_ORIGIN } from "@/lib/seo/site";
 
 type Props = {
-  /** Path to your review page (relative to site root) */
-  reviewPath?: Route;
   /** Lead-in text that appears before the URL when sharing */
   text?: string;
-  /** Optional override for the URL to share (absolute). If omitted, uses SITE_URL + reviewPath. */
+  /** Optional override for the URL to share (absolute). If omitted, uses the current page. */
   urlOverride?: string;
 };
 
 export default function ShareWhatYouThink({
-  reviewPath = "/reviews" as Route,
   text = "@SonShine Roofing — Sarasota’s trusted roofing pros.",
   urlOverride,
 }: Props) {
@@ -34,7 +29,6 @@ export default function ShareWhatYouThink({
     return `${fallback}?utm_source=SonShine+Roofing&utm_medium=website`;
   }
 
-  const router = useRouter();
   const shareUrl = getCanonicalWithUTM(urlOverride);
 
   // Web-intent links (desktop & mobile browsers)
@@ -61,14 +55,6 @@ export default function ShareWhatYouThink({
     } catch {
       // Fallback for strict browsers/environments
       window.location.href = url;
-    }
-  }
-
-  function goToReviews() {
-    try {
-      router.push(reviewPath);
-    } catch {
-      window.location.href = reviewPath;
     }
   }
 
@@ -119,16 +105,11 @@ export default function ShareWhatYouThink({
           />
         </div>
 
-
-        <button
-          type="button"
-          onClick={goToReviews}
-          className={reviewBtn}
-          title="Leave a Review"
-        >
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- external redirect, never prefetch */}
+        <a href="/reviews" className={reviewBtn}>
           <Pencil className="h-4 w-4" aria-hidden="true" />
-          Leave a review
-        </button>
+          Leave a Google review
+        </a>
       </div>
     </section>
   );

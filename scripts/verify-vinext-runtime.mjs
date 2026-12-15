@@ -1,3 +1,5 @@
+import { verifyReviewClicks } from './verify-review-clicks.mjs';
+import { checkReviewResponses } from './lib/review-links.mjs';
 import assert from 'node:assert/strict';
 import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { globSync, readFileSync } from 'node:fs';
@@ -86,6 +88,33 @@ try {
   };
   mf = new Miniflare(convertV4MiniflareOptions(runtimeOptions));
   const get = (path, init) => mf.dispatchFetch(`${origin}${path}`, { redirect: 'manual', ...init });
+  const rules = snapshots['editorial.json'].reviewRedirects;
+  await checkReviewResponses(get, rules, config.env.NEXT_PUBLIC_BASE_URL.value);
+  for (const { sourcePath } of rules) {
+    const blocked = await get(sourcePath, { method: 'POST' });
+    assert.equal(blocked.status, 405);
+    assert.equal(blocked.headers.get('location'), null);
+    if (preview) continue;
+    for (const method of ['GET', 'HEAD']) {
+      let url = 'https://www.sonshineroofing.com' + sourcePath + '/?rating=1';
+      for (let hop = 0; hop < 3; hop++) {
+        const response = await mf.dispatchFetch(url, { method, redirect: 'manual' });
+        const location = new URL(response.headers.get('location'), url);
+        if (response.status !== 308) {
+          const rule = rules.find(item => item.sourcePath === sourcePath);
+          assert.equal(response.status, rule.statusCode);
+          assert.equal(location.href, new URL(rule.destination, origin).href);
+          if (sourcePath === '/reviews') assert.match(response.headers.get('cache-control'), /no-store/);
+          break;
+        }
+        assert.equal(location.origin, origin);
+        assert.equal(location.pathname.replace(/\/$/, ''), sourcePath);
+        assert.ok(hop < 2 && location.href !== url, 'Unexpected normalization loop');
+        url = location.href;
+      }
+    }
+  }
+  if (!preview && (!process.env.VINEXT_FIXTURE_REVISION || process.env.VERIFY_REVIEW_CLICKS === '1')) await verifyReviewClicks(get, snapshots);
   const policyResponse = await get('/privacy-policy');
   const parsePolicy = value => new Map((value ?? '').split(';').map(part => part.trim()).filter(Boolean)
     .map(part => { const [directive, ...sources] = part.split(/\s+/); return [directive, sources]; }));
@@ -109,7 +138,11 @@ try {
     const response = await get(path);
     assert.equal(response.status, preview ? 404 : 200, path);
     if (preview) await response.arrayBuffer();
-    else assert.match(await response.text(), /<(?:urlset|sitemapindex)\b/);
+    else {
+      const xml = await response.text();
+      assert.match(xml, /<(?:urlset|sitemapindex)\b/);
+      assert.doesNotMatch(xml, /<loc>https:\/\/sonshineroofing\.com\/(?:reviews|tell-us-why)\/?<\/loc>/);
+    }
   }
   for (const [kind, total] of [['blog', snapshots['editorial.json'].posts.length], ['project', snapshots['projects.json'].projects.length], ['video', snapshots['projects.json'].videos.length]]) {
     const response = await get('/api/resources/' + kind, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ first: 2 }) });
@@ -253,6 +286,12 @@ try {
   };
   const send = (body = payload, requestOrigin = origin) => get('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json', origin: requestOrigin }, body: JSON.stringify(body) });
   assert.equal((await send(payload, 'https://untrusted.example')).status, 403);
+  for (const hp_field of ['', 'robot']) {
+    const stale = await send({ ...payload, formType: 'feedback', antiSpam: { ...payload.antiSpam, hp_field } });
+    assert.equal(stale.status, 400);
+    assert.match((await stale.json()).error, /call our office/i);
+  }
+  assert.equal(received.length, 0);
   assert.equal((await send({ ...payload, antiSpam: { ...payload.antiSpam, hp_field: 'robot' } })).status, 200);
   assert.equal((await send({ ...payload, smsConsent: { projectSms: '', marketingSms: 'no' } })).status, 400);
   assert.equal(received.length, 0);

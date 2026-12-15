@@ -1,3 +1,4 @@
+import { REVIEW_PATHS } from '../lib/content/review-redirects.mjs';
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -53,6 +54,9 @@ export async function validateRouteOwners({ clientSlug, readCollection, snapshot
       throw new Error(
         "[route-manifest] " + collection + " " + id + " has no route.",
       );
+    }
+    if (clientSlug === 'sonshine-roofing' && REVIEW_PATHS.includes(normalizedPath.toLowerCase())) {
+      throw new Error('[route-manifest] Route reserved for review redirect: ' + normalizedPath);
     }
     const expectedScopePrefix = clientSlug + ":";
     if (

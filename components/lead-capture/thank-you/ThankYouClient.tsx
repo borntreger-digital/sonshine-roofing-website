@@ -22,8 +22,6 @@ function getHeading(context: ThankYouLeadContext | null): string {
   switch (context?.formType) {
     case 'referral':
       return 'Referral received';
-    case 'feedback':
-      return 'Thanks for telling us';
     case 'special-offer':
       return 'Your coupon is on the way';
     default:
@@ -37,8 +35,6 @@ function getMessage(context: ThankYouLeadContext | null): string {
   switch (context?.formType) {
     case 'referral':
       return 'We received your referral and will follow up about the roof replacement project.';
-    case 'feedback':
-      return 'We read every note and will reach out if we need more details.';
     case 'special-offer':
       return 'Check your inbox for an email from SonShine Roofing with your coupon code and offer details. If you don’t see it, check your spam or promotions folder.';
     default:
@@ -65,13 +61,23 @@ export default function ThankYouClient() {
   const searchParams = useSearchParams();
   const leadId = getLeadId(searchParams);
   const hydrated = useHydrated();
-  const context = useMemo(() => hydrated ? readThankYouContext(leadId) : null, [leadId, hydrated]);
+  const retired = searchParams?.get('form_type') === 'feedback';
+  const context = useMemo(() => hydrated && !retired ? readThankYouContext(leadId) : null, [leadId, hydrated, retired]);
   const debugEvent = context ? buildAdsLeadDataLayerEvent(context) : null;
 
   useEffect(() => {
     if (!context) return;
     fireAdsLeadSubmitOnce(context);
   }, [context]);
+
+  if (retired) {
+    return (
+      <section className="container-edge mx-auto max-w-3xl py-16">
+        <h1 className="text-3xl font-semibold">This form is closed</h1>
+        <SmartLink href="/contact-us">Contact our office</SmartLink>
+      </section>
+    );
+  }
 
   return (
     <section className="container-edge mx-auto max-w-3xl py-16">

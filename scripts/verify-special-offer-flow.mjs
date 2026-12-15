@@ -1,3 +1,4 @@
+import { reviewRedirectFixture } from './fixtures/review-redirects.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
@@ -140,7 +141,7 @@ try {
     'editorial.json': {
       version: 1, clientSlug, assetOrigin: 'https://cms.example.test',
       posts: [], topics: [], persons: [], glossary: [], websitePages: [], sponsors: [], reviews: [],
-      redirects: [], legacyMediaRedirects: [], routeOwners: [], offers: [],
+      redirects: [], reviewRedirects: reviewRedirectFixture(), legacyMediaRedirects: [], routeOwners: [], offers: [],
       legalCopy: { privacyPolicyHtml: 'Synthetic', termsOfUseHtml: 'Synthetic' },
       reviewsCarousel: {}, buildSettings: { contentSecurityPolicy: "default-src 'self'" },
     },

@@ -54,8 +54,8 @@ jobs:
         run: npm run verify:fonts
       - name: Verify form lifecycle and extracted controls
         run: npm run verify:turnstile-lifecycle && npm run verify:project-choices && npm run verify:latest-filters
-      - name: Verify first-interaction contact form verification
-        run: npm run verify:form-verification
+      - name: Verify contact, referral and retired feedback forms
+        run: npm run verify:form-verification && npm run verify:referral-feedback
       - name: Verify provider failures and verification deadlines
         run: npm run verify:verification-provider
       - name: Verify page presentation and disclosures
@@ -102,8 +102,8 @@ jobs:
         run: npm run verify:build-fetch
       - name: Verify Directus fetch policy
         run: npm run verify:directus-fetch-policy
-      - name: Verify legacy media redirect behavior
-        run: npm run verify:legacy-media-redirects
+      - name: Verify review and legacy media redirects
+        run: npm run verify:legacy-media-redirects && npm run verify:review-redirects
       - name: Verify FAQ HTML
         run: npm run verify:faq-html
       - name: Verify person HTML
@@ -120,8 +120,8 @@ jobs:
         run: npm run verify:glossary-html
       - name: Verify glossary route policy
         run: npm run verify:glossary-policy
-      - name: Verify special-offer content and coupon flow
-        run: npm run verify:special-offer-flow && npm run verify:landing-conversions
+      - name: Verify special offers and lead conversions
+        run: npm run verify:special-offer-flow && npm run verify:landing-conversions && npm run verify:enhanced-conversions
       - name: Verify special-offer indexing
         run: npm run verify:special-offer-indexing
       - name: Verify build-only revalidation

@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { createReactFixture } from './lib/react-fixture.mjs';
 
@@ -6,7 +7,7 @@ const { React, act, load, mount, close } = createReactFixture(mocks);
 globalThis.FormData = window.FormData;
 globalThis.ResizeObserver = class { observe() {} disconnect() {} };
 const submissions = [], redirects = [], routerVisits = [];
-const query = new URLSearchParams('rating=2&utm_source=google&utm_medium=cpc&utm_campaign=synthetic');
+const query = new URLSearchParams('utm_source=google&utm_medium=cpc&utm_campaign=synthetic');
 let nextResult = { ok: true };
 mocks['next/navigation'] = { useSearchParams: () => query, useRouter: () => ({ push: path => routerVisits.push(path) }) };
 mocks['@/components/lead-capture/Turnstile'] = { __esModule: true, default: ({ action }) => React.createElement('input', { type: 'hidden', name: 'cfToken', value: 'synthetic-token', readOnly: true, 'data-action': action || 'lead' }) };
@@ -15,10 +16,12 @@ mocks['@/components/lead-capture/useUtmParams'] = { useUtmParams: () => ({ sourc
 mocks['@/lib/lead-capture/attribution'] = { getLeadAttributionForSubmit: () => ({ gclid: 'synthetic-click' }) };
 mocks['@/lib/lead-capture/lead-id'] = { generateSriLeadId: () => 'sri_synthetic_support' };
 mocks['@/lib/lead-capture/thank-you'] = { redirectToThankYou: payload => redirects.push(payload) };
+const events = [];
+mocks['@/lib/telemetry/gtm'] = { pushToDataLayer: event => events.push(event) };
+mocks['@/lib/telemetry/meta'] = { trackMetaPixel: event => events.push(event) };
 const contact = load('lib/lead-capture/contact-lead.ts');
 mocks['@/lib/lead-capture/contact-lead'] = { ...contact, submitLead: async (payload, options) => { submissions.push({ payload, options }); return nextResult; } };
 const Referral = load('components/lead-capture/referral/ReferralForm.tsx').default;
-const Feedback = load('components/lead-capture/feedback/TellUsWhyForm.tsx').default;
 async function input(name, value) {
   const node = document.querySelector(`[name="${name}"]`);
   assert.ok(node, `Expected field ${name}`);
@@ -37,7 +40,6 @@ async function consent(projectSms = 'yes', marketingSms = 'no') {
 async function submit() { await act(async () => document.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))); }
 async function reset(Form) { submissions.length = redirects.length = routerVisits.length = 0; nextResult = { ok: true }; await mount(Form); }
 const referrer = { referrerFirstName: 'Synthetic', referrerLastName: 'Referrer', referrerEmail: 'referrer@example.test', referrerPhone: '2025550100', homeownerFirstName: 'Sample', homeownerLastName: 'Homeowner', homeownerPhone: '2025550199' };
-const identity = { firstName: 'Synthetic', lastName: 'Feedback', email: 'feedback@example.test', phone: '2025550100' };
 function sharedPayload(payload) {
   assert.equal(payload.version, 'v2');
   assert.equal(payload.sri_lead_id, 'sri_synthetic_support');
@@ -131,52 +133,32 @@ try {
     checks++;
   }
 
-  await reset(Feedback);
-  assert.equal(document.querySelector('[name="smsProjectConsent"], [name="smsMarketingConsent"]'), null, 'Feedback has no SMS opt-in controls');
-  const feedbackCard = document.querySelector('[data-form-card]');
-  const disclosures = document.querySelector('[data-form-disclosures]');
-  assert.ok(feedbackCard);
-  assert.ok(disclosures);
-  assert.equal(feedbackCard.contains(disclosures), false, 'Disclosure copy sits outside the visual card');
-  assert.ok(feedbackCard.compareDocumentPosition(disclosures) & Node.DOCUMENT_POSITION_FOLLOWING);
-  assert.equal(disclosures.querySelector('a[href="/sms-terms-and-conditions"]'), null);
-  assert.ok(disclosures.querySelector('a[href="/privacy-policy"]'));
-  assert.ok(document.querySelector('main > div').classList.contains('md:w-2/3'));
-  await fill(identity);
-  await submit();
-  assert.equal(submissions.length, 0);
-  assert.match(document.body.textContent, /Enter your feedback message/);
-  await input('message', 'Synthetic feedback');
-  document.querySelector('[name="cfToken"]').value = '';
-  await submit();
-  assert.equal(submissions.length, 0);
-  assert.match(document.body.textContent, /Reload the page or call/);
-  checks++;
-
-  for (const [rating, expected] of [['1', 1], ['2', 2], ['3', 3], ['invalid', 3]]) {
-    query.set('rating', rating);
-    await reset(Feedback);
-    await fill({ ...identity, message: 'Synthetic feedback' });
-    nextResult = { ok: false, error: 'Synthetic unavailable service', fieldErrors: { 'contact.email': ['Synthetic email rejection'] } };
-    await submit();
-    assert.equal(redirects.length, 0);
-    assert.match(document.body.textContent, /Synthetic email rejection/);
-    assert.equal(document.querySelector('[type="submit"]').disabled, false);
-    await input('email', 'retry@example.test');
-    nextResult = { ok: true };
-    await submit();
-    const feedback = submissions.at(-1);
-    sharedPayload(feedback.payload);
-    assert.equal(feedback.payload.formType, 'feedback');
-    assert.equal(feedback.payload.source.page, '/tell-us-why');
-    assert.equal(feedback.payload.details.rating, expected);
-    assert.equal(feedback.payload.details.message, 'Synthetic feedback');
-    assert.equal(feedback.payload.smsConsent.projectSms, 'no', 'Feedback does not collect SMS permission');
-    assert.equal(feedback.payload.smsConsent.marketingSms, 'no');
-    assert.deepEqual(feedback.options, { gtmEvent: { event: 'feedback_submitted', rating: expected, page: '/tell-us-why' }, metaPixelEvents: 'Contact', contactReadyCookie: false });
-    assert.deepEqual(redirects, [feedback.payload], 'Success immediately delegates the existing thank-you redirect');
-    assert.deepEqual(routerVisits, [], 'No separate homepage redirect');
-    checks++;
+  const originalFetch = globalThis.fetch;
+  const before = window.location.href;
+  try {
+    globalThis.fetch = async () => Response.json({ ok: false, error: 'Please call our office.' }, { status: 400 });
+    const result = await contact.submitLead({ formType: 'feedback' }, {
+      gtmEvent: { event: 'feedback_submitted' }, metaPixelEvents: 'Contact',
+    });
+    assert.equal(result.ok, false);
+    assert.equal(result.status, 400);
+    assert.deepEqual(events, []);
+    assert.equal(window.location.href, before);
+  } finally {
+    globalThis.fetch = originalFetch;
   }
-  console.log(`${checks} referral/feedback contracts passed: validation, verification, error/retry, optional address, separate people, consent, rating, attribution, events and immediate redirects. No network requests.`);
+  query.set('form_type', 'feedback');
+  query.set('sri_lead_id', 'synthetic-retired');
+  mocks['@/lib/ui/use-hydrated'] = { useHydrated: () => true };
+  mocks['@/lib/lead-capture/thank-you'] = {
+    readThankYouContext: () => assert.fail('Retired links must not recover a success context'),
+    fireAdsLeadSubmitOnce: () => assert.fail('Retired links must not emit Ads conversions'),
+  };
+  await mount(load('components/lead-capture/thank-you/ThankYouClient.tsx').default);
+  assert.equal(document.querySelector('h1').textContent, 'This form is closed');
+  assert.equal(document.querySelector('a').getAttribute('href'), '/contact-us');
+  assert.equal(existsSync('components/lead-capture/feedback/TellUsWhyForm.tsx'), false);
+  assert.equal(existsSync('app/(site)/tell-us-why/page.tsx'), false);
+  assert.deepEqual(routerVisits, [], 'No separate homepage redirect');
+  console.log(checks, 'referral contracts passed including retry, consent, attribution and delivery. Retired form removed.');
 } finally { await close(); }

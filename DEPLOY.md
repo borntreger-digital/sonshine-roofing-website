@@ -20,9 +20,12 @@ are omitted from preview configuration. This config-only cutover update did not
 rebuild or modify the retained application artifact.
 
 Run `node scripts/verify-vinext-live.mjs` for safe live acceptance. It verifies
-HTTP/HTTPS canonical redirects, indexing, all 448 packaged routes, ten sitemaps,
-real image resizing/cache and rejected form requests. It never sends a valid
-lead or QuickQuote submission. Native forms verify Turnstile server-side before
+HTTP/HTTPS canonical redirects, indexing, the packaged routes, ten sitemaps,
+real image resizing/cache, review redirects and invitation links. This check
+uses read-only requests by default. Keep form probes in the isolated runtime.
+The optional `--probe-invalid-forms` flag enables two intentional invalid requests
+only when separately authorized. It never sends a valid lead or QuickQuote
+submission. Native forms verify Turnstile server-side before
 n8n forwarding. The browser received a real Turnstile token on the live contact
 page; successful production lead delivery was not exercised. Owner acceptance
 of analytics is recorded; QuickQuote remains owner testing.
@@ -79,14 +82,41 @@ are absent from it. Artifact verification also checks required VideoObject
 properties in rendered HTML, including nested project objects, against the
 captured YouTube dates. The code-owned, noindex truck page is excluded from this
 video requirement. Run `npm run verify:vinext-runtime` against that artifact for
-isolated route, image and synthetic lead checks. CI's
+isolated route, image and synthetic lead checks. The review click checks use
+Playwright Core with installed Google Chrome, synthetic Share and Copy actions
+and blocked external traffic. They exercise the footer and the separate blog
+and project links against the local Worker. CI's
 `npm run verify:vinext-releases` exercises two synthetic releases and rollback
 without CMS credentials. After the authorized main push, verify the corresponding
 Workers build and deployment and run `node scripts/verify-vinext-live.mjs`.
 
+#### Coordinating the review redirects
+
+Before switching, record the accepted Worker version and affected CMS revisions.
+Run `npm run verify:review-redirects` with synthetic records. Coordinate the
+reviewed commit and the [two Directus rules](CONTENT.md#publishing-redirects-in-directus)
+so older code cannot build against the new query settings. Publish both
+redirects, archive the corresponding pages and correct links to read reviews
+in both articles before the new build captures content.
+
+Confirm the sealed snapshot contains the two rules and revised articles and
+excludes the archived pages. Check all generated routes, including pages absent
+from sitemaps, client chunks and structured data for competing review invitations.
+Confirm the configured Google writing URL matches the approved destination.
+Preserve Maps profiles, contributor links, testimonials and ordinary media
+redirects. Follow the [lead delivery sequence](#lead-delivery-n8n) during cutover.
+
 ### Cloudflare recovery
 
 WEB-VPS and Coolify were retired on October 27, 2026. The former origin is no longer a recovery target.
+
+For a wrong review destination, correct the Directus record, rebuild and
+redeploy. During a Google outage, the 302 may temporarily use `/contact-us`.
+A Worker rollback restores its sealed snapshot. Before reverting to a version
+with the star selector, restore compatible feedback handling and verify both
+redirects ahead of that Worker. Restore CMS, workflow and template revisions
+separately if needed. Keep the temporary redirects until a corrected Worker
+passes both route checks independently.
 
 For an authorized rollback:
 
@@ -205,6 +235,12 @@ for an untrusted pull-request revision.
   origin allowlist.
 - [OPS.md](OPS.md) is the canonical public ingress and normalized v2 payload
   contract. Keep deployment values here and payload semantics there.
+- Keep the old feedback handler available through the website switch. Verify
+  the new API rejects stale submissions in the isolated build and confirm the
+  deployed version. Check for other senders and pending executions or retries.
+  Verify all three permitted branches and rejected inputs in a disconnected
+  copy before publishing the approved n8n change. Compare the active graph to
+  the reviewed draft. Preserve the separate QuickQuote branch.
 
 ## Static sitemap (pages not in CMS)
 
@@ -214,7 +250,7 @@ for an untrusted pull-request revision.
 - If empty:
   - Confirm prebuild ran (visible in build logs "Wrote N static routes").
   - Confirm `proxy.ts` passes `^/__sitemaps/` and `^/sitemap_index` through
-    unchanged; only the listed legacy paths should redirect or return 410.
+    unchanged. Exclude the two reserved review redirects from the manifest.
   - Check `NEXT_PUBLIC_ENV`: sitemap endpoints intentionally return 404 in
     the current non-production configuration.
 
@@ -322,6 +358,12 @@ for an untrusted pull-request revision.
     blog post, and one Directus-backed location hub render.
   - The production www and HTTP hostnames redirect to HTTPS apex through the
     existing Cloudflare rule.
+  - Verify GET and HEAD on `/reviews` and `/tell-us-why` on apex and www,
+    with and without trailing slashes. After host and slash normalization the
+    first returns 302 with `Cache-Control: no-store` to the approved Google
+    form. The second returns 301 to the canonical contact page. Neither
+    destination receives ratings or tracking parameters. Inspect `Location`
+    without following Google. Test POST and retired forms only in isolation.
   - Legacy redirects and configured 410 routes still behave correctly.
   - A deprecated static landing-page URL returns 404 without redirecting.
   - `/api/revalidate` returns 401 for GET and POST with the current secret-free
@@ -330,6 +372,9 @@ for an untrusted pull-request revision.
     reaches n8n.
 - After promotion:
   - TLS is valid on apex and `www`.
+  - Confirm the live redirects and compare the footer, article and project
+    invitations to the reviewed build. Check the two article reading links
+    and verify Shlink separately. Do not submit a review or a lead.
   - Production `robots.txt` allows crawling.
   - Static assets have long-lived cache headers.
   - `/api/*` responses are not cached.

@@ -1,3 +1,4 @@
+import { checkReviewHtml, checkReviewSnapshot, checkReviewText } from './lib/review-links.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, globSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -11,6 +12,7 @@ import { verifyFontHtml } from './verify-fonts.mjs';
 
 export async function verifyVinextArtifact(root = process.cwd()) {
   const { snapshots } = verifyDeploymentSnapshot(root);
+  const detailPages = checkReviewSnapshot(snapshots);
   const { output, config } = await readWorkersBuildOutput(root);
   assert.ok(existsSync(resolve(output, 'bundle/index.js')), 'Worker entrypoint exists');
   assert.ok(!config.routes?.length, 'The feasibility config must not claim production routes');
@@ -57,6 +59,7 @@ export async function verifyVinextArtifact(root = process.cwd()) {
     const path = route.path ?? route.route;
     const html = readFileSync(resolve(root, 'dist/server/prerendered-routes', getOutputPath(path, prerender.trailingSlash ?? false)), 'utf8');
     verifyFontHtml(html, path, root);
+    checkReviewHtml(html, path, detailPages);
   }
   let videoSchemas = 0;
   if (config.env.NEXT_PUBLIC_ENV?.value === 'production') {
@@ -92,6 +95,7 @@ export async function verifyVinextArtifact(root = process.cwd()) {
     .filter(path => /\.(?:js|json|map|html|rsc)$/.test(path));
   for (const path of publicFiles) {
     const text = readFileSync(resolve(output, 'assets', path), 'utf8');
+    checkReviewText(text, path);
     assert.ok(!text.includes('Missing packaged deployment file:'), `Private reader exposed in ${path}`);
     assert.ok(!text.includes('".generated/editorial.json":'), `Complete private snapshot exposed in ${path}`);
   }
