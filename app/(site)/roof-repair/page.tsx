@@ -134,28 +134,14 @@ export default async function Page() {
             </div>
             <p>
               Roof leak repair costs vary depending on several factors, including the extent of the
-              damage, the type of materials needed, any special equipment, and the{' '}
-              <SmartLink
-                href="https://www.cnynicheteam.com/blog/cny-neighborhood-comparison-everyday-living/"
-                title="Central New York Neighborhood Comparison"
-              >
-                {' '}
-                geographic location of the home
-              </SmartLink>
-              . Elements such as flashing, sheathing, underlayment, and gutters may also need
+              damage, the type of materials needed, any special equipment, and the geographic location of the home. 
+              Elements such as flashing, sheathing, underlayment, and gutters may also need
               attention when addressing problem areas—these should all be considered when estimating
               the true repair cost.
             </p>
             <p>
               <SmartLink href="/contact-us">Contact us</SmartLink> to help identify your roofing
               issues and determine repair costs accurately.
-            </p>
-            <p>
-              For guidance on assessing roofing needs, see the{' '}
-              <a href="https://www.hud.gov/program_offices/healthy_homes">
-                HUD inspection checklist{' '}
-              </a>
-              for homeowners and contractors.
             </p>
 
             <Suspense fallback={null}>
