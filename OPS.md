@@ -80,8 +80,12 @@ Additional validation:
   `details.referredHomeowner.phone`.
 - Referral forms require explicit SMS choices for the submitter, with no
   preselected answer.
-- Contact/estimate notes and address2, and referral notes and homeowner
-  address2, normalize missing or blank values to `Not provided`.
+- Contact and embedded estimate requests include `address.address2`. Referrals
+  include `details.referredHomeowner.address2`. Both the browser and API send
+  JSON `null` for missing, null, empty or whitespace-only second lines. They
+  also treat the exact trimmed placeholder `Not provided` from older forms
+  as null on line 2. Other unit text is trimmed and preserved.
+- Blank notes and the remaining address placeholders still use `Not provided`.
 - Special offers require a slug and `details.projectType` matching the
   deployed snapshot. The API rejects unknown slugs and mismatches before
   verification/delivery and forwards that captured category without a live CMS

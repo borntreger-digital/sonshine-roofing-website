@@ -89,7 +89,8 @@ try {
   assert.equal(referral.payload.details.notes, 'Not provided');
   assert.equal(referral.payload.details.referredHomeowner.firstName, 'Sample');
   assert.equal(referral.payload.details.referredHomeowner.lastName, 'Homeowner');
-  for (const key of ['address1', 'address2', 'city', 'state', 'zip']) assert.equal(referral.payload.details.referredHomeowner[key], 'Not provided');
+  assert.equal(referral.payload.details.referredHomeowner.address2, null);
+  for (const key of ['address1', 'city', 'state', 'zip']) assert.equal(referral.payload.details.referredHomeowner[key], 'Not provided');
   assert.equal(referral.payload.smsConsent.projectSms, 'yes');
   assert.equal(referral.payload.smsConsent.marketingSms, 'no');
   assert.deepEqual(referral.options, { contactReadyCookie: false, gtmEvent: { event: 'referral_submitted', project_type: 'retail', page: '/homeowner-referral-program' }, metaPixelEvents: 'Lead' });
@@ -98,7 +99,7 @@ try {
   checks++;
 
   await reset(Referral);
-  await fill({ ...referrer, homeownerAddress1: '1 Example Street', homeownerAddress2: 'Unit A', homeownerCity: 'Sarasota', homeownerState: 'fl', homeownerZip: '34240', notes: 'Synthetic referral notes' });
+  await fill({ ...referrer, homeownerAddress1: '1 Example Street', homeownerAddress2: '  Unit A  ', homeownerCity: 'Sarasota', homeownerState: 'fl', homeownerZip: '34240', notes: 'Synthetic referral notes' });
   await consent();
   await submit();
   const homeowner = submissions[0].payload.details.referredHomeowner;
@@ -124,7 +125,7 @@ try {
     assert.equal(submissions.at(-1).payload.smsConsent.projectSms, projectSms);
     assert.equal(submissions.at(-1).payload.smsConsent.marketingSms, marketingSms);
     assert.equal(submissions.at(-1).payload.details.notes, 'Not provided');
-    assert.equal(submissions.at(-1).payload.details.referredHomeowner.address2, 'Not provided');
+    assert.equal(submissions.at(-1).payload.details.referredHomeowner.address2, null);
     const card = document.querySelector('[data-form-card]');
     const disclosure = document.querySelector('[data-form-disclosures]');
     assert.ok(disclosure && !card.contains(disclosure));

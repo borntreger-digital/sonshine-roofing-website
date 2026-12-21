@@ -5,7 +5,7 @@ import { normalizePhoneForSubmit, isUsPhoneComplete, stripToPhoneDigits } from '
 import { getLeadAttributionForSubmit } from '@/lib/lead-capture/attribution';
 import { generateSriLeadId } from '@/lib/lead-capture/lead-id';
 import { normalizeProjectType } from './project-type';
-import { NOT_PROVIDED, normalizeLeadDetails, textOrNotProvided } from './payload-fields';
+import { NOT_PROVIDED, normalizeAddress2, normalizeLeadDetails } from './payload-fields';
 import { VERIFICATION_FAILURE_MESSAGE } from '@/lib/lead-capture/verification';
 
 export {
@@ -125,7 +125,7 @@ export type N8nLeadPayloadV2 = {
   };
   address?: {
     address1?: string;
-    address2?: string;
+    address2?: string | null;
     city?: string;
     state?: string;
     zip?: string;
@@ -167,13 +167,7 @@ type BuildN8nLeadPayloadInput = {
     email: string;
     phone: string;
   };
-  address?: {
-    address1?: string;
-    address2?: string;
-    city?: string;
-    state?: string;
-    zip?: string;
-  };
+  address?: N8nLeadPayloadV2['address'];
   smsConsent: SmsConsentDraft;
   details?: Record<string, unknown>;
   antiSpam: {
@@ -211,7 +205,7 @@ export type ContactLeadRoutingPlaceholders = {
   contact: {
     email: string;
   };
-  address: Required<NonNullable<BuildN8nLeadPayloadInput['address']>>;
+  address: Required<Omit<NonNullable<BuildN8nLeadPayloadInput['address']>, 'address2'>>;
   details: {
     projectType: string;
     notes: string;
@@ -229,7 +223,6 @@ export function buildContactLeadRoutingPlaceholders(
     },
     address: {
       address1: placeholder,
-      address2: placeholder,
       city: placeholder,
       state: placeholder,
       zip: placeholder,
@@ -319,7 +312,8 @@ export function buildN8nLeadPayload(input: BuildN8nLeadPayloadInput): N8nLeadPay
       marketingSms: normalizeSmsConsent(input.smsConsent.smsMarketingConsent),
       disclosureVersion: 'sms-consent-v1',
     },
-    details: compactRecord(normalizeLeadDetails(input.formType, input.details)),
+    // Compact first so the explicit null on a referred homeowner survives.
+    details: normalizeLeadDetails(input.formType, compactRecord(input.details ?? {})),
     antiSpam: compactRecord({
       cfToken: input.antiSpam.cfToken,
       hp_field: input.antiSpam.hp_field,
@@ -328,11 +322,14 @@ export function buildN8nLeadPayload(input: BuildN8nLeadPayloadInput): N8nLeadPay
 
   const address = compactRecord({
     address1: input.address?.address1,
-    address2: input.formType === 'contact-lead' ? textOrNotProvided(input.address?.address2) : input.address?.address2,
+    address2: input.address?.address2,
     city: input.address?.city,
     state: input.address?.state,
     zip: input.address?.zip,
   });
+  if (input.formType === 'contact-lead') {
+    address.address2 = normalizeAddress2(address.address2);
+  }
   if (Object.keys(address).length) {
     payload.address = address as N8nLeadPayloadV2['address'];
   }
@@ -361,7 +358,7 @@ export function buildContactLeadForwardPayload(input: BuildContactLeadForwardPay
     },
     address: {
       address1: cleanString(input.address?.address1) || routingPlaceholders.address.address1,
-      address2: cleanString(input.address?.address2) || routingPlaceholders.address.address2,
+      address2: input.address?.address2,
       city: cleanString(input.address?.city) || routingPlaceholders.address.city,
       state: cleanString(input.address?.state) || routingPlaceholders.address.state,
       zip: cleanString(input.address?.zip) || routingPlaceholders.address.zip,

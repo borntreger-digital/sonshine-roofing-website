@@ -301,6 +301,8 @@ try {
   } else {
   assert.equal(received.at(-1).secret, 'synthetic-receiver-only');
   assert.equal(received.at(-1).payload.lead_source, 'google_ads');
+  assert.equal(received.at(-1).payload.address.address2, null);
+  assert.equal(received.at(-1).payload.details.notes, 'Not provided');
   assert.equal(received.at(-1).payload.smsConsent.disclosureVersion, 'sms-consent-v1');
   assert.equal(received.at(-1).payload.smsConsent.projectSms, 'no');
   assert.equal(received.at(-1).payload.smsConsent.marketingSms, 'yes');

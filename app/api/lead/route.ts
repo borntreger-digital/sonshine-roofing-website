@@ -5,7 +5,7 @@ import { isEmailComplete } from '@/lib/lead-capture/email';
 import { isUsPhoneComplete, normalizePhoneForSubmit } from '@/lib/lead-capture/phone';
 import { isProdEnv, requireEnv, SITE_ORIGIN } from '@/lib/seo/site';
 import { isSpecialOfferProjectType, normalizeProjectType } from '@/lib/lead-capture/project-type';
-import { normalizeLeadDetails, textOrNotProvided } from '@/lib/lead-capture/payload-fields';
+import { normalizeAddress2, normalizeLeadDetails } from '@/lib/lead-capture/payload-fields';
 import { getSpecialOfferBySlug } from '@/lib/content/directus-special-offers';
 import { VERIFICATION_FAILURE_MESSAGE } from '@/lib/lead-capture/verification';
 
@@ -204,7 +204,7 @@ function validateLeadForwardPayload(input: unknown):
   const addressRaw = isRecord(input.address) ? input.address : null;
   const address1 = addressRaw ? getOptionalTrimmed(addressRaw, 'address1') : undefined;
   const address2 = formTypeRaw === 'contact-lead'
-    ? textOrNotProvided(addressRaw?.address2)
+    ? normalizeAddress2(addressRaw?.address2)
     : addressRaw ? getOptionalTrimmed(addressRaw, 'address2') : undefined;
   const city = addressRaw ? getOptionalTrimmed(addressRaw, 'city') : undefined;
   const state = addressRaw ? getOptionalTrimmed(addressRaw, 'state') : undefined;
@@ -253,11 +253,10 @@ function validateLeadForwardPayload(input: unknown):
     },
   };
 
-  const hasAddress = Boolean(address1 || address2 || city || state || zip);
-  if (hasAddress) {
+  if (address1 || address2 !== undefined || city || state || zip) {
     payload.address = {
       ...(address1 ? { address1 } : {}),
-      ...(address2 ? { address2 } : {}),
+      ...(address2 !== undefined ? { address2 } : {}),
       ...(city ? { city } : {}),
       ...(state ? { state } : {}),
       ...(zip ? { zip } : {}),

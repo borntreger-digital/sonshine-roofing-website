@@ -231,12 +231,12 @@ current details for each form:
 | `referral` | `projectType`, `referredHomeowner`, `notes` |
 | `special-offer` | `projectType`, `offerSlug`, `offerCode`, optional `offerTitle` and `discount` |
 
-For contact and embedded-estimate requests, blank or missing notes and address2
-become `"Not provided"`. Embedded estimates retain their other address
-placeholders. Referral notes remain directly under details; the homeowner's
-address2 is under `details.referredHomeowner`. Both receive the same blank-value
-default. Entered text is trimmed and preserved. Special offers have no notes
-or address objects.
+Contact and embedded-estimate requests include `address.address2`. Referrals
+include `details.referredHomeowner.address2`. A blank or missing second line
+travels as JSON `null` in both the browser request and the n8n webhook.
+The [lead contract](../OPS.md#normalized-v2-payload) covers older forms and
+trimming. Blank `details.notes` and the other address placeholders still use
+`"Not provided"`. Special offers have no notes or address objects.
 
 A referral's submitter identity lives in `contact`. The referred homeowner lives
 in `details.referredHomeowner`, with their name, phone and address. The submitter

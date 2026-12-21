@@ -87,7 +87,6 @@ function hasAddressContext(form: ReferralFormState): boolean {
 
 function buildReferredHomeownerDetails(form: ReferralFormState) {
   const addressContext = hasAddressContext(form);
-  const address2 = trim(form.homeownerAddress2);
   const state = normalizeState(form.homeownerState);
   const zip = normalizeZip(form.homeownerZip);
 
@@ -96,7 +95,7 @@ function buildReferredHomeownerDetails(form: ReferralFormState) {
     lastName: trim(form.homeownerLastName),
     phone: normalizePhoneForSubmit(form.homeownerPhone),
     address1: trim(form.homeownerAddress1) || CONTACT_LEAD_NOT_PROVIDED,
-    address2: address2 || CONTACT_LEAD_NOT_PROVIDED,
+    address2: form.homeownerAddress2,
     city: trim(form.homeownerCity) || CONTACT_LEAD_NOT_PROVIDED,
     state: addressContext ? state || CONTACT_LEAD_NOT_PROVIDED : CONTACT_LEAD_NOT_PROVIDED,
     zip: zip || CONTACT_LEAD_NOT_PROVIDED,

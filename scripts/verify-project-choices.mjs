@@ -105,7 +105,7 @@ try {
     assert.equal(payload.lead_source, 'google_ads');
     assert.equal(payload.antiSpam.cfToken, verificationToken);
     assert.equal(payload.address.state, 'FL');
-    assert.equal(payload.address.address2, 'Not provided');
+    assert.equal(payload.address.address2, null);
     assert.equal(payload.smsConsent.projectSms, 'yes'); assert.equal(payload.smsConsent.marketingSms, 'no');
     assert.equal(options.gtmEvent.project_type, projectType);
     assert.equal('helpTopics' in options.gtmEvent, false);
@@ -113,6 +113,12 @@ try {
     assert.equal('helpTopicLabels' in successes[0], false);
     assert.deepEqual(options.metaPixelEvents, ['Lead', 'Contact']);
     assert.equal(successes[0].projectType, projectType); assert.deepEqual(redirects, [payload]);
+    checks++;
+  }
+  for (const [raw, expected] of [['   ', null], ['  Unit 2B  ', 'Unit 2B']]) {
+    resetResults(); await mount(Form, selectProps); await fillContact(); await choose('repair');
+    await input('address2', raw); await submit();
+    assert.equal(submissions[0].payload.address.address2, expected);
     checks++;
   }
   resetResults(); await mount(Form, selectProps); await fillContact(); await submit();
@@ -151,7 +157,7 @@ try {
     assert.equal('helpTopics' in successes[0], false);
     assert.equal('helpTopicLabels' in successes[0], false);
     assert.equal(successes[0].projectType, projectType);
-    assert.deepEqual(payload.address, { address1: 'Not provided', address2: 'Not provided', city: 'Not provided', state: 'Not provided', zip: 'Not provided' });
+    assert.deepEqual(payload.address, { address1: 'Not provided', address2: null, city: 'Not provided', state: 'Not provided', zip: 'Not provided' });
     for (const key of ['roofAge', 'roofType', 'amount', 'helpTopics', 'helpTopicLabels', 'helpSummary', 'preferredContact', 'bestTime', 'bestTimeLabel']) assert.equal(key in payload.details, false);
     assert.equal(payload.details.notes, 'Not provided');
     assert.deepEqual(redirects, [payload]); checks++;

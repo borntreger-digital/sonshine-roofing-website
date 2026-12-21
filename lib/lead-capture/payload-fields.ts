@@ -5,6 +5,12 @@ export function textOrNotProvided(value: unknown): string {
   return typeof value === 'string' && value.trim() ? value.trim() : NOT_PROVIDED;
 }
 
+export function normalizeAddress2(value: unknown): string | null {
+  const line = typeof value === 'string' ? value.trim() : '';
+  // Older tabs still submit the placeholder when the unit is blank.
+  return line && line !== NOT_PROVIDED ? line : null;
+}
+
 const DETAIL_FIELDS: Record<string, readonly string[]> = {
   'contact-lead': ['projectType', 'notes', 'formVariant'],
   referral: ['projectType', 'referredHomeowner', 'notes'],
@@ -29,7 +35,7 @@ export function normalizeLeadDetails(formType: string, value: unknown): Record<s
       for (const key of ['firstName', 'lastName', 'phone', 'address1', 'city', 'state', 'zip']) {
         if (source[key] !== undefined) person[key] = source[key];
       }
-      details.referredHomeowner = { ...person, address2: textOrNotProvided(source.address2) };
+      details.referredHomeowner = { ...person, address2: normalizeAddress2(source.address2) };
     }
   }
   return details;

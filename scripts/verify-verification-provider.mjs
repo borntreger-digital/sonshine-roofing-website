@@ -205,7 +205,7 @@ pass('Missing or unsupported contact project types fail before provider and deli
   } })).status, 200);
   assert.equal(fixture.forwarded[0].details.projectType, 'retail');
   assert.equal(fixture.forwarded[0].details.referredHomeowner.phone, '12025550199');
-  assert.equal(fixture.forwarded[0].details.referredHomeowner.address2, 'Not provided');
+  assert.equal(fixture.forwarded[0].details.referredHomeowner.address2, null);
   assert.equal(fixture.forwarded[0].details.notes, 'Not provided');
 }
 pass('Replacement referrals preserve the canonical category and normalize homeowner phone and optional values');
@@ -231,15 +231,35 @@ for (const details of [
   assert.equal(fixture.providerCalls, 0); assert.equal(fixture.forwards, 0);
 }
 pass('Unknown offers and category mismatches fail before verification or delivery');
-for (const value of [undefined, '', '   ', ' Suite 2 ']) {
+{
   const fixture = scenario('pass');
-  const response = await fixture.send({ ...payload, address: { address1: '1 Example Street', address2: value }, details: { projectType: 'repair', notes: value } });
-  assert.equal(response.status, 200);
-  const expected = value?.trim() || 'Not provided';
-  assert.equal(fixture.forwarded[0].address.address2, expected);
-  assert.equal(fixture.forwarded[0].details.notes, expected);
+  assert.equal((await fixture.send(payload)).status, 200);
+  assert.deepEqual(fixture.forwarded[0].address, { address2: null });
 }
-pass('Contact optional values normalize omitted, blank and whitespace inputs and preserve entered text');
+pass('Contact leads still send an explicit null line 2 when the entire address is missing');
+for (const [value, expected] of [
+  [undefined, null], [null, null], ['', null], ['   ', null],
+  ['Not provided', null], [' Not provided ', null], [' Suite 2 ', 'Suite 2'],
+]) {
+  const contact = scenario('pass');
+  assert.equal((await contact.send({
+    ...payload, address: { address1: '1 Example Street', address2: value },
+    details: { projectType: 'repair', notes: value },
+  })).status, 200);
+  assert.deepEqual(contact.forwarded[0].address, { address1: '1 Example Street', address2: expected });
+  assert.equal(contact.forwarded[0].details.notes, value?.trim() || 'Not provided');
+
+  const referral = scenario('pass');
+  assert.equal((await referral.send({
+    ...payload, formType: 'referral', details: {
+      projectType: 'retail', referredHomeowner: { phone: '2025550199', address2: value }, notes: value,
+    },
+  })).status, 200);
+  assert.equal(referral.forwarded[0].address, undefined);
+  assert.equal(referral.forwarded[0].details.referredHomeowner.address2, expected);
+  assert.equal(referral.forwarded[0].details.notes, value?.trim() || 'Not provided');
+}
+pass('Contact and referral line 2 preserve units and convert blanks and the legacy placeholder to null independently of notes');
 for (const hp_field of ['', 'bot']) {
   const fixture = scenario('pass');
   const response = await fixture.send({ ...payload, formType: 'feedback',
