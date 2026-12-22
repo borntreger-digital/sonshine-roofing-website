@@ -36,7 +36,7 @@ export default async function RoofCareClubTermsPage() {
         <div className="prose">
           <h1>Roof Care Club Terms and Conditions</h1>
           <p>
-            <strong>Effective Date:</strong> 04/12/2026
+            <strong>Effective Date:</strong> 12/22/2026
           </p>
           <p>
             These Terms and Conditions (&quot;Terms&quot;) govern participation in the Roof Care
@@ -110,13 +110,12 @@ export default async function RoofCareClubTermsPage() {
             targeted for subsequent annual anniversaries.
           </p>
           <p>
-            Non-inspection ancillary Membership benefits, including applicable discounts, begin on
-            the effective date and continue through the Membership expiration date. Unless otherwise
-            stated in writing, expiration is the anniversary immediately following the final
-            included annual inspection: two years after the effective date for a 1-year Membership,
-            three years after the effective date for a 2-year Membership, and four years after the
-            effective date for a 3-year Membership.
+            Benefits start on your Membership Effective Date. Unless otherwise stated in writing,
+            your Membership expires at the end of your final Target Inspection Date, Eastern time.
+            This is your first anniversary for a one-year plan, second for a two-year plan and third
+            for a three-year plan. Section 8 explains the final inspection exception.
           </p>
+          <p>Your Membership does not renew automatically. Contact our office to renew.</p>
           <p>
             Taxes, permit fees, third-party charges, and non-covered services are not included
             unless expressly stated.
@@ -182,27 +181,25 @@ export default async function RoofCareClubTermsPage() {
             A Member&apos;s <strong>&quot;Target Inspection Date&quot;</strong> is the annual
             anniversary of the Membership Effective Date for each included future inspection. For
             multi-year tiers, Target Inspection Dates repeat once per year until all included
-            inspections have been offered. By way of example, a 3-year Membership has Target
-            Inspection Dates on the first, second, and third anniversaries of the effective date,
-            while ancillary benefits remain active until expiration on the fourth anniversary.
+            inspections have been offered. For example, a three-year plan has inspection targets on
+            the first three anniversaries of your Membership Effective Date. The third anniversary
+            is your last day of membership.
           </p>
           <p>
-            Members must <strong>schedule</strong> their included annual inspection within a{' '}
-            <strong>60-day window</strong>, consisting of the{' '}
-            <strong>30 calendar days before</strong> and the <strong>30 calendar days after</strong>{' '}
-            the applicable Target Inspection Date.
+            You can request each included annual inspection from 30 calendar days before its Target
+            Inspection Date through 4 p.m. Eastern on the 30th calendar day after it. The first day,
+            target date and final day all count, including weekends and holidays. Our office must
+            receive your request by the deadline. The appointment can follow.
           </p>
           <p>
-            A scheduling request made within that 60-day window will count as timely even if the
-            actual inspection occurs later due to weather, safety concerns, access limitations,
-            route availability, office closures, or SonShine Roofing&apos;s next reasonably
-            available appointment date, so long as the delay is not caused by the Member&apos;s
-            failure to respond, provide access, or cooperate with scheduling.
+            We honor timely requests even if weather, safety concerns, access restrictions, office
+            closures or our schedule delay the visit. This protection excludes delays caused by your
+            failure to respond, cooperate with scheduling or provide safe access.
           </p>
           <p>
-            If a Member does not request scheduling within the required 60-day window, SonShine
-            Roofing may treat that year&apos;s included inspection as <strong>forfeited</strong>. A
-            forfeited inspection:
+            If we receive no request within this window and approve no exception under Section 6,
+            we may treat that year&apos;s inspection as <strong>forfeited</strong>. A forfeited
+            inspection:
           </p>
           <ul>
             <li>does not roll over into a later annual inspection period,</li>
@@ -228,14 +225,13 @@ export default async function RoofCareClubTermsPage() {
 
           <h2>6. Exceptions to the Scheduling Window</h2>
           <p>
-            SonShine Roofing understands that life happens. A Member who needs flexibility outside
-            the standard 60-day scheduling window must notify SonShine Roofing{' '}
-            <strong>at least 15 calendar days before</strong> the applicable Target Inspection Date
-            and request an exception.
+            If you know you need an exception to the Section 5 window, please ask at least 15
+            calendar days before your Target Inspection Date. Our office considers emergencies,
+            canceled appointments and missed visits individually, even when advance notice is
+            impossible.
           </p>
           <p>Exceptions:</p>
           <ul>
-            <li>must be communicated in advance,</li>
             <li>
               are reviewed <strong>case by case</strong>,
             </li>
@@ -270,9 +266,8 @@ export default async function RoofCareClubTermsPage() {
             safety or scheduling.
           </p>
           <p>
-            The Member must also inform SonShine Roofing if their primary contact information (phone
-            number, email) has changed. Failure to do so before the end of his/her scheduling window
-            may result in a loss of benefits at the discretion of SonShine Roofing.
+            Tell us if your primary phone number or email address changes. If you do not update us
+            by the request deadline in Section 5, we may withdraw benefits at our discretion.
           </p>
           <p>
             SonShine Roofing may reschedule, delay, decline, or discontinue service if weather
@@ -283,15 +278,15 @@ export default async function RoofCareClubTermsPage() {
 
           <h2>8. Lapse, Non-Use, and Good Standing</h2>
           <p>
-            Membership benefits are available only while the Membership is active and in good
-            standing. SonShine Roofing may deny, postpone, or suspend Membership benefits if payment
-            has failed, the Membership has expired, the Membership has been canceled, or the Member
-            is otherwise not in good standing under the applicable agreement.
+            Benefits require good standing. Except for the final inspection described below, they
+            also require an active Membership. We may suspend, postpone or deny benefits for failed
+            payment, cancellation or other loss of good standing.
           </p>
           <p>
-            If a Membership expires or lapses before a forfeited or unused annual inspection is
-            scheduled in accordance with these Terms, that unused inspection is lost and does not
-            survive expiration unless SonShine Roofing expressly agrees otherwise in writing.
+            After expiration, you can still request your final included inspection within the
+            Section 5 window or under an approved Section 6 exception. You do not need to renew.
+            Expiration alone will not cancel a timely request or prevent a later booking or visit.
+            This exception does not extend discounts, giftable inspections or other benefits.
           </p>
 
           <h2>9. Limitations and Exclusions</h2>
