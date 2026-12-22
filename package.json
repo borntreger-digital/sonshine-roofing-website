@@ -145,7 +145,7 @@
     "minimatch@>=9 <11.0.10": "11.0.10",
     "postcss": "8.5.34",
     "@tailwindcss/typography": {
-      "postcss-selector-parser": "7.1.7"
+      "postcss-selector-parser": "7.1.8"
     },
     "satori": {
       "fflate": "0.7.5"
