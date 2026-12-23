@@ -318,16 +318,16 @@ export async function runPhotoViewerChecks({
   await clean();
 
   const media = {
-    url: '/truck.jpg',
-    description: 'Synthetic truck metadata',
+    url: '/managed.jpg',
+    description: 'Synthetic image metadata',
     type: 'image/jpeg',
     width: 1600,
     height: 900,
     focalPoint: { x: 300, y: 200 },
   };
   const galleryProps = {
-    projectTitle: 'Synthetic truck',
-    images: [{ url: media.url, altText: 'Truck fallback', staticMedia: media }],
+    projectTitle: 'Synthetic project',
+    images: [{ url: media.url, altText: 'Image fallback', staticMedia: media }],
   };
   await mount(Gallery, galleryProps);
   assert.match(document.querySelector('section').className, /bg-white/);

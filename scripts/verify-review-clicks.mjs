@@ -23,7 +23,8 @@ export async function verifyReviewClicks(get, snapshots) {
         Object.defineProperty(navigator, 'share', { value: async ({ url }) => { window.testActions.share = url; } });
         Object.defineProperty(navigator, 'clipboard', { value: { writeText: async url => { window.testActions.copy = url; } } });
       });
-      await page.route('**/*', async route => {
+      // Context routing also intercepts the first request from the footer's new tab.
+      await page.context().route('**/*', async route => {
         const request = route.request();
         const url = new URL(request.url());
         if (url.href === destination) {
@@ -55,8 +56,15 @@ export async function verifyReviewClicks(get, snapshots) {
       await link.hover();
       assert.deepEqual(reviewRequests, []);
       assert.deepEqual(intercepted, []);
-      await link.click();
-      await page.waitForURL(destination);
+      if (path === '/') {
+        const [popup] = await Promise.all([page.waitForEvent('popup'), link.click()]);
+        await popup.waitForURL(destination);
+        assert.equal(page.url(), origin + '/');
+        await popup.close();
+      } else {
+        await link.click();
+        await page.waitForURL(destination);
+      }
       assert.deepEqual(reviewRequests, [[origin + '/reviews', 302, destination]]);
       assert.deepEqual(intercepted, [destination]);
       await page.close();

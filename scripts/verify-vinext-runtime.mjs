@@ -141,7 +141,7 @@ try {
     else {
       const xml = await response.text();
       assert.match(xml, /<(?:urlset|sitemapindex)\b/);
-      assert.doesNotMatch(xml, /<loc>https:\/\/sonshineroofing\.com\/(?:reviews|tell-us-why)\/?<\/loc>/);
+      assert.doesNotMatch(xml, /<loc>https:\/\/sonshineroofing\.com\/(?:reviews|tell-us-why|truck-for-sale)\/?<\/loc>/);
     }
   }
   for (const [kind, total] of [['blog', snapshots['editorial.json'].posts.length], ['project', snapshots['projects.json'].projects.length], ['video', snapshots['projects.json'].videos.length]]) {
@@ -157,6 +157,12 @@ try {
     await response.arrayBuffer();
   }
   assert.equal((await get('/parrish-roofing-contractor')).status, 410);
+  for (const method of ['GET', 'HEAD']) {
+    const retired = await get('/truck-for-sale?source=old-link', { method });
+    assert.equal(retired.status, 410, method + ' sold listing');
+    assert.equal(retired.headers.get('location'), null);
+    await retired.arrayBuffer();
+  }
   const canonical = await mf.dispatchFetch('https://www.sonshineroofing.com/roof-repair?test=1', { redirect: 'manual' });
   assert.equal(canonical.status, preview ? 421 : 308, 'Preview host restriction / canonical redirect');
   if (!preview) assert.equal(canonical.headers.get('location'), 'https://sonshineroofing.com/roof-repair?test=1');

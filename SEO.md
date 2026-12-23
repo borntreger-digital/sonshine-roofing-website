@@ -12,8 +12,8 @@
   indexing controls are documented in [the deployment runbook](DEPLOY.md).
 - Production: `Allow: /` with sitemap at `/sitemap_index`.
 - Page-level robots overrides:
-  - `noindex, nofollow`: `/thank-you`, `/truck-for-sale`, and
-    the 404 metadata.
+  - `noindex, nofollow`: `/thank-you` and the 404 metadata.
+  - The retired `/truck-for-sale` path returns 410 through `proxy.ts`.
   - `noindex, follow`: `/roofing-glossary/[slug]` and any Directus
     route owner whose `noindex` field is true unless the route supplies a
     stricter follow policy.

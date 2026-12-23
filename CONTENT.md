@@ -86,10 +86,7 @@ runtime and two-release acceptance gates.
     term routes, route-owned SEO, contextual term linking, and glossary sitemap.
 - Next.js app pages: route layouts, components, and page body copy not yet moved to Directus.
 - Home and About select published Directus videos from the shared build
-  snapshot. Both belong to the public video library. The personal
-  `/truck-for-sale` page keeps its body and two YouTube videos completely
-  code-owned and stays `noindex, nofollow`; its images use Directus originals.
-  Truck videos have no CMS records, library membership or snapshot selectors.
+  snapshot. Both belong to the public video library.
 
 ## Static images
 
@@ -101,7 +98,7 @@ runtime and two-release acceptance gates.
 - `staticImage` and `staticImageUrl` are server-only selectors. `DirectusImage`
   renders their public fields synchronously with Next Image delivery. Shared
   client header/lead forms receive only their selected public metadata through
-  `StaticMediaProvider`; the standalone truck gallery receives its own records.
+  `StaticMediaProvider`.
   Credentials, complete CMS exports and private snapshots stay server-side.
 - Description is the informative-image default. Decorative illustrations use
   empty alt; logo links use a contextual link name. Cropped images opt into
@@ -430,8 +427,7 @@ shortens a same-origin Location header. During a Google outage, the 302 can poin
   project cards retain their project link; the modal keeps its existing layout.
 - Canonical video constraints live in `docs/video-model-invariants.sql`;
   `scripts/setup-video-schema.mjs` maintains the supported schema. Home/About placement stays in
-  code while video metadata comes from the deployment snapshot. Truck body copy
-  and both videos stay code-owned; its images use the static-media snapshot.
+  code while video metadata comes from the deployment snapshot.
 
 ## Publishing SonShine people in Directus
 

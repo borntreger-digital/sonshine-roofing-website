@@ -87,7 +87,7 @@ test('snapshot video renders its verified upload date without a runtime lookup',
       'the production artifact gate must reject the original missing-date rendering');
   }
 });
-test('legacy truck player retains click/viewport initial markup', () => {
+test('deferred player waits for interaction or viewport entry', () => {
   const Player = load(resolve(root, 'components/utils/LazyYoutubeEmbed.tsx')).default;
-  assert.doesNotMatch(render(Player, { videoId: 'abcdefghijk', title: 'Truck' }), /<iframe/);
+  assert.doesNotMatch(render(Player, { videoId: 'abcdefghijk', title: 'Deferred video' }), /<iframe/);
 });

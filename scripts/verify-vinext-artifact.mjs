@@ -67,13 +67,13 @@ export async function verifyVinextArtifact(root = process.cwd()) {
     for (const path of videoPages.keys()) assert.ok(paths.has(path), `Missing video page prerender: ${path}`);
     for (const route of rendered.filter(route => route.router === 'app')) {
       const path = route.path ?? route.route;
-      // The personal truck page is code-owned and intentionally noindex.
-      if (path === '/truck-for-sale') continue;
       const html = readFileSync(resolve(root, 'dist/server/prerendered-routes', getOutputPath(path, prerender.trailingSlash ?? false)), 'utf8');
       videoSchemas += verifyVideoSchemaHtml(html, path, videoPages.get(path));
     }
   }
   const editorial = snapshots['editorial.json'];
+  assert.ok(!paths.has('/truck-for-sale'), 'Sold listing must not be prerendered');
+  assert.ok(!editorial.websitePages.some(page => page.path === '/truck-for-sale'), 'Sold listing must be archived');
   for (const [records, prefix] of [
     [editorial.posts, '/'], [editorial.persons, '/person/'],
     [editorial.glossary, '/roofing-glossary/'], [editorial.offers, '/special-offers/'],

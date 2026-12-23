@@ -80,8 +80,8 @@ Every ordinary Workers build runs the existing prebuild checks, captures fresh
 CMS content, produces the Worker artifact and checks that private build inputs
 are absent from it. Artifact verification also checks required VideoObject
 properties in rendered HTML, including nested project objects, against the
-captured YouTube dates. The code-owned, noindex truck page is excluded from this
-video requirement. Run `npm run verify:vinext-runtime` against that artifact for
+captured YouTube dates.
+Run `npm run verify:vinext-runtime` against that artifact for
 isolated route, image and synthetic lead checks. The review click checks use
 Playwright Core with installed Google Chrome, synthetic Share and Copy actions
 and blocked external traffic. They exercise the footer and the separate blog

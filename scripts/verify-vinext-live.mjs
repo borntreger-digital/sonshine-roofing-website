@@ -66,12 +66,18 @@ for (const path of ['/project/not-a-real-project', '/.generated/editorial.json',
 const gone = await get('/parrish-roofing-contractor');
 assert.equal(gone.status, 410);
 await gone.arrayBuffer();
+for (const method of ['GET', 'HEAD']) {
+  const retired = await get('/truck-for-sale?source=old-link', { method });
+  assert.equal(retired.status, 410, method + ' sold listing');
+  assert.equal(retired.headers.get('location'), null);
+  await retired.arrayBuffer();
+}
 for (const kind of ['', 'blog', 'image', 'location', 'person', 'project', 'roofing-glossary', 'special-offer', 'static', 'video']) {
   const response = await get('/sitemap_index' + (kind ? '/' + kind : ''));
   assert.equal(response.status, 200, 'Production sitemap ' + kind);
   const xml = await response.text();
   assert.match(xml, /<(?:urlset|sitemapindex)\b/);
-  assert.doesNotMatch(xml, /<loc>https:\/\/sonshineroofing\.com\/(?:reviews|tell-us-why)\/?<\/loc>/);
+  assert.doesNotMatch(xml, /<loc>https:\/\/sonshineroofing\.com\/(?:reviews|tell-us-why|truck-for-sale)\/?<\/loc>/);
   assert.doesNotMatch(xml, /workers\.dev/);
 }
 

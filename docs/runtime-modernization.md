@@ -180,7 +180,7 @@ hydration, the client component's noscript fallback is no longer a server-render
 tracking mechanism. Enabled/disabled/host gates and one-time queue flushing are
 covered by `verify:react-readiness`, alongside clock hydration, restored financing
 state, reduced-motion scores, heading changes and the [shared photo viewer](photo-viewer.md).
-Blog articles and project/truck galleries remember their actual opening control,
+Blog articles and project galleries remember their actual opening control,
 so Safari pointer clicks restore focus even when the browser did not focus it on click.
 
 Build-secret setup and the required per-capture cache ID are documented in

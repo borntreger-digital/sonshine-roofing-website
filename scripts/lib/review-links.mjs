@@ -53,7 +53,7 @@ export function checkReviewHtml(html, path, detailPages) {
     assert.equal(label, 'Leave a Google review', 'Reading link or stale invitation on ' + path);
     invitations++;
   }
-  const expected = path.startsWith('/landing/') || ['/truck-for-sale', '/404'].includes(path) ? 0 : detailPages.has(path) ? 2 : 1;
+  const expected = path.startsWith('/landing/') || path === '/404' ? 0 : detailPages.has(path) ? 2 : 1;
   assert.equal(invitations, expected, 'Review invitations on ' + path);
 }
 

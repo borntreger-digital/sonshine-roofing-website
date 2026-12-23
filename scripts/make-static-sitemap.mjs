@@ -105,7 +105,7 @@ const serviceNoindexPaths = new Set(
 );
 
 // Exclude specific routes from the static sitemap
-const EXCLUDE = new Set(['/reviews', '/tell-us-why', '/thank-you', '/truck-for-sale']);
+const EXCLUDE = new Set(['/reviews', '/tell-us-why', '/thank-you']);
 const filtered = items.filter(
   ({ loc }) =>
     loc !== '/landing' &&

@@ -17,8 +17,7 @@ the frontend adapters and deployment snapshots for Directus.
   Directus assets or the compatibility Worker at `wp.sonshineroofing.com`;
   the frontend no longer needs a WordPress installation or its environment keys.
 - Home/About placement stays in code; video metadata and static images come
-  from deployment snapshots. Truck body copy and both videos stay code-owned;
-  truck images use the static-media snapshot.
+  from deployment snapshots.
 - Next.js configuration and `proxy.ts` retain code-owned platform redirects and
   normalized legacy redirect/410 behavior.
 - `POST /api/lead` validates public form submissions, verifies Turnstile, and

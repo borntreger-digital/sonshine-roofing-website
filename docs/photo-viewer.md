@@ -1,8 +1,7 @@
 # Shared photo viewer
 
 `components/media/photo-viewer/PhotoViewer.tsx` is the photo modal for blog
-articles, project galleries, and the truck listing. Project and truck pages keep
-their existing card/flat thumbnail layouts and explicitly supplied image lists.
+articles and project galleries. Project pages supply their own image lists.
 
 ## Blog image boundary
 
@@ -33,7 +32,7 @@ its actual trigger. Closing restores that trigger; route changes release the loc
 without restoring the previous route's scroll. Removing the active occurrence
 closes the viewer safely. The timed special-offer popup waits for active modals.
 
-Project and truck images retain managed image delivery and static-media metadata.
+Project images retain managed image delivery.
 Article URLs use native images to preserve existing external-host and format
 support. Only the active full-size photo is mounted. Both rendering paths explicitly
 contain the image inside the existing project stage. Native pinch zoom remains

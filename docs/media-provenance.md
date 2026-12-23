@@ -58,10 +58,10 @@ old proposal payloads and downloaded binaries are not operating dependencies.
 
 The September 17 video decision preserves the existing Home/Best of Best record
 and Commercials membership; About uses the published SonShine Roofing Introduction
-in the public library. Existing automatic captions remain. Both personal truck
-videos remain code-owned, outside the CMS library/snapshot. The truck page retains
-noindex; moving or redirecting it is separate work. These are completed ownership
-decisions, not instructions to rerun an import.
+in the public library. Existing automatic captions remain. On December 23, 2026 the owner approved retiring the sold truck listing,
+its two embeds and 20 static images. The original videos remain on YouTube.
+The website and legacy maps must stop using the images before deletion.
+Older releases that reference the files require media recovery before rollback.
 
 WP-only import metadata can be removed. Preserve rights, attribution, original and
 derivative hashes, append-only automation/review history, and referenced media.

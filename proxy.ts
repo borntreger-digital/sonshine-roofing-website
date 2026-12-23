@@ -88,7 +88,7 @@ export function proxy(req: NextRequest) {
     );
   }
 
-  if (!matchesGoneRoute(pathname)) return NextResponse.next();
+  if (pathname !== '/truck-for-sale' && !matchesGoneRoute(pathname)) return NextResponse.next();
 
   return new NextResponse('Gone', {
     status: 410,

@@ -27,15 +27,14 @@ it separates Workers production and recovery from local Docker compatibility che
   snapshot described in `CONTENT.md`; location/FAQ/navigation content uses its matching location snapshot. Preserve that boundary in runtime APIs,
   players, and mixed-source pages. Video publication is independent of its
   optional project's publication; follow the context visibility rules there.
-- Static images, including truck images, use the private build snapshot and
+- Static images use the private build snapshot and
   Directus File Library metadata described in `CONTENT.md`. Home/About video
-  metadata uses the shared project/video snapshot. Truck-sale body copy and both
-  personal truck videos remain code-owned; preserve its `noindex, nofollow` policy.
+  metadata uses the shared project/video snapshot.
 
 ## Important Paths
 
 - `app/(site)`: ordinary public routes and shared site layout.
-- `app/(standalone)`: isolated standalone experience.
+- `app/(landing)`: campaign pages with separate navigation and footer.
 - `app/api`: lead, revalidation, resource, and staging diagnostic boundaries.
 - `app/sitemap_index`: sitemap index and content-specific children.
 - `components/lead-capture` and `lib/lead-capture`: forms, attribution,
