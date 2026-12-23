@@ -254,14 +254,14 @@ export default function Footer({ settings, services = [], navigation = [], servi
           </nav>
 
           <div className="flex flex-wrap justify-between gap-8 mt-24 mb-8">
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- external redirect, never prefetch */}
             <a
               href="/reviews"
               className="btn btn-brand-orange uppercase px-3 py-2 text-sm font-bold text-(--brand-orange-foreground)! shadow-lg shadow-black/25 transition-colors focus-visible:ring-[#59ddff]! focus-visible:ring-offset-2 focus-visible:ring-offset-[#071b2b]"
               data-icon-affordance="up-right"
+              target="_blank"
             >
               <Star className="mr-2 h-4 w-4 text-current md:h-4 md:w-4" />
-              Leave a Google review
+                Leave a Google review
               <ArrowUpRight className="icon-affordance ml-1 inline h-4 w-4 text-current md:h-4 md:w-4" />
             </a>
 
