@@ -72,7 +72,8 @@ try {
     }
     await run(['node_modules/@typescript/native/bin/tsc', '--noEmit', '--incremental', 'false']);
     await run(['node_modules/typescript/bin/tsc6', '--noEmit', '--incremental', 'false']);
-    assert.ok((await readFile(env.CONTENT_BUILD_AUDIT, 'utf8')).length > 0);
+    // All remaining video metadata comes from the deployment snapshot.
+    assert.equal(await readFile(env.CONTENT_BUILD_AUDIT, 'utf8'), '', 'Prerender must not fetch YouTube metadata');
     await rm(env.CONTENT_BUILD_AUDIT);
     await verifyRuntime(root, { revision });
     if (revision === 'A') await verifyLeadRuntime(root);

@@ -1,8 +1,10 @@
 'use strict';
 
-// Exercise the optional production-key branch without credentials or API access.
+// Record any stray YouTube fetch after the synthetic snapshot is sealed.
 if (process.env.DEPLOYMENT_FIXTURE !== '1') throw new Error('Synthetic build only');
 const { appendFileSync } = require('node:fs');
+// Create an empty audit on preload. A missing file means the hook never ran.
+appendFileSync(process.env.CONTENT_BUILD_AUDIT, '');
 const nativeFetch = globalThis.fetch;
 globalThis.fetch = async function fixtureYouTubeFetch(input, init) {
   const url = new URL(input instanceof Request ? input.url : input);
