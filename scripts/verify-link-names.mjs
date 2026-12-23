@@ -239,6 +239,6 @@ test('footer and article/project controls offer one direct, accessible review li
     assert.equal(links.length, 1);
     assert.equal(computeAccessibleName(links[0]), 'Leave a Google review');
     assert.equal(links[0].closest('button, [data-ui-link]'), null);
-    assert.equal(links[0].hasAttribute('target'), false);
+    assert.equal(links[0].getAttribute('target'), component === 'global-nav/footer/Footer' ? '_blank' : null);
   }
 });
